@@ -31,7 +31,7 @@ Jackets are compared with your tee, so their chest and length differences show h
 
 Every component in `packages/ui` follows these rules. Change the rule here first if a component needs to break one.
 
-1. One typeface: Unscii (public domain). Unscii 16 for text and Unscii 8 for headings and brand names. Sizes are 16 px or 32 px only.
+1. One typeface: Departure Mono by Helena Zhang (SIL OFL 1.1). Text is 14 px. The page title is 44 px, a multiple of its 11 px pixel grid.
 2. Two colors: black ink on white paper, plus `#595959` for secondary text. Emphasis is inversion (white on black), not a new color. Product photos bring their own color.
 3. An 8 px cell. Every size, gap and padding is a multiple of 8 px. Lines are 24 px.
 4. 1 px black rules and borders. No radius, no shadow, no gradient.

@@ -1,15 +1,9 @@
 @layer ui-sdk;
 
-/* Unscii by viznut, public domain: http://viznut.fi/unscii/ */
+/* Departure Mono by Helena Zhang, SIL OFL 1.1: ../fonts/DEPARTURE-MONO-OFL.txt */
 @font-face {
-  font-family: "Unscii 16";
-  src: url("../fonts/unscii-16.woff") format("woff");
-  font-display: block;
-}
-
-@font-face {
-  font-family: "Unscii 8";
-  src: url("../fonts/unscii-8.woff") format("woff");
+  font-family: "Departure Mono";
+  src: url("../fonts/departure-mono.woff2") format("woff2");
   font-display: block;
 }
 
@@ -21,8 +15,17 @@
   --m-veil: rgb(255 255 255 / 0.94);
   --m-cell: 8px;
   --m-line: 24px;
-  --m-font: "Unscii 16", ui-monospace, monospace;
-  --m-font-wide: "Unscii 8", ui-monospace, monospace;
+  --m-font: "Departure Mono", ui-monospace, monospace;
+  --m-font-wide: var(--m-font);
+  --m-font-data: var(--m-font);
+  --m-font-title: var(--m-font);
+  --m-size: 14px;
+  --m-size-wide: 14px;
+  --m-size-data: 14px;
+  --m-size-title: 44px;
+  --m-weight-wide: 400;
+  --m-smoothing: auto;
+  --m-rendering: optimizeLegibility;
   --m-step: 120ms steps(3, end);
 }
 
@@ -35,10 +38,10 @@
 html {
   background: var(--m-paper);
   color: var(--m-ink);
-  font: 16px / var(--m-line) var(--m-font);
+  font: var(--m-size) / var(--m-line) var(--m-font);
   font-synthesis: none;
-  -webkit-font-smoothing: none;
-  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: var(--m-smoothing);
+  text-rendering: var(--m-rendering);
 }
 
 body {
@@ -94,7 +97,7 @@ button {
 }
 
 [data-m="title"] {
-  font: 32px / 32px var(--m-font-wide);
+  font: var(--m-weight-wide) var(--m-size-title) / 1 var(--m-font-title);
   letter-spacing: 0;
   text-transform: uppercase;
 }
@@ -243,7 +246,7 @@ button {
 }
 
 [data-m="block-title"] {
-  font: 16px / var(--m-line) var(--m-font-wide);
+  font: var(--m-weight-wide) var(--m-size-wide) / var(--m-line) var(--m-font-wide);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -392,12 +395,12 @@ button {
 }
 
 [data-m="headline"] {
-  font: 16px / var(--m-line) var(--m-font-wide);
+  font: var(--m-weight-wide) var(--m-size-wide) / var(--m-line) var(--m-font-wide);
   text-transform: uppercase;
 }
 
 [data-m="name"] {
-  font-size: 16px;
+  font-size: var(--m-size);
 }
 
 /* Gallery: Carousel */
@@ -629,4 +632,17 @@ button {
   [data-m="sheet-backdrop"] {
     transition: none;
   }
+}
+
+[data-m="table"],
+[data-m="kv"] dt,
+[data-m="flag"],
+[data-m="count"],
+[data-m="meta"],
+[data-m="steps"],
+[data-m="legend"],
+[data-m="gallery-bar"],
+[data-m="field"] [data-slot="field-label"] {
+  font-family: var(--m-font-data);
+  font-size: var(--m-size-data);
 }
