@@ -14,7 +14,7 @@ import {
   stockLabel,
   typeLabel,
 } from "./format"
-import type { Data, Item } from "./types"
+import type { Data, Item, SizeRow } from "./types"
 
 type DetailProps = {
   item: Item
@@ -25,17 +25,24 @@ type DetailProps = {
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
+const sizeNumber = (size: string) => Number.parseFloat(size.replace(/^[^\d]*/, ""))
+
+// SSENSE lists half sizes out of order (IT 42 before IT 41.5), so sort when every size is a number.
+const bySize = (sizes: SizeRow[]) =>
+  sizes.every((row) => !Number.isNaN(sizeNumber(row.size)) && !row.size.includes("x"))
+    ? [...sizes].sort((a, b) => sizeNumber(a.size) - sizeNumber(b.size))
+    : sizes
+
 function Measurements({ item, data }: { item: Item; data: Data }) {
   const metrics = metricsOf(item.sizes)
-  if (!metrics.length) return <p data-m="muted">SSENSE lists no measurements for this piece.</p>
-  const ref = refFor(data, item)
+  const ref = metrics.length ? refFor(data, item) : undefined
   const pick = pickRow(item)
   const columns = [
     { key: "size", label: "Size" },
     ...metrics.map((key) => ({ key, label: METRIC_LABEL[key] ?? key })),
     { key: "stock", label: "Stock" },
   ]
-  const rows: Row[] = item.sizes.map((row) => ({
+  const rows: Row[] = bySize(item.sizes).map((row) => ({
     key: row.size,
     mark: row.size === item.size ? "pick" : undefined,
     muted: row.stock === 0,
@@ -69,7 +76,8 @@ function Measurements({ item, data }: { item: Item; data: Data }) {
   }
   return (
     <>
-      <Grid caption="Measurements, cm, laid flat" columns={columns} rows={rows} />
+      <Grid caption={metrics.length ? "Measurements, cm, laid flat" : "Stock"} columns={columns} rows={rows} />
+      {metrics.length ? null : <p data-m="muted">SSENSE lists no measurements for this piece.</p>}
       {ref ? (
         <p data-m="muted">
           Yours = {ref.label}. {ref.source}

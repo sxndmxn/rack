@@ -25,6 +25,8 @@ The pull only reads pages. It never clicks, because the bag in that browser is l
 
 `refs` in `picks.json` are the pieces you own, as current SSENSE listings of the same model. The rack compares each pick with them. Shoes have no measurements on SSENSE.
 
+Jackets are compared with your tee, so their chest and length differences show how much room they leave over it. The season flag (FW26, SS27) is read from the first three SKU digits. That rule is an inference, not an SSENSE label.
+
 ## The micrographics rules
 
 Every component in `packages/ui` follows these rules. Change the rule here first if a component needs to break one.

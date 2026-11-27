@@ -318,7 +318,7 @@ button {
 
 [data-m="sheet-main"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 480px);
   min-height: 0;
 }
 
@@ -338,7 +338,7 @@ button {
   }
 
   [data-m="sheet-main"] {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     overflow-y: auto;
   }
 
@@ -461,6 +461,11 @@ button {
 }
 
 /* Table */
+
+[data-m="table-wrap"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
 
 [data-m="table"] {
   width: 100%;

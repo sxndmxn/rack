@@ -147,6 +147,11 @@ const items = picks.items
   .filter((pick) => !byPath[pick.path].error)
   .map((pick) => ({ ...product(byPath[pick.path]), ...pick }))
 
+const unmatched = items.filter((item) => !item.sizes.some((row) => row.size === item.size))
+for (const item of unmatched) {
+  console.error(`NO SIZE "${item.size}" for ${item.path}. Listed: ${item.sizes.map((row) => row.size).join(", ")}`)
+}
+
 writeFileSync(out, `${JSON.stringify({ checkedAt: new Date().toISOString(), refs, items }, null, 2)}\n`)
 console.error(`Wrote ${items.length} items to src/data/items.json.`)
-if (failed.length) process.exitCode = 1
+if (failed.length || unmatched.length) process.exitCode = 1

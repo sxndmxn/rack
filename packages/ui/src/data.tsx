@@ -31,6 +31,7 @@ type Row = { key: string; cells: Record<string, ReactNode>; mark?: "pick" | "ref
 
 function Grid({ caption, columns, rows }: { caption: string; columns: Column[]; rows: Row[] }) {
   return (
+    <div data-m="table-wrap">
     <table data-m="table">
       <caption>{caption}</caption>
       <thead>
@@ -58,6 +59,7 @@ function Grid({ caption, columns, rows }: { caption: string; columns: Column[]; 
         ))}
       </tbody>
     </table>
+    </div>
   )
 }
 
