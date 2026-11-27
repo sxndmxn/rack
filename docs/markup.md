@@ -1,0 +1,104 @@
+# The micro markup contract
+
+Apps write semantic HTML and UI SDK parts. Style packages (`packages/style-*`) style only these patterns. The contract has no class names and no invented `data-*` attributes. A style may target:
+
+1. HTML elements and their nesting.
+2. ARIA roles and states: `role="note"`, `role="region"`, `aria-disabled`.
+3. UI SDK parts and states: `[data-slot="…"]`, `[data-checked]`, `[data-open]`, `[data-starting-style]` and the rest.
+4. One id: `#content`, the target of the skip link.
+
+`just contract` fails on a class selector or on a `data-slot` that UI SDK does not render.
+
+## Page
+
+```html
+<a href="#content">Skip to content</a>
+<header>
+  <h1>Rack</h1>
+  <p>28 pieces · checked … · USD</p>
+</header>
+<search>
+  <!-- Field + SegmentedControl, once per filter -->
+  <div data-slot="field">
+    <label data-slot="field-label">Type</label>
+    <div data-slot="segmented-control">
+      <span data-slot="segmented-control-indicator"></span>
+      <button data-slot="segmented-control-item" data-checked>All <small>28</small></button>
+    </div>
+  </div>
+  <p>Legend text</p>
+</search>
+<main id="content" tabindex="-1">
+  <ul>…cards…</ul>
+  <!-- or, when nothing matches -->
+  <p>Nothing in this view.</p>
+</main>
+```
+
+## Card
+
+A card is a dialog trigger. A button allows phrasing content only, so it holds an image and one `span` per line.
+
+```html
+<li>
+  <button data-slot="dialog-trigger">
+    <img src="…" alt="" />
+    <b translate="no">Brand</b>
+    <span translate="no">Name</span>
+    <span><data value="738">$738</data> <s>$1,135</s> -35%</span>
+    <span>US 33 · 2 LEFT</span>
+    <span>JEANS · ITALY · FW26</span>
+    <span><mark>Saved</mark><strong>! Fit</strong></span>
+  </button>
+</li>
+```
+
+`mark` is a status flag. `strong` is a warning flag.
+
+## Detail sheet
+
+```html
+<div data-slot="dialog-backdrop"></div>
+<div data-slot="dialog-content">
+  <header>
+    <nav aria-label="Pieces"><button>‹</button><output>01/28</output><button>›</button></nav>
+    <p><kbd>←</kbd> <kbd>→</kbd> previous / next</p>
+    <button data-slot="dialog-close">Close <kbd>Esc</kbd></button>
+  </header>
+  <article>
+    <figure><!-- Carousel: carousel > carousel-viewport > carousel-content > carousel-item > img,
+                 then nav > carousel-previous + output + carousel-next --></figure>
+    <section>
+      <hgroup><p translate="no">Brand</p><h2 data-slot="dialog-title">Name</h2></hgroup>
+      <hr />
+      <dl><div><dt>Price</dt><dd>…</dd></div></dl>
+      <aside role="note">A note</aside>
+      <aside role="note"><strong>! A warning</strong></aside>
+      <p><a href="…" target="_blank">Open on SSENSE <span aria-hidden="true">↗</span></a></p>
+      <div role="region" aria-label="Sizes" tabindex="0">
+        <table>
+          <caption>…</caption>
+          <thead>…</thead>
+          <tbody>
+            <tr><th scope="row"><mark>US 33</mark></th>…</tr>   <!-- your size -->
+            <tr><th scope="row"><s>US 28</s></th>…</tr>         <!-- sold out -->
+          </tbody>
+          <tfoot>…comparison rows…</tfoot>
+        </table>
+      </div>
+      <p><small>A side note</small></p>
+      <ul><li>A feature</li></ul>
+    </section>
+  </article>
+</div>
+```
+
+`nav:has(> output)` is a pager: previous, status, next. The sheet and the carousel use it.
+
+## Write a new style
+
+1. Copy `packages/style-micrographics` to `packages/style-<name>` and rename it in `package.json`.
+2. Change `tokens.css` first: colors, fonts, sizes. Then change `base.css` and `patterns.css`.
+3. Add the style to the `styles` map in `apps/rack/src/main.tsx` and `apps/kit/src/main.tsx`.
+4. Open Kit with `?style=<name>`, then Rack with `?style=<name>`.
+5. Run `just check`.
