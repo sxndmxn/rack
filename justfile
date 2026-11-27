@@ -16,3 +16,10 @@ serve:
 
 typecheck:
     bun run typecheck
+
+# Fail on effects: derive values during render, and put side effects in event handlers or component callbacks
+no-effects:
+    ! rg -n 'use(Layout|Insertion)?Effect\b' apps packages --glob '!**/node_modules/**'
+
+# Everything an agent or a person runs before a commit
+check: typecheck no-effects

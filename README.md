@@ -42,6 +42,6 @@ Every component in `packages/ui` follows these rules. Change the rule here first
 
 ## Check
 
-Run `just typecheck`. TypeScript is strict, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. Then look at the app in a browser at desktop and phone widths.
+Run `just check`. It runs the typecheck and fails on any `useEffect`. TypeScript is strict, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. Then look at the app in a browser at desktop and phone widths.
 
 The URL keeps the view: `?type=bottoms&sort=price&piece=<SKU>` opens that piece.

@@ -1,4 +1,3 @@
-import { useEffect } from "react"
 import { Action, Gallery, Grid, KeyValue, Rule, SheetClose, SheetTitle, type Row } from "@micro/ui"
 import {
   cm,
@@ -17,7 +16,6 @@ import {
   typo,
 } from "./format"
 import type { Data, Item, SizeRow } from "./types"
-import { writeUrl } from "./url"
 
 type DetailProps = {
   item: Item
@@ -91,15 +89,6 @@ function Measurements({ item, data }: { item: Item; data: Data }) {
 }
 
 function Detail({ item, data, position, onStep }: DetailProps) {
-  useEffect(() => {
-    document.title = `${item.brand} ${item.name} · Rack`
-    writeUrl({ piece: item.sku })
-    return () => {
-      document.title = "Rack"
-      writeUrl({ piece: null })
-    }
-  }, [item])
-
   const row = pickRow(item)
   const off = discount(item)
   return (

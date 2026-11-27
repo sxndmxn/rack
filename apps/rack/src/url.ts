@@ -1,6 +1,6 @@
 // Type, sort and the open piece live in the URL, so a link or a reload brings back the same view.
 
-type UrlState<V extends string, O extends string> = { view: V; order: O; piece: string | null }
+type UrlState<V extends string, O extends string> = { view: V; order: O }
 
 const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   allowed.find((option) => option === value) ?? fallback
@@ -13,7 +13,6 @@ export function readUrl<V extends string, O extends string>(views: readonly V[],
   return {
     view: pick(params.get("type"), views, firstView),
     order: pick(params.get("sort"), orders, firstOrder),
-    piece: params.get("piece"),
   }
 }
 

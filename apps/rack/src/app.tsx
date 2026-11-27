@@ -1,5 +1,5 @@
 import { Block, createSheetController, Filter, Flag, Sheet, SheetTrigger, Shell } from "@micro/ui"
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react"
+import { useMemo, useState, type KeyboardEvent } from "react"
 import raw from "./data/items.json"
 import { Detail } from "./detail"
 import { checkedLabel, discount, headline, imageAt, money, pickRow, refFor, sizeLabel, stockLabel, typeLabel } from "./format"
@@ -7,6 +7,10 @@ import { readUrl, writeUrl } from "./url"
 import type { Data, Item, Section } from "./types"
 
 const data = raw as Data
+
+// Runs once when the module loads, before the first render: the piece a deep link opens.
+const linked = data.items.find((item) => item.sku === new URLSearchParams(location.search).get("piece"))
+if (linked) document.title = `${linked.brand} ${linked.name} · Rack`
 
 type View = "all" | Section
 type Order = "pick" | "price" | "discount"
@@ -79,17 +83,23 @@ function App() {
     count: v.value === "all" ? data.items.length : data.items.filter((item) => item.section === v.value).length,
   }))
 
-  useEffect(() => {
-    writeUrl({ view, order })
-  }, [view, order])
+  const chooseView = (next: View) => {
+    setView(next)
+    writeUrl({ view: next })
+  }
 
-  useEffect(() => {
-    const piece = data.items.find((item) => item.sku === initial.piece)
-    if (piece) void sheet.open({ payload: piece })
-  }, [initial.piece, sheet])
+  const chooseOrder = (next: Order) => {
+    setOrder(next)
+    writeUrl({ order: next })
+  }
+
+  const show = (item: Item | undefined) => {
+    document.title = item ? `${item.brand} ${item.name} · Rack` : "Rack"
+    writeUrl({ piece: item?.sku ?? null })
+  }
 
   const step = (by: number) => {
-    const current = sheet.getPayload()
+    const current = sheet.getPayload() ?? linked
     if (!current) return
     const index = shown.findIndex((item) => item.path === current.path)
     const next = shown[(index + by + shown.length) % shown.length]
@@ -112,8 +122,8 @@ function App() {
       }
       toolbar={
         <>
-          <Filter label="Type" options={options} value={view} onValueChange={setView} />
-          <Filter label="Sort" options={ORDERS} value={order} onValueChange={setOrder} />
+          <Filter label="Type" options={options} value={view} onValueChange={chooseView} />
+          <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
           <p data-m="legend">
             +3 / -4 = cm larger / smaller than yours. Bottoms: your {data.refs.bottoms?.label ?? "--"}. Tops and
             jackets: your {data.refs.tops?.label ?? "--"}.
@@ -134,7 +144,7 @@ function App() {
       ) : (
         <p data-m="empty">Nothing in this view.</p>
       )}
-      <Sheet<Item> controller={sheet} onKeyDown={onKeyDown}>
+      <Sheet<Item> controller={sheet} onKeyDown={onKeyDown} onShow={show} defaultPayload={linked}>
         {(item) =>
           item ? (
             <Detail
