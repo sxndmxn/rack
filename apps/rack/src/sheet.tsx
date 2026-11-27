@@ -1,15 +1,6 @@
 "use client"
 
-import {
-  createDialogController,
-  Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-  type DialogController,
-} from "@ui-sdk/react/dialog"
+import { Dialog, DialogBackdrop, DialogContent, type DialogController } from "@ui-sdk/react/dialog"
 import type { KeyboardEventHandler, ReactNode } from "react"
 
 type SheetProps<P> = {
@@ -32,19 +23,12 @@ function Sheet<P>({ controller, onKeyDown, onShow, defaultPayload, children }: S
         if (controller.isOpen()) onShow?.(payload as P | undefined)
       }}
     >
-      <DialogBackdrop data-m="sheet-backdrop" />
-      <DialogContent<P> data-m="sheet" initialFocus="content" onKeyDown={onKeyDown}>
+      <DialogBackdrop />
+      <DialogContent<P> initialFocus="content" onKeyDown={onKeyDown}>
         {(state) => children(state.payload ?? defaultPayload)}
       </DialogContent>
     </Dialog>
   )
 }
 
-export {
-  createDialogController as createSheetController,
-  DialogClose as SheetClose,
-  DialogTitle as SheetTitle,
-  DialogTrigger as SheetTrigger,
-  Sheet,
-}
-export type { DialogController as SheetController, SheetProps }
+export { Sheet }

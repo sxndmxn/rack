@@ -1,12 +1,11 @@
-import { Action, Gallery, Grid, KeyValue, Rule, SheetClose, SheetTitle, type Row } from "@micro/ui"
+import { DialogClose, DialogTitle } from "@ui-sdk/react/dialog"
+import type { ReactNode } from "react"
 import {
   cm,
   delta,
-  discount,
   imageAt,
   METRIC_LABEL,
   metricsOf,
-  money,
   pickRow,
   refFor,
   sizeLabel,
@@ -15,6 +14,8 @@ import {
   typeLabel,
   typo,
 } from "./format"
+import { Gallery } from "./gallery"
+import { Price } from "./price"
 import type { Data, Item, SizeRow } from "./types"
 
 type DetailProps = {
@@ -34,54 +35,89 @@ const bySize = (sizes: SizeRow[]) =>
     ? [...sizes].sort((a, b) => sizeNumber(a.size) - sizeNumber(b.size))
     : sizes
 
+function Pairs({ pairs }: { pairs: [string, ReactNode][] }) {
+  return (
+    <dl>
+      {pairs.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+// Table contract: <mark> marks your size, <s> marks a sold-out size, and <tfoot> holds the comparison rows.
 function Measurements({ item, data }: { item: Item; data: Data }) {
   const metrics = metricsOf(item.sizes)
   const ref = metrics.length ? refFor(data, item) : undefined
   const pick = pickRow(item)
-  const columns = [
-    { key: "size", label: "Size" },
-    ...metrics.map((key) => ({ key, label: METRIC_LABEL[key] ?? key })),
-    { key: "stock", label: "Stock" },
-  ]
-  const rows: Row[] = bySize(item.sizes).map((row) => ({
-    key: row.size,
-    mark: row.size === item.size ? "pick" : undefined,
-    muted: row.stock === 0,
-    cells: {
-      size: sizeLabel(row.size),
-      ...Object.fromEntries(metrics.map((key) => [key, cm(row.m[key])])),
-      stock: row.stock === 0 ? "--" : String(row.stock),
-    },
-  }))
-  if (ref) {
-    rows.push({
-      key: "ref",
-      mark: "ref",
-      cells: {
-        size: "Yours",
-        ...Object.fromEntries(metrics.map((key) => [key, ref.compare.includes(key) ? cm(ref.m[key]) : ""])),
-        stock: "",
-      },
-    })
-    if (pick) {
-      rows.push({
-        key: "delta",
-        mark: "delta",
-        cells: {
-          size: `${sizeLabel(item.size)} vs yours`,
-          ...Object.fromEntries(metrics.map((key) => [key, ref.compare.includes(key) ? delta(pick.m[key], ref.m[key]) : ""])),
-          stock: "",
-        },
-      })
-    }
+  const label = (row: SizeRow) => {
+    const text = sizeLabel(row.size)
+    if (row.size === item.size) return <mark>{text}</mark>
+    return row.stock === 0 ? <s>{text}</s> : text
   }
+  const compared = (key: string, value: ReactNode) => (ref?.compare.includes(key) ? value : null)
   return (
     <>
-      <Grid caption={metrics.length ? "Measurements, cm, laid flat" : "Stock"} columns={columns} rows={rows} />
-      {metrics.length ? null : <p data-m="muted">SSENSE lists no measurements for this piece.</p>}
+      <div role="region" aria-label="Sizes" tabIndex={0}>
+        <table>
+          <caption>{metrics.length ? "Measurements, cm, laid flat" : "Stock"}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Size</th>
+              {metrics.map((key) => (
+                <th scope="col" key={key}>
+                  {METRIC_LABEL[key] ?? key}
+                </th>
+              ))}
+              <th scope="col">Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bySize(item.sizes).map((row) => (
+              <tr key={row.size}>
+                <th scope="row">{label(row)}</th>
+                {metrics.map((key) => (
+                  <td key={key}>{cm(row.m[key])}</td>
+                ))}
+                <td>{row.stock === 0 ? "--" : row.stock}</td>
+              </tr>
+            ))}
+          </tbody>
+          {ref ? (
+            <tfoot>
+              <tr>
+                <th scope="row">Yours</th>
+                {metrics.map((key) => (
+                  <td key={key}>{compared(key, cm(ref.m[key]))}</td>
+                ))}
+                <td />
+              </tr>
+              {pick ? (
+                <tr>
+                  <th scope="row">{sizeLabel(item.size)} vs yours</th>
+                  {metrics.map((key) => (
+                    <td key={key}>{compared(key, delta(pick.m[key], ref.m[key]))}</td>
+                  ))}
+                  <td />
+                </tr>
+              ) : null}
+            </tfoot>
+          ) : null}
+        </table>
+      </div>
+      {metrics.length ? null : (
+        <p>
+          <small>SSENSE lists no measurements for this piece.</small>
+        </p>
+      )}
       {ref ? (
-        <p data-m="muted">
-          Yours = your {ref.label}. {ref.source}
+        <p>
+          <small>
+            Yours = your {ref.label}. {ref.source}
+          </small>
         </p>
       ) : null}
     </>
@@ -90,28 +126,29 @@ function Measurements({ item, data }: { item: Item; data: Data }) {
 
 function Detail({ item, data, position, onStep }: DetailProps) {
   const row = pickRow(item)
-  const off = discount(item)
   return (
     <>
-      <div data-m="sheet-bar">
-        <div data-m="steps">
-          <button type="button" data-m="step" onClick={() => onStep(-1)} aria-label="Previous piece">
+      <header>
+        <nav aria-label="Pieces">
+          <button type="button" onClick={() => onStep(-1)} aria-label="Previous piece">
             {"<"}
           </button>
-          <span>
+          <output>
             {pad(position.index + 1)}/{pad(position.total)}
-          </span>
-          <button type="button" data-m="step" onClick={() => onStep(1)} aria-label="Next piece">
+          </output>
+          <button type="button" onClick={() => onStep(1)} aria-label="Next piece">
             {">"}
           </button>
-        </div>
-        <span data-m="hint">Arrow keys: previous / next</span>
-        <SheetClose>
-          Close<span data-m="hint"> [Esc]</span>
-        </SheetClose>
-      </div>
-      <div data-m="sheet-main">
-        <div data-m="sheet-media">
+        </nav>
+        <p>
+          <kbd>←</kbd> <kbd>→</kbd> previous / next
+        </p>
+        <DialogClose>
+          Close <kbd>Esc</kbd>
+        </DialogClose>
+      </header>
+      <article>
+        <figure>
           <Gallery
             key={item.path}
             label={`Photos of ${item.name}`}
@@ -120,72 +157,64 @@ function Detail({ item, data, position, onStep }: DetailProps) {
               alt: `${item.brand} ${item.name}, photo ${index + 1}`,
             }))}
           />
-        </div>
-        <div data-m="sheet-info">
-          <p data-m="headline" translate="no">
-            {item.brand}
-          </p>
-          <SheetTitle data-m="name" translate="no">
-            {item.name}
-          </SheetTitle>
-          <Rule />
-          <div data-m="stack">
-            <KeyValue
-              pairs={[
-                {
-                  key: "price",
-                  label: "Price",
-                  value: (
-                    <>
-                      {money(item.price.now)}
-                      {off ? (
-                        <>
-                          {" "}
-                          <s>{money(item.price.regular)}</s> -{off}%
-                        </>
-                      ) : null}
-                      {item.price.unchecked ? " (not checked)" : null}
-                    </>
-                  ),
-                },
-                {
-                  key: "size",
-                  label: "Your size",
-                  value: row ? `${sizeWithConversion(row)} · ${stockLabel(row.stock)}` : `${sizeLabel(item.size)} · not listed`,
-                },
-              ]}
-            />
-            {item.warn || item.note ? (
-              <p data-m="note" data-tone={item.warn ? "solid" : undefined}>
-                {typo(item.warn ? `! ${item.warn}` : (item.note ?? ""))}
-              </p>
-            ) : null}
-            <Action href={item.url}>Open on SSENSE</Action>
-          </div>
-          <Rule />
-          <KeyValue
+        </figure>
+        <section>
+          <hgroup>
+            <p translate="no">{item.brand}</p>
+            <DialogTitle translate="no">{item.name}</DialogTitle>
+          </hgroup>
+          <hr />
+          <Pairs
             pairs={[
-              { key: "type", label: "Type", value: typeLabel(item.category) },
-              { key: "origin", label: "Made in", value: item.origin ?? "--" },
-              { key: "fabric", label: "Fabric", value: item.composition ?? "--" },
-              { key: "color", label: "Color", value: item.color ?? "--" },
-              { key: "season", label: "Season", value: item.season ? `${item.season} (${item.sku})` : item.sku },
-              { key: "model", label: "Model", value: item.model ? typo(item.model) : "--" },
+              [
+                "Price",
+                <>
+                  <Price now={item.price.now} regular={item.price.regular} />
+                  {item.price.unchecked ? " (not checked)" : null}
+                </>,
+              ],
+              [
+                "Your size",
+                row ? `${sizeWithConversion(row)} · ${stockLabel(row.stock)}` : `${sizeLabel(item.size)} · not listed`,
+              ],
             ]}
           />
-          <Rule />
+          {item.warn ? (
+            <aside role="note">
+              <strong>! {typo(item.warn)}</strong>
+            </aside>
+          ) : item.note ? (
+            <aside role="note">{typo(item.note)}</aside>
+          ) : null}
+          <p>
+            <a href={item.url} target="_blank" rel="noreferrer" aria-label="Open on SSENSE (opens in a new tab)">
+              Open on SSENSE <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+          <hr />
+          <Pairs
+            pairs={[
+              ["Type", typeLabel(item.category)],
+              ["Made in", item.origin ?? "--"],
+              ["Fabric", item.composition ?? "--"],
+              ["Color", item.color ?? "--"],
+              ["Season", item.season ? `${item.season} (${item.sku})` : item.sku],
+              ["Model", item.model ? typo(item.model) : "--"],
+            ]}
+          />
+          <hr />
           <Measurements item={item} data={data} />
-          <Rule />
+          <hr />
           {item.summary ? <p>{typo(item.summary)}</p> : null}
           {item.features.length ? (
-            <ul data-m="list">
+            <ul>
               {item.features.map((feature) => (
                 <li key={feature}>{typo(feature)}</li>
               ))}
             </ul>
           ) : null}
-        </div>
-      </div>
+        </section>
+      </article>
     </>
   )
 }

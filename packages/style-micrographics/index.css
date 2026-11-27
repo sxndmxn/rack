@@ -1,0 +1,6 @@
+/* Micrographics: a stylesheet for the micro markup contract (docs/markup.md). */
+@layer ui-sdk, micro.tokens, micro.base, micro.patterns;
+
+@import "./tokens.css" layer(micro.tokens);
+@import "./base.css" layer(micro.base);
+@import "./patterns.css" layer(micro.patterns);

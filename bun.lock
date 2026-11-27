@@ -11,7 +11,7 @@
     "apps/rack": {
       "name": "@micro/rack",
       "dependencies": {
-        "@micro/ui": "workspace:*",
+        "@micro/style-micrographics": "workspace:*",
         "@ui-sdk/core": "0.1.0-beta.19",
         "@ui-sdk/react": "0.1.0-beta.19",
         "react": "^19.2.0",
@@ -25,22 +25,8 @@
         "vite": "^8.0.0",
       },
     },
-    "packages/ui": {
-      "name": "@micro/ui",
-      "dependencies": {
-        "@ui-sdk/core": "0.1.0-beta.19",
-        "@ui-sdk/react": "0.1.0-beta.19",
-      },
-      "devDependencies": {
-        "@types/react": "^19.2.10",
-        "@types/react-dom": "^19.2.0",
-        "react": "^19.2.0",
-        "react-dom": "^19.2.0",
-      },
-      "peerDependencies": {
-        "react": ">=19",
-        "react-dom": ">=19",
-      },
+    "packages/style-micrographics": {
+      "name": "@micro/style-micrographics",
     },
   },
   "packages": {
@@ -94,7 +80,7 @@
 
     "@micro/rack": ["@micro/rack@workspace:apps/rack"],
 
-    "@micro/ui": ["@micro/ui@workspace:packages/ui"],
+    "@micro/style-micrographics": ["@micro/style-micrographics@workspace:packages/style-micrographics"],
 
     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 

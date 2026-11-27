@@ -1,11 +1,20 @@
-import "@micro/ui/micro.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./app"
 
-// Render once the face is ready, so text never reflows from a fallback font. Give up after 1.5 s.
+// One stylesheet styles the whole app. Change the default to restyle Rack.
+// ?style=<name> loads another one for side-by-side tests.
+const styles = {
+  micrographics: () => import("@micro/style-micrographics"),
+} as const
+
+const requested = new URLSearchParams(location.search).get("style")
+const load = requested && requested in styles ? styles[requested as keyof typeof styles] : styles.micrographics
+await load()
+
+// Render once the stylesheet's fonts are ready, so text never reflows from a fallback font. Give up after 1.5 s.
 await Promise.race([
-  document.fonts.load('14px "Departure Mono"'),
+  Promise.all([...document.fonts].map((face) => face.load())),
   new Promise((resolve) => setTimeout(resolve, 1500)),
 ])
 

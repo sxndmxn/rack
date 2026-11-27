@@ -16,12 +16,13 @@ type FilterProps<T extends string> = {
   onValueChange: (value: T) => void
 }
 
+const pad = (n: number) => String(n).padStart(2, "0")
+
 function Filter<T extends string>({ label, options, value, onValueChange }: FilterProps<T>) {
   return (
-    <Field data-m="field">
+    <Field>
       <FieldLabel>{label}</FieldLabel>
       <SegmentedControl<T>
-        data-m="filter"
         value={value}
         onValueChange={(next) => {
           if (next !== null) onValueChange(next)
@@ -31,7 +32,7 @@ function Filter<T extends string>({ label, options, value, onValueChange }: Filt
         {options.map((option) => (
           <SegmentedControlItem key={option.value} value={option.value}>
             {option.label}
-            {option.count === undefined ? null : <span data-m="count">{String(option.count).padStart(2, "0")}</span>}
+            {option.count === undefined ? null : <small>{pad(option.count)}</small>}
           </SegmentedControlItem>
         ))}
       </SegmentedControl>
@@ -40,4 +41,4 @@ function Filter<T extends string>({ label, options, value, onValueChange }: Filt
 }
 
 export { Filter }
-export type { FilterOption, FilterProps }
+export type { FilterOption }

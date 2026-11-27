@@ -1,0 +1,8 @@
+{
+  "name": "@micro/style-micrographics",
+  "private": true,
+  "description": "Micrographics: black on white, Departure Mono, 8 px cells, 1 px rules. Styles the micro markup contract.",
+  "exports": {
+    ".": "./index.css"
+  }
+}

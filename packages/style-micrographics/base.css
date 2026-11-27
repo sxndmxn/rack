@@ -1,0 +1,204 @@
+/* Bare HTML elements. No classes: any semantic page gets the look. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--size) / var(--line) var(--font);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure,
+hgroup {
+  margin: 0;
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+hgroup {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1 {
+  font-size: var(--size-title);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+a,
+button,
+[role="radio"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  height: var(--line);
+  padding: 0 var(--cell);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+button:hover:not([data-disabled], [aria-disabled="true"]) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button[data-disabled],
+button[aria-disabled="true"] {
+  border-color: var(--mute);
+  color: var(--mute);
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+hr {
+  height: 0;
+  margin: calc(var(--cell) * 2) 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+}
+
+small {
+  color: var(--mute);
+  font-size: inherit;
+}
+
+s {
+  text-decoration-thickness: 1px;
+}
+
+kbd {
+  font: inherit;
+}
+
+data,
+output,
+table,
+dl {
+  font-variant-numeric: tabular-nums;
+}
+
+mark {
+  padding: 0 calc(var(--cell) / 2);
+  border: 1px solid var(--ink);
+  background: none;
+  color: inherit;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+strong {
+  font-weight: inherit;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: calc(var(--cell) * 11) minmax(0, 1fr);
+  gap: var(--cell);
+}
+
+dt {
+  color: var(--mute);
+  text-transform: uppercase;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: var(--cell);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+th,
+td {
+  height: var(--line);
+  padding: 0 calc(var(--cell) / 2);
+  font-weight: normal;
+  text-align: right;
+  white-space: nowrap;
+}
+
+tr > :first-child {
+  text-align: left;
+}
+
+thead th {
+  border-bottom: 1px solid var(--ink);
+  color: var(--mute);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s;
+  }
+}

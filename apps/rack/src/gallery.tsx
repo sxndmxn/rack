@@ -10,16 +10,14 @@ import {
 } from "@ui-sdk/react/carousel"
 import { useState } from "react"
 
-type GalleryImage = { src: string; alt: string }
-
-type GalleryProps = { label: string; images: GalleryImage[] }
+type GalleryProps = { label: string; images: { src: string; alt: string }[] }
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
 function Gallery({ label, images }: GalleryProps) {
   const [page, setPage] = useState(1)
   return (
-    <Carousel aria-label={label} data-m="gallery" page={page} onPageChange={setPage}>
+    <Carousel aria-label={label} page={page} onPageChange={setPage}>
       <CarouselViewport>
         <CarouselContent>
           {images.map((image) => (
@@ -29,16 +27,15 @@ function Gallery({ label, images }: GalleryProps) {
           ))}
         </CarouselContent>
       </CarouselViewport>
-      <div data-m="gallery-bar">
+      <nav aria-label="Photos">
         <CarouselPrevious aria-label="Previous photo">{"<"}</CarouselPrevious>
-        <span data-m="counter">
+        <output>
           {pad(page)}/{pad(images.length)}
-        </span>
+        </output>
         <CarouselNext aria-label="Next photo">{">"}</CarouselNext>
-      </div>
+      </nav>
     </Carousel>
   )
 }
 
 export { Gallery }
-export type { GalleryImage, GalleryProps }

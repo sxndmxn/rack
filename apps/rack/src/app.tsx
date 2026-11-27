@@ -1,10 +1,13 @@
-import { Block, createSheetController, Filter, Flag, Sheet, SheetTrigger, Shell } from "@micro/ui"
+import { createDialogController, DialogTrigger } from "@ui-sdk/react/dialog"
 import { useMemo, useState, type KeyboardEvent } from "react"
 import raw from "./data/items.json"
 import { Detail } from "./detail"
-import { checkedLabel, discount, headline, imageAt, money, pickRow, refFor, sizeLabel, stockLabel, typeLabel } from "./format"
-import { readUrl, writeUrl } from "./url"
+import { Filter } from "./filter"
+import { checkedLabel, discount, headline, imageAt, pickRow, refFor, sizeLabel, stockLabel, typeLabel } from "./format"
+import { Price } from "./price"
+import { Sheet } from "./sheet"
 import type { Data, Item, Section } from "./types"
+import { readUrl, writeUrl } from "./url"
 
 const data = raw as Data
 
@@ -35,37 +38,39 @@ const sorters: Record<Order, (a: Item, b: Item) => number> = {
   discount: (a, b) => discount(b) - discount(a),
 }
 
+// Card contract: a dialog trigger holding an image and one span per line (a button allows phrasing content only).
 function Card({ item, priority }: { item: Item; priority: boolean }) {
   const row = pickRow(item)
-  const off = discount(item)
   const fit = row ? headline(row.m, refFor(data, item)) : null
+  const image = item.images[0]
   return (
-    <Block
-      image={item.images[0] ? imageAt(item.images[0], 480) : undefined}
-      priority={priority}
-      title={item.brand}
-      lines={[
-        <span translate="no">{item.name}</span>,
-        <>
-          {money(item.price.now)}
-          {off ? (
-            <>
-              {" "}
-              <s>{money(item.price.regular)}</s> -{off}%
-            </>
-          ) : null}
-        </>,
-        `${sizeLabel(item.size)} · ${stockLabel(row?.stock ?? 0)}`,
-        [typeLabel(item.category), (item.origin ?? "--").toUpperCase(), item.season].filter(Boolean).join(" · "),
-        ...(fit ? [fit] : []),
-      ]}
-      flags={
-        <>
-          {item.saved ? <Flag>Saved</Flag> : null}
-          {item.warn ? <Flag tone="solid">! Fit</Flag> : null}
-        </>
-      }
-    />
+    <>
+      {image ? (
+        <img
+          src={imageAt(image, 480)}
+          alt=""
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          draggable={false}
+        />
+      ) : null}
+      <b translate="no">{item.brand}</b>
+      <span translate="no">{item.name}</span>
+      <span>
+        <Price now={item.price.now} regular={item.price.regular} />
+      </span>
+      <span>
+        {sizeLabel(item.size)} · {stockLabel(row?.stock ?? 0)}
+      </span>
+      <span>{[typeLabel(item.category), (item.origin ?? "--").toUpperCase(), item.season].filter(Boolean).join(" · ")}</span>
+      {fit ? <span>{fit}</span> : null}
+      {item.saved || item.warn ? (
+        <span>
+          {item.saved ? <mark>Saved</mark> : null}
+          {item.warn ? <strong>! Fit</strong> : null}
+        </span>
+      ) : null}
+    </>
   )
 }
 
@@ -73,7 +78,7 @@ function App() {
   const [initial] = useState(() => readUrl(VIEWS.map((v) => v.value), ORDERS.map((o) => o.value)))
   const [view, setView] = useState<View>(initial.view)
   const [order, setOrder] = useState<Order>(initial.order)
-  const [sheet] = useState(() => createSheetController<Item>())
+  const [sheet] = useState(() => createDialogController<Item>())
   const shown = useMemo(
     () => data.items.filter((item) => view === "all" || item.section === view).sort(sorters[order]),
     [view, order],
@@ -113,37 +118,37 @@ function App() {
   }
 
   return (
-    <Shell
-      title="Rack"
-      meta={
-        <>
+    <>
+      <a href="#content">Skip to content</a>
+      <header>
+        <h1>Rack</h1>
+        <p>
           {data.items.length} pieces · checked {checkedLabel(data.checkedAt)} · USD
-        </>
-      }
-      toolbar={
-        <>
-          <Filter label="Type" options={options} value={view} onValueChange={chooseView} />
-          <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
-          <p data-m="legend">
-            +3 / -4 = cm larger / smaller than yours. Bottoms: your {data.refs.bottoms?.label ?? "--"}. Tops and
-            jackets: your {data.refs.tops?.label ?? "--"}.
-          </p>
-        </>
-      }
-    >
-      {shown.length ? (
-        <ul data-m="grid">
-          {shown.map((item, index) => (
-            <li key={item.path}>
-              <SheetTrigger controller={sheet} payload={item}>
-                <Card item={item} priority={index < 10} />
-              </SheetTrigger>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p data-m="empty">Nothing in this view.</p>
-      )}
+        </p>
+      </header>
+      <search>
+        <Filter label="Type" options={options} value={view} onValueChange={chooseView} />
+        <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
+        <p>
+          +3 / -4 = cm larger / smaller than yours. Bottoms: your {data.refs.bottoms?.label ?? "--"}. Tops and jackets:
+          your {data.refs.tops?.label ?? "--"}.
+        </p>
+      </search>
+      <main id="content" tabIndex={-1}>
+        {shown.length ? (
+          <ul>
+            {shown.map((item, index) => (
+              <li key={item.path}>
+                <DialogTrigger controller={sheet} payload={item}>
+                  <Card item={item} priority={index < 10} />
+                </DialogTrigger>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Nothing in this view.</p>
+        )}
+      </main>
       <Sheet<Item> controller={sheet} onKeyDown={onKeyDown} onShow={show} defaultPayload={linked}>
         {(item) =>
           item ? (
@@ -156,7 +161,7 @@ function App() {
           ) : null
         }
       </Sheet>
-    </Shell>
+    </>
   )
 }
 

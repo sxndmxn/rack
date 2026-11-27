@@ -9,11 +9,11 @@
     "pull": "node scripts/pull.mjs"
   },
   "dependencies": {
-    "@micro/ui": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.19",
     "@ui-sdk/react": "0.1.0-beta.19",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "@micro/style-micrographics": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.2.10",

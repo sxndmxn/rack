@@ -1,0 +1,21 @@
+/* Departure Mono by Helena Zhang, SIL OFL 1.1: fonts/DEPARTURE-MONO-OFL.txt */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("./fonts/departure-mono.woff2") format("woff2");
+  font-display: block;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #000;
+  --paper: #fff;
+  --mute: #595959;
+  --veil: rgb(255 255 255 / 0.94);
+  --cell: 8px;
+  --line: 24px;
+  --font: "Departure Mono", ui-monospace, monospace;
+  --size: 14px;
+  --size-title: 44px;
+  --step: 120ms steps(3, end);
+  --column: 232px;
+}
