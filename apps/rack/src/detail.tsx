@@ -1,0 +1,177 @@
+import { Gallery, Grid, KeyValue, Rule, SheetClose, SheetTitle, type Row } from "@micro/ui"
+import {
+  cm,
+  delta,
+  discount,
+  imageAt,
+  METRIC_LABEL,
+  metricsOf,
+  money,
+  pickRow,
+  refFor,
+  sizeLabel,
+  sizeWithConversion,
+  stockLabel,
+  typeLabel,
+} from "./format"
+import type { Data, Item } from "./types"
+
+type DetailProps = {
+  item: Item
+  data: Data
+  position: { index: number; total: number }
+  onStep: (by: number) => void
+}
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+function Measurements({ item, data }: { item: Item; data: Data }) {
+  const metrics = metricsOf(item.sizes)
+  if (!metrics.length) return <p data-m="muted">SSENSE lists no measurements for this piece.</p>
+  const ref = refFor(data, item)
+  const pick = pickRow(item)
+  const columns = [
+    { key: "size", label: "Size" },
+    ...metrics.map((key) => ({ key, label: METRIC_LABEL[key] ?? key })),
+    { key: "stock", label: "Stock" },
+  ]
+  const rows: Row[] = item.sizes.map((row) => ({
+    key: row.size,
+    mark: row.size === item.size ? "pick" : undefined,
+    muted: row.stock === 0,
+    cells: {
+      size: sizeLabel(row.size),
+      ...Object.fromEntries(metrics.map((key) => [key, cm(row.m[key])])),
+      stock: row.stock === 0 ? "--" : String(row.stock),
+    },
+  }))
+  if (ref) {
+    rows.push({
+      key: "ref",
+      mark: "ref",
+      cells: {
+        size: "Yours",
+        ...Object.fromEntries(metrics.map((key) => [key, ref.compare.includes(key) ? cm(ref.m[key]) : ""])),
+        stock: "",
+      },
+    })
+    if (pick) {
+      rows.push({
+        key: "delta",
+        mark: "delta",
+        cells: {
+          size: `${sizeLabel(item.size)} vs yours`,
+          ...Object.fromEntries(metrics.map((key) => [key, ref.compare.includes(key) ? delta(pick.m[key], ref.m[key]) : ""])),
+          stock: "",
+        },
+      })
+    }
+  }
+  return (
+    <>
+      <Grid caption="Measurements, cm, laid flat" columns={columns} rows={rows} />
+      {ref ? (
+        <p data-m="muted">
+          Yours = {ref.label}. {ref.source}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
+function Detail({ item, data, position, onStep }: DetailProps) {
+  const row = pickRow(item)
+  const off = discount(item)
+  return (
+    <>
+      <div data-m="sheet-bar">
+        <div data-m="steps">
+          <button type="button" data-m="step" onClick={() => onStep(-1)} aria-label="Previous piece">
+            {"<"}
+          </button>
+          <span>
+            {pad(position.index + 1)}/{pad(position.total)}
+          </span>
+          <button type="button" data-m="step" onClick={() => onStep(1)} aria-label="Next piece">
+            {">"}
+          </button>
+        </div>
+        <a href={item.url} target="_blank" rel="noreferrer">
+          Open on SSENSE
+        </a>
+        <SheetClose>
+          Close<span data-m="hint"> [Esc]</span>
+        </SheetClose>
+      </div>
+      <div data-m="sheet-main">
+        <div data-m="sheet-media">
+          <Gallery
+            key={item.path}
+            label={`Photos of ${item.name}`}
+            images={item.images.map((template, index) => ({
+              src: imageAt(template, 1080),
+              alt: `${item.brand} ${item.name}, photo ${index + 1}`,
+            }))}
+          />
+        </div>
+        <div data-m="sheet-info">
+          <p data-m="headline">{item.brand}</p>
+          <SheetTitle data-m="name">{item.name}</SheetTitle>
+          <Rule />
+          <KeyValue
+            pairs={[
+              {
+                key: "price",
+                label: "Price",
+                value: (
+                  <>
+                    {money(item.price.now)}
+                    {off ? (
+                      <>
+                        {" "}
+                        <s>{money(item.price.regular)}</s> -{off}%
+                      </>
+                    ) : null}
+                    {item.price.unchecked ? " (not checked)" : null}
+                  </>
+                ),
+              },
+              {
+                key: "size",
+                label: "Your size",
+                value: row ? `${sizeWithConversion(row)} · ${stockLabel(row.stock)}` : `${sizeLabel(item.size)} · not listed`,
+              },
+              { key: "type", label: "Type", value: typeLabel(item.category) },
+              { key: "origin", label: "Made in", value: item.origin ?? "--" },
+              { key: "fabric", label: "Fabric", value: item.composition ?? "--" },
+              { key: "color", label: "Color", value: item.color ?? "--" },
+              { key: "season", label: "Season", value: item.season ? `${item.season} (${item.sku})` : item.sku },
+              { key: "model", label: "Model", value: item.model ?? "--" },
+            ]}
+          />
+          {item.warn || item.note ? (
+            <>
+              <Rule />
+              <p data-m="note" data-tone={item.warn ? "solid" : undefined}>
+                {item.warn ? `! ${item.warn}` : item.note}
+              </p>
+            </>
+          ) : null}
+          <Rule />
+          <Measurements item={item} data={data} />
+          <Rule />
+          {item.summary ? <p>{item.summary}</p> : null}
+          {item.features.length ? (
+            <ul data-m="list">
+              {item.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    </>
+  )
+}
+
+export { Detail }

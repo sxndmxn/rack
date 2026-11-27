@@ -1,0 +1,3180 @@
+{
+  "checkedAt": "2026-11-27T22:48:46.578Z",
+  "refs": {
+    "bottoms": {
+      "label": "Your Geth jeans, US 33",
+      "path": "rick-owens-drkshdw/black-tower-geth-jeans/19584101",
+      "size": "WAIST US 33",
+      "source": "Current listing of the same model. Your own pair is no longer on SSENSE.",
+      "sections": [
+        "bottoms"
+      ],
+      "compare": [
+        "waist",
+        "rise",
+        "inseam",
+        "leg_opening"
+      ],
+      "m": {
+        "inseam": 88.01,
+        "leg_opening": 29.01,
+        "waist": 45.01,
+        "rise": 37.01
+      }
+    },
+    "tops": {
+      "label": "Your Level T, L",
+      "path": "rick-owens-drkshdw/black-tower-level-t-shirt/19581701",
+      "size": "L",
+      "source": "Current listing of the same model. Your own tee is no longer on SSENSE.",
+      "sections": [
+        "tops",
+        "outerwear"
+      ],
+      "compare": [
+        "chest",
+        "shoulder",
+        "length"
+      ],
+      "m": {
+        "chest": 53.01,
+        "length": 80.01,
+        "shoulder": 40.01,
+        "sleeve_length": 24.99
+      }
+    }
+  },
+  "items": [
+    {
+      "path": "rick-owens/black-tower-geth-jeans/19523141",
+      "sku": "262232M186012",
+      "brand": "Rick Owens",
+      "name": "Black Tower Geth Jeans",
+      "category": "jeans",
+      "origin": "Italy",
+      "composition": "100% cotton.",
+      "summary": "16 oz non-stretch denim jeans.",
+      "features": [
+        "Belt loops",
+        "Five-pocket styling",
+        "Button fly",
+        "Creased legs",
+        "Silver-tone hardware"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186012_1/rick-owens-black-tower-geth-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186012_2/rick-owens-black-tower-geth-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186012_3/rick-owens-black-tower-geth-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186012_4/rick-owens-black-tower-geth-jeans.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 1,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 27.99,
+            "waist": 43,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 1,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 27.99,
+            "waist": 43.99,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 3,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 27.99,
+            "waist": 45.01,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 2,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 27.99,
+            "waist": 46,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 4,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 27.99,
+            "waist": 46.99,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 2,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 27.99,
+            "waist": 48.01,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 4,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 30,
+            "waist": 50.01,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 38",
+          "conversion": "WAIST US 38",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 32.99,
+            "waist": 51,
+            "rise": 37.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-geth-jeans/19523141",
+      "season": "FW26",
+      "price": {
+        "now": 738,
+        "regular": 1135
+      },
+      "section": "bottoms",
+      "size": "WAIST US 33",
+      "note": "16 oz denim, no stretch. US 33 is already wider than your Geth. US 34 has no measurements."
+    },
+    {
+      "path": "rick-owens-drkshdw/black-temple-geth-jeans/19098681",
+      "sku": "261126M186011",
+      "brand": "Rick Owens DRKSHDW",
+      "name": "Black Temple Geth Jeans",
+      "category": "jeans",
+      "origin": "Italy",
+      "composition": "100% cotton.",
+      "summary": "Non-stretch denim jeans.",
+      "features": [
+        "GOTS-certified organic cotton",
+        "Overdyed",
+        "Wide, straight leg",
+        "Belt loops",
+        "Five-pocket styling",
+        "Zip fly",
+        "Darts at inseam"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261126M186011_1/rick-owens-drkshdw-black-temple-geth-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261126M186011_2/rick-owens-drkshdw-black-temple-geth-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261126M186011_3/rick-owens-drkshdw-black-temple-geth-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261126M186011_4/rick-owens-drkshdw-black-temple-geth-jeans.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 27,
+            "waist": 35.99,
+            "rise": 34.01
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 27,
+            "waist": 38,
+            "rise": 34.01
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 27.99,
+            "waist": 38.99,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 29.01,
+            "waist": 40.01,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 29.01,
+            "waist": 42.01,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 30,
+            "waist": 43.99,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 4,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 30,
+            "waist": 46,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 0,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 30.99,
+            "waist": 46.99,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 38",
+          "conversion": "WAIST US 38",
+          "stock": 0,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 30.99,
+            "waist": 50.01,
+            "rise": 37.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens-drkshdw/black-temple-geth-jeans/19098681",
+      "season": "SS26",
+      "price": {
+        "now": 789,
+        "regular": 950
+      },
+      "section": "bottoms",
+      "size": "WAIST US 34",
+      "saved": true,
+      "note": "On your wishlist. Only US 34 is left. It measures like your Geth in US 33."
+    },
+    {
+      "path": "rick-owens/black-tower-geth-leather-pants/19342401",
+      "sku": "262232M189009",
+      "brand": "Rick Owens",
+      "name": "Black Tower Geth Leather Pants",
+      "category": "leather-pants",
+      "origin": "Moldova",
+      "composition": "Body: 100% lambskin. Lining: 100% cupro.",
+      "summary": "Grained lambskin pants.",
+      "features": [
+        "Belt loops",
+        "Five-pocket styling",
+        "Zip fly",
+        "Creased legs",
+        "Full satin lining"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M189009_1/rick-owens-black-tower-geth-leather-pants.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M189009_2/rick-owens-black-tower-geth-leather-pants.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M189009_3/rick-owens-black-tower-geth-leather-pants.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M189009_4/rick-owens-black-tower-geth-leather-pants.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 1,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 29.01,
+            "waist": 42.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 0,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 29.01,
+            "waist": 42.01,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 1,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 30,
+            "waist": 43,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 1,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 30,
+            "waist": 46,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 1,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 30.99,
+            "waist": 48.01,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 1,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 32,
+            "waist": 50.01,
+            "rise": 37.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-geth-leather-pants/19342401",
+      "season": "FW26",
+      "price": {
+        "now": 1983,
+        "regular": 3050
+      },
+      "section": "bottoms",
+      "size": "WAIST US 33",
+      "note": "Leather Geth. US 33 matches your Geth. US 34 is 3 cm wider."
+    },
+    {
+      "path": "rick-owens/black-tower-geth-trousers/19342351",
+      "sku": "262232M191038",
+      "brand": "Rick Owens",
+      "name": "Black Tower Geth Trousers",
+      "category": "trousers",
+      "origin": "Italy",
+      "composition": "100% virgin wool.",
+      "summary": "Virgin wool twill trousers.",
+      "features": [
+        "Belt loops",
+        "Five-pocket styling",
+        "Button fly",
+        "Creased legs"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 2\" and wears size 34",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191038_1/rick-owens-black-tower-geth-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191038_2/rick-owens-black-tower-geth-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191038_3/rick-owens-black-tower-geth-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191038_4/rick-owens-black-tower-geth-trousers.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 1,
+          "m": {
+            "inseam": 83.01,
+            "leg_opening": 26.01,
+            "waist": 38,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 1,
+          "m": {
+            "inseam": 83.01,
+            "leg_opening": 26.01,
+            "waist": 38.99,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 2,
+          "m": {
+            "inseam": 84,
+            "leg_opening": 27,
+            "waist": 41,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 1,
+          "m": {
+            "inseam": 84,
+            "leg_opening": 27.99,
+            "waist": 42.01,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 2,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 29.01,
+            "waist": 43,
+            "rise": 34.01
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 1,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 29.01,
+            "waist": 43.99,
+            "rise": 34.01
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 1,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 29.01,
+            "waist": 46,
+            "rise": 35
+          }
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 1,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 30,
+            "waist": 48.01,
+            "rise": 35
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-geth-trousers/19342351",
+      "season": "FW26",
+      "price": {
+        "now": 699,
+        "regular": 1075
+      },
+      "section": "bottoms",
+      "size": "WAIST US 34",
+      "note": "US 34 is 1 cm wider than your Geth. US 33 is 1 cm narrower."
+    },
+    {
+      "path": "rick-owens/taupe-tower-work-trousers/19341901",
+      "sku": "262232M191030",
+      "brand": "Rick Owens",
+      "name": "Taupe Tower Work Trousers",
+      "category": "trousers",
+      "origin": "Italy",
+      "composition": "97% cotton, 3% elastane.",
+      "summary": "Stretch organic cotton poplin trousers.",
+      "features": [
+        "Belt loops",
+        "Four-pocket styling",
+        "Button fly",
+        "Creased legs",
+        "Welt pocket at back leg"
+      ],
+      "color": "Dark pearl",
+      "model": "Model is 6ft 1\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191030_1/rick-owens-taupe-tower-work-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191030_2/rick-owens-taupe-tower-work-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191030_3/rick-owens-taupe-tower-work-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191030_4/rick-owens-taupe-tower-work-trousers.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 30,
+            "waist": 38.99,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 30.99,
+            "waist": 40.01,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 30.99,
+            "waist": 41,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 0,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 32,
+            "waist": 42.01,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 32,
+            "waist": 43,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 32.99,
+            "waist": 45.01,
+            "rise": 32.99
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 32.99,
+            "waist": 46,
+            "rise": 34.01
+          }
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 1,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 34.01,
+            "waist": 48.01,
+            "rise": 34.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/taupe-tower-work-trousers/19341901",
+      "season": "FW26",
+      "price": {
+        "now": 572,
+        "regular": 880
+      },
+      "section": "bottoms",
+      "size": "WAIST US 33",
+      "note": "US 33 matches your Geth. The rise is 4 cm shorter."
+    },
+    {
+      "path": "rick-owens/black-tower-bolan-bootcut-trousers/19523441",
+      "sku": "262232M186015",
+      "brand": "Rick Owens",
+      "name": "Black Tower Bolan Bootcut Trousers",
+      "category": "jeans",
+      "origin": "Italy",
+      "composition": "73% ramie, 27% cotton.",
+      "summary": "Ramie- and cotton-blend moleskin trousers.",
+      "features": [
+        "Belt loops",
+        "Six-pocket styling",
+        "Button fly",
+        "Creased legs"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 2\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186015_1/rick-owens-black-tower-bolan-bootcut-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186015_2/rick-owens-black-tower-bolan-bootcut-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186015_3/rick-owens-black-tower-bolan-bootcut-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M186015_4/rick-owens-black-tower-bolan-bootcut-trousers.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 1,
+          "m": {
+            "inseam": 95,
+            "leg_opening": 37.01,
+            "waist": 35,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 1,
+          "m": {
+            "inseam": 95,
+            "leg_opening": 37.01,
+            "waist": 35.99,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 2,
+          "m": {
+            "inseam": 95,
+            "leg_opening": 37.01,
+            "waist": 37.01,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 1,
+          "m": {
+            "inseam": 95,
+            "leg_opening": 37.01,
+            "waist": 38,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 2,
+          "m": {
+            "inseam": 96.01,
+            "leg_opening": 38,
+            "waist": 38.99,
+            "rise": 38
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 1,
+          "m": {
+            "inseam": 96.01,
+            "leg_opening": 38,
+            "waist": 40.01,
+            "rise": 38
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 1,
+          "m": {
+            "inseam": 97,
+            "leg_opening": 38.99,
+            "waist": 41,
+            "rise": 38.99
+          }
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 2,
+          "m": {
+            "inseam": 97,
+            "leg_opening": 38.99,
+            "waist": 43.99,
+            "rise": 38.99
+          }
+        },
+        {
+          "size": "WAIST US 38",
+          "conversion": "WAIST US 38",
+          "stock": 1,
+          "m": {
+            "inseam": 97,
+            "leg_opening": 38.99,
+            "waist": 46,
+            "rise": 38.99
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-bolan-bootcut-trousers/19523441",
+      "season": "FW26",
+      "price": {
+        "now": 757,
+        "regular": 1165
+      },
+      "section": "bottoms",
+      "size": "WAIST US 34",
+      "warn": "The waist is 4 cm smaller than your Geth, even in US 34. The fabric does not stretch (73 % ramie). The SSENSE numbers can be wrong."
+    },
+    {
+      "path": "rick-owens/black-tower-wide-bela-trousers/19342791",
+      "sku": "262232M191047",
+      "brand": "Rick Owens",
+      "name": "Black Tower Wide Bela Trousers",
+      "category": "trousers",
+      "origin": "Moldova",
+      "composition": "97% cotton, 3% elastane.",
+      "summary": "Flared stretch organic cotton poplin trousers.",
+      "features": [
+        "Drawstring at elasticized waistband",
+        "Two-pocket styling",
+        "Exposed zip fly",
+        "Rivets, eyelets, and press-stud hardware at front",
+        "Creased legs"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 48",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191047_1/rick-owens-black-tower-wide-bela-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191047_2/rick-owens-black-tower-wide-bela-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191047_3/rick-owens-black-tower-wide-bela-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M191047_4/rick-owens-black-tower-wide-bela-trousers.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 44",
+          "conversion": "IT 44 = WAIST US 28",
+          "stock": 0,
+          "m": {
+            "inseam": 87,
+            "leg_opening": 38.99,
+            "waist": 32.99,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46 = WAIST US 30",
+          "stock": 5,
+          "m": {
+            "inseam": 88.01,
+            "leg_opening": 40.01,
+            "waist": 35,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48 = WAIST US 32",
+          "stock": 5,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 41,
+            "waist": 37.01,
+            "rise": 38
+          }
+        },
+        {
+          "size": "IT 50",
+          "conversion": "IT 50 = WAIST US 34",
+          "stock": 3,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 42.01,
+            "waist": 38.99,
+            "rise": 38
+          }
+        },
+        {
+          "size": "IT 52",
+          "conversion": "IT 52 = WAIST US 36",
+          "stock": 4,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 43,
+            "waist": 41,
+            "rise": 38
+          }
+        },
+        {
+          "size": "IT 54",
+          "conversion": "IT 54 = WAIST US 38",
+          "stock": 3,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 43.99,
+            "waist": 43,
+            "rise": 38
+          }
+        },
+        {
+          "size": "IT 56",
+          "conversion": "IT 56 = WAIST US 40",
+          "stock": 3,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 46,
+            "waist": 45.01,
+            "rise": 38
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-wide-bela-trousers/19342791",
+      "season": "FW26",
+      "price": {
+        "now": 679,
+        "regular": 1045
+      },
+      "section": "bottoms",
+      "size": "IT 50",
+      "note": "Flared poplin, not denim. Elastic waist with a drawstring, so the waist number is the relaxed width."
+    },
+    {
+      "path": "vetements/black-baggy-jeans/19662331",
+      "sku": "262669M186000",
+      "brand": "VETEMENTS",
+      "name": "Black Baggy Jeans",
+      "category": "jeans",
+      "origin": "Italy",
+      "composition": "100% cotton.",
+      "summary": "Non-stretch denim jeans.",
+      "features": [
+        "Fading and whiskering throughout",
+        "Belt loops",
+        "Five-pocket styling",
+        "Button fly",
+        "Distressing at knee"
+      ],
+      "color": "Vintage Black",
+      "model": "Model is 6ft 3\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M186000_1/vetements-black-baggy-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M186000_2/vetements-black-baggy-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M186000_3/vetements-black-baggy-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M186000_4/vetements-black-baggy-jeans.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 26",
+          "conversion": "WAIST US 26",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 27",
+          "conversion": "WAIST US 27",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 1,
+          "m": {
+            "inseam": 73.99,
+            "leg_opening": 26.01,
+            "waist": 40.01,
+            "rise": 38
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 1,
+          "m": {
+            "inseam": 73.99,
+            "leg_opening": 26.01,
+            "waist": 41,
+            "rise": 40.01
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 4,
+          "m": {
+            "inseam": 73.99,
+            "leg_opening": 27,
+            "waist": 42.01,
+            "rise": 40.01
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 1,
+          "m": {
+            "inseam": 73.99,
+            "leg_opening": 27,
+            "waist": 43,
+            "rise": 40.01
+          }
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 5,
+          "m": {
+            "inseam": 75.01,
+            "leg_opening": 27,
+            "waist": 43.99,
+            "rise": 41
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 1,
+          "m": {
+            "inseam": 75.01,
+            "leg_opening": 27,
+            "waist": 45.01,
+            "rise": 41
+          }
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 3,
+          "m": {
+            "inseam": 76,
+            "leg_opening": 27,
+            "waist": 46.99,
+            "rise": 41
+          }
+        },
+        {
+          "size": "WAIST US 35",
+          "conversion": "WAIST US 35",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 2,
+          "m": {
+            "inseam": 76,
+            "leg_opening": 27.99,
+            "waist": 49,
+            "rise": 42.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/vetements/black-baggy-jeans/19662331",
+      "season": "FW26",
+      "price": {
+        "now": 418,
+        "regular": 1045
+      },
+      "section": "bottoms",
+      "size": "WAIST US 33",
+      "warn": "The inseam is 13 cm shorter than your Geth, and the rise is 4 cm longer."
+    },
+    {
+      "path": "mm6-maison-margiela/navy-wide-leg-jeans/19354431",
+      "sku": "262188M186000",
+      "brand": "MM6 Maison Margiela",
+      "name": "Navy Wide-Leg jeans",
+      "category": "jeans",
+      "origin": "Italy",
+      "composition": "100% cotton.",
+      "summary": "Non-stretch denim jeans.",
+      "features": [
+        "Distressing throughout",
+        "Wide-leg",
+        "Belt loops",
+        "Five-pocket styling",
+        "Zip fly",
+        "White stitching at back",
+        "Logo patch at back pocket",
+        "Contrast stitching in tan"
+      ],
+      "color": "Blue",
+      "model": "Model is 5ft 11\" and wears size 32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262188M186000_1/mm6-maison-margiela-navy-wide-leg-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262188M186000_2/mm6-maison-margiela-navy-wide-leg-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262188M186000_3/mm6-maison-margiela-navy-wide-leg-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262188M186000_4/mm6-maison-margiela-navy-wide-leg-jeans.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28",
+          "conversion": "WAIST US 28",
+          "stock": 1,
+          "m": {
+            "inseam": 78.99,
+            "leg_opening": 24,
+            "waist": 38.99,
+            "rise": 30.99
+          }
+        },
+        {
+          "size": "WAIST US 29",
+          "conversion": "WAIST US 29",
+          "stock": 1,
+          "m": {
+            "inseam": 80.01,
+            "leg_opening": 24,
+            "waist": 40.01,
+            "rise": 30.99
+          }
+        },
+        {
+          "size": "WAIST US 30",
+          "conversion": "WAIST US 30",
+          "stock": 1,
+          "m": {
+            "inseam": 81,
+            "leg_opening": 24.99,
+            "waist": 42.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 31",
+          "conversion": "WAIST US 31",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 32",
+          "conversion": "WAIST US 32",
+          "stock": 4,
+          "m": {
+            "inseam": 83.01,
+            "leg_opening": 26.01,
+            "waist": 43,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 33",
+          "conversion": "WAIST US 33",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 34",
+          "conversion": "WAIST US 34",
+          "stock": 2,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 27,
+            "waist": 45.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 36",
+          "conversion": "WAIST US 36",
+          "stock": 2,
+          "m": {
+            "inseam": 89,
+            "leg_opening": 27.99,
+            "waist": 48.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 38",
+          "conversion": "WAIST US 38",
+          "stock": 1,
+          "m": {
+            "inseam": 91.01,
+            "leg_opening": 29.01,
+            "waist": 50.01,
+            "rise": 32.99
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/mm6-maison-margiela/navy-wide-leg-jeans/19354431",
+      "season": "FW26",
+      "price": {
+        "now": 348,
+        "regular": 695
+      },
+      "section": "bottoms",
+      "size": "WAIST US 34",
+      "warn": "The rise is 5 cm shorter than your Geth. The hem is not wider than the Geth hem. US 33 is sold out."
+    },
+    {
+      "path": "lemaire/black-oversized-workwear-jeans/19441451",
+      "sku": "262646M186007",
+      "brand": "LEMAIRE",
+      "name": "Black Oversized Workwear Jeans",
+      "category": "jeans",
+      "origin": "Morocco",
+      "composition": "100% cotton.",
+      "summary": "Non-stretch denim jeans.",
+      "features": [
+        "Wide-leg",
+        "Belt loops",
+        "Four-pocket styling",
+        "Button fly",
+        "Leather logo patch at back waist",
+        "Detachable cinch strap at back waist",
+        "Contrast stitching in beige"
+      ],
+      "color": "Black",
+      "model": "Model is 5ft 11\" and wears size 48",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262646M186007_1/lemaire-black-oversized-workwear-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262646M186007_2/lemaire-black-oversized-workwear-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262646M186007_3/lemaire-black-oversized-workwear-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262646M186007_4/lemaire-black-oversized-workwear-jeans.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 44",
+          "conversion": "IT 44",
+          "stock": 0,
+          "m": {
+            "inseam": 73.99,
+            "leg_opening": 26.01,
+            "waist": 40.01,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46",
+          "stock": 6,
+          "m": {
+            "inseam": 73.99,
+            "leg_opening": 26.01,
+            "waist": 42.01,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48",
+          "stock": 0,
+          "m": {
+            "inseam": 75.01,
+            "leg_opening": 27,
+            "waist": 43.99,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "IT 50",
+          "conversion": "IT 50",
+          "stock": 3,
+          "m": {
+            "inseam": 75.01,
+            "leg_opening": 27,
+            "waist": 46,
+            "rise": 37.01
+          }
+        },
+        {
+          "size": "IT 52",
+          "conversion": "IT 52",
+          "stock": 2,
+          "m": {
+            "inseam": 75.01,
+            "leg_opening": 27.99,
+            "waist": 48.01,
+            "rise": 37.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/lemaire/black-oversized-workwear-jeans/19441451",
+      "season": "FW26",
+      "price": {
+        "now": 510,
+        "regular": 645
+      },
+      "section": "bottoms",
+      "size": "IT 50",
+      "warn": "The inseam is 13 cm shorter than your Geth."
+    },
+    {
+      "path": "acne-studios/beige-regular-fit-2021m-jeans/18514381",
+      "sku": "261129M186012",
+      "brand": "Acne Studios",
+      "name": "Beige Regular Fit 2021M Jeans",
+      "category": "jeans",
+      "origin": "Italy",
+      "composition": "100% organic cotton.",
+      "summary": "Overdyed non-stretch organic cotton denim jeans.",
+      "features": [
+        "Fading and hand-applied stains throughout",
+        "Wide, straight-leg",
+        "Mid-rise",
+        "Belt loops",
+        "Five-pocket styling",
+        "Button fly",
+        "Leather logo patch at back waistband",
+        "Logo-engraved silver-tone hardware"
+      ],
+      "color": "Sand beige",
+      "model": "Model is 5ft 11\" and wears size 32x32",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261129M186012_1/acne-studios-beige-regular-fit-2021m-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261129M186012_2/acne-studios-beige-regular-fit-2021m-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261129M186012_3/acne-studios-beige-regular-fit-2021m-jeans.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/261129M186012_4/acne-studios-beige-regular-fit-2021m-jeans.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "WAIST US 28x30",
+          "conversion": "WAIST US 28x30",
+          "stock": 0,
+          "m": {
+            "inseam": 78.99,
+            "leg_opening": 26.01,
+            "waist": 35,
+            "rise": 30
+          }
+        },
+        {
+          "size": "WAIST US 28x32",
+          "conversion": "WAIST US 28x32",
+          "stock": 0,
+          "m": {
+            "inseam": 80.01,
+            "leg_opening": 26.01,
+            "waist": 35.99,
+            "rise": 30
+          }
+        },
+        {
+          "size": "WAIST US 29x30",
+          "conversion": "WAIST US 29x30",
+          "stock": 0,
+          "m": {
+            "inseam": 81,
+            "leg_opening": 26.01,
+            "waist": 37.01,
+            "rise": 30
+          }
+        },
+        {
+          "size": "WAIST US 29x32",
+          "conversion": "WAIST US 29x32",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27,
+            "waist": 38,
+            "rise": 30.99
+          }
+        },
+        {
+          "size": "WAIST US 29x34",
+          "conversion": "WAIST US 29x34",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27,
+            "waist": 38,
+            "rise": 30.99
+          }
+        },
+        {
+          "size": "WAIST US 30x30",
+          "conversion": "WAIST US 30x30",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27,
+            "waist": 38.99,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 30x32",
+          "conversion": "WAIST US 30x32",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27.99,
+            "waist": 38.99,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 30x34",
+          "conversion": "WAIST US 30x34",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "WAIST US 31x30",
+          "conversion": "WAIST US 31x30",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27.99,
+            "waist": 40.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 31x32",
+          "conversion": "WAIST US 31x32",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27.99,
+            "waist": 40.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 31x34",
+          "conversion": "WAIST US 31x34",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27.99,
+            "waist": 41,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 32x30",
+          "conversion": "WAIST US 32x30",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27.99,
+            "waist": 42.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 32x32",
+          "conversion": "WAIST US 32x32",
+          "stock": 0,
+          "m": {
+            "inseam": 81.99,
+            "leg_opening": 27.99,
+            "waist": 42.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 32x34",
+          "conversion": "WAIST US 32x34",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 27.99,
+            "waist": 42.01,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 33x30",
+          "conversion": "WAIST US 33x30",
+          "stock": 0,
+          "m": {
+            "inseam": 84.99,
+            "leg_opening": 27.99,
+            "waist": 43,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 33x32",
+          "conversion": "WAIST US 33x32",
+          "stock": 0,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 27.99,
+            "waist": 43,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 33x34",
+          "conversion": "WAIST US 33x34",
+          "stock": 0,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 27.99,
+            "waist": 43,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 34x30",
+          "conversion": "WAIST US 34x30",
+          "stock": 0,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 29.01,
+            "waist": 43,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 34x32",
+          "conversion": "WAIST US 34x32",
+          "stock": 1,
+          "m": {
+            "inseam": 86,
+            "leg_opening": 29.01,
+            "waist": 43.99,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 34x34",
+          "conversion": "WAIST US 34x34",
+          "stock": 0,
+          "m": {
+            "inseam": 87,
+            "leg_opening": 29.01,
+            "waist": 43.99,
+            "rise": 32
+          }
+        },
+        {
+          "size": "WAIST US 36x34",
+          "conversion": "WAIST US 36x34",
+          "stock": 0,
+          "m": {
+            "inseam": 87,
+            "leg_opening": 29.01,
+            "waist": 46.99,
+            "rise": 32
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/acne-studios/beige-regular-fit-2021m-jeans/18514381",
+      "season": "SS26",
+      "price": {
+        "now": 536,
+        "regular": 850
+      },
+      "section": "bottoms",
+      "size": "WAIST US 34x32",
+      "saved": true,
+      "note": "On your wishlist. Same size as your Acne Relaxed Fit. The rise is 5 cm shorter than your Geth."
+    },
+    {
+      "path": "homme-plisse-issey-miyake/black-monthly-colors-november-trousers/19494761",
+      "sku": "271729M191017",
+      "brand": "HOMME PLISS\u00c9 ISSEY MIYAKE",
+      "name": "Black Monthly Colors November Trousers",
+      "category": "trousers",
+      "origin": "Japan",
+      "composition": "100% polyester.",
+      "summary": "Garment-pleated tricot trousers.",
+      "features": [
+        "Wide-leg",
+        "Concealed drawstring at elasticized waistband",
+        "Two-pocket styling",
+        "Button fly",
+        "Pinched seam at legs"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 3",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M191017_1/homme-plisse-issey-miyake-black-monthly-colors-november-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M191017_2/homme-plisse-issey-miyake-black-monthly-colors-november-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M191017_3/homme-plisse-issey-miyake-black-monthly-colors-november-trousers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M191017_4/homme-plisse-issey-miyake-black-monthly-colors-november-trousers.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "1",
+          "conversion": "1 = WAIST US 32",
+          "stock": 7,
+          "m": {
+            "inseam": 65,
+            "leg_opening": 21.01,
+            "waist": 35,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "2",
+          "conversion": "2 = WAIST US 34",
+          "stock": 9,
+          "m": {
+            "inseam": 65.99,
+            "leg_opening": 21.01,
+            "waist": 37.01,
+            "rise": 35.99
+          }
+        },
+        {
+          "size": "3",
+          "conversion": "3 = WAIST US 36",
+          "stock": 7,
+          "m": {
+            "inseam": 68,
+            "leg_opening": 21.01,
+            "waist": 38.99,
+            "rise": 35.99
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/homme-plisse-issey-miyake/black-monthly-colors-november-trousers/19494761",
+      "season": "SS27",
+      "price": {
+        "now": 515,
+        "regular": 515
+      },
+      "section": "bottoms",
+      "size": "2",
+      "note": "SS27. Size 2 = US 34. Elastic waist. Cropped: the inseam is 22 cm shorter than your Geth."
+    },
+    {
+      "path": "guidi/black-792vn-derbys/19560221",
+      "sku": "262703M225002",
+      "brand": "Guidi",
+      "name": "Black 792V_N Derbys",
+      "category": "lace-ups-oxfords",
+      "origin": "Italy",
+      "composition": "Upper: horse leather. Sole: rubber.",
+      "summary": "Full grain horse leather derbys.",
+      "features": [
+        "Object-dyed",
+        "Lace-up closure",
+        "Leather lining",
+        "Treaded Vibram\u00ae rubber sole"
+      ],
+      "color": "Black",
+      "model": "Model is 5ft 11\" and wears size 44",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225002_1/guidi-black-792vn-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225002_2/guidi-black-792vn-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225002_3/guidi-black-792vn-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225002_4/guidi-black-792vn-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225002_5/guidi-black-792vn-derbys.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 40",
+          "conversion": "IT 40",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 41",
+          "conversion": "IT 41",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 42",
+          "conversion": "IT 42",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "IT 43",
+          "conversion": "IT 43",
+          "stock": 4,
+          "m": {}
+        },
+        {
+          "size": "IT 44",
+          "conversion": "IT 44",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "IT 45",
+          "conversion": "IT 45",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 47",
+          "conversion": "IT 47",
+          "stock": 0,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/guidi/black-792vn-derbys/19560221",
+      "season": "FW26",
+      "price": {
+        "now": 1175,
+        "regular": 1175
+      },
+      "section": "shoes",
+      "size": "IT 44",
+      "note": "Back in stock. Same size as your Guidi boots."
+    },
+    {
+      "path": "guidi/black-792v-derbys/19560231",
+      "sku": "262703M225003",
+      "brand": "Guidi",
+      "name": "Black 792V Derbys",
+      "category": "lace-ups-oxfords",
+      "origin": "Italy",
+      "composition": "Upper: horse leather. Sole: rubber.",
+      "summary": "Full grain horse leather derbys.",
+      "features": [
+        "Object-dyed",
+        "Lace-up closure",
+        "Leather lining",
+        "Treaded Vibram\u00ae rubber sole"
+      ],
+      "color": "Black",
+      "model": "Model is 5ft 11\" and wears size 44",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225003_1/guidi-black-792v-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225003_2/guidi-black-792v-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225003_3/guidi-black-792v-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225003_4/guidi-black-792v-derbys.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262703M225003_5/guidi-black-792v-derbys.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 40",
+          "conversion": "IT 40",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 41",
+          "conversion": "IT 41",
+          "stock": 5,
+          "m": {}
+        },
+        {
+          "size": "IT 42",
+          "conversion": "IT 42",
+          "stock": 4,
+          "m": {}
+        },
+        {
+          "size": "IT 43",
+          "conversion": "IT 43",
+          "stock": 10,
+          "m": {}
+        },
+        {
+          "size": "IT 44",
+          "conversion": "IT 44",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "IT 45",
+          "conversion": "IT 45",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 47",
+          "conversion": "IT 47",
+          "stock": 0,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/guidi/black-792v-derbys/19560231",
+      "season": "FW26",
+      "price": {
+        "now": 1035,
+        "regular": 1035
+      },
+      "section": "shoes",
+      "size": "IT 44",
+      "note": "Back in stock. Same size as your Guidi boots."
+    },
+    {
+      "path": "rick-owens/black-tower-beatle-bogun-chelsea-boots/19331331",
+      "sku": "262232M228004",
+      "brand": "Rick Owens",
+      "name": "Black Tower Beatle Bogun Chelsea Boots",
+      "category": "chelsea-boots",
+      "origin": "Italy",
+      "composition": "Upper: calfskin. Sole: rubber.",
+      "summary": "Ankle-high vegetable-tanned buffed calfskin Chelsea boots.",
+      "features": [
+        "LWG-certified calfskin",
+        "Elasticized gusset at sides",
+        "Pull-loop at heel collar",
+        "Buffed calfskin lining",
+        "Foam rubber platform midsole and block heel",
+        "Treaded rubber sole",
+        "Platform: H1.5\\\\"
+      ],
+      "color": null,
+      "model": "Model is 6ft 1\" and wears size 43",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M228004_1/rick-owens-black-tower-beatle-bogun-chelsea-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M228004_2/rick-owens-black-tower-beatle-bogun-chelsea-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M228004_3/rick-owens-black-tower-beatle-bogun-chelsea-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M228004_4/rick-owens-black-tower-beatle-bogun-chelsea-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M228004_5/rick-owens-black-tower-beatle-bogun-chelsea-boots.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 39",
+          "conversion": "IT 39",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 39.5",
+          "conversion": "IT 39.5",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 40",
+          "conversion": "IT 40",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 40.5",
+          "conversion": "IT 40.5",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 41",
+          "conversion": "IT 41",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "IT 42",
+          "conversion": "IT 42",
+          "stock": 4,
+          "m": {}
+        },
+        {
+          "size": "IT 41.5",
+          "conversion": "IT 41.5",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 42.5",
+          "conversion": "IT 42.5",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 43",
+          "conversion": "IT 43",
+          "stock": 4,
+          "m": {}
+        },
+        {
+          "size": "IT 43.5",
+          "conversion": "IT 43.5",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 44",
+          "conversion": "IT 44",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "IT 44.5",
+          "conversion": "IT 44.5",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 45",
+          "conversion": "IT 45",
+          "stock": 5,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 45.5",
+          "conversion": "IT 45.5",
+          "stock": 1,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-beatle-bogun-chelsea-boots/19331331",
+      "season": "FW26",
+      "price": {
+        "now": 1193,
+        "regular": 1835
+      },
+      "section": "shoes",
+      "size": "IT 44",
+      "note": "IT 44 is your Guidi size. IT 45 is your Rick Owens sneaker size, and it is also in stock."
+    },
+    {
+      "path": "rick-owens/black-tower-low-sneaks-sneakers/19332291",
+      "sku": "262232M237039",
+      "brand": "Rick Owens",
+      "name": "Black Tower Low Sneaks Sneakers",
+      "category": "low-top-sneakers",
+      "origin": "Italy",
+      "composition": "Upper: lambskin. Sole: rubber.",
+      "summary": "Low-top crinkled grained lambskin sneakers.",
+      "features": [
+        "LWG-certified lambskin",
+        "Calfskin cap toe",
+        "Lace-up closure",
+        "Metal eyelets at inner side",
+        "Grained calfskin lining",
+        "Treaded rubber sole"
+      ],
+      "color": "Black/Milk/Milk",
+      "model": "Model is 6ft 1\" and wears size 43",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M237039_1/rick-owens-black-tower-low-sneaks-sneakers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M237039_2/rick-owens-black-tower-low-sneaks-sneakers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M237039_3/rick-owens-black-tower-low-sneaks-sneakers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M237039_4/rick-owens-black-tower-low-sneaks-sneakers.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M237039_5/rick-owens-black-tower-low-sneaks-sneakers.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 39",
+          "conversion": "IT 39",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 39.5",
+          "conversion": "IT 39.5",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 40",
+          "conversion": "IT 40",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 40.5",
+          "conversion": "IT 40.5",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 41",
+          "conversion": "IT 41",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 42",
+          "conversion": "IT 42",
+          "stock": 5,
+          "m": {}
+        },
+        {
+          "size": "IT 41.5",
+          "conversion": "IT 41.5",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 42.5",
+          "conversion": "IT 42.5",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 43",
+          "conversion": "IT 43",
+          "stock": 6,
+          "m": {}
+        },
+        {
+          "size": "IT 43.5",
+          "conversion": "IT 43.5",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 44",
+          "conversion": "IT 44",
+          "stock": 5,
+          "m": {}
+        },
+        {
+          "size": "IT 44.5",
+          "conversion": "IT 44.5",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 45",
+          "conversion": "IT 45",
+          "stock": 4,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46",
+          "stock": 3,
+          "m": {}
+        },
+        {
+          "size": "IT 47",
+          "conversion": "IT 47",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 45.5",
+          "conversion": "IT 45.5",
+          "stock": 1,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-low-sneaks-sneakers/19332291",
+      "season": "FW26",
+      "price": {
+        "now": 731,
+        "regular": 1125
+      },
+      "section": "shoes",
+      "size": "IT 45",
+      "note": "Same size as the Low Sneaks on your wishlist."
+    },
+    {
+      "path": "our-legacy/black-quest-boots/19426921",
+      "sku": "262803M255000",
+      "brand": "OUR LEGACY",
+      "name": "Black Quest Boots",
+      "category": "lace-ups-boots",
+      "origin": "Portugal",
+      "composition": "Upper: leather, rubber. Sole: rubber.",
+      "summary": "Ankle-high buffed leather boots.",
+      "features": [
+        "Cr\u00eape rubber trim at toe, sides, and heel",
+        "Lace-up closure",
+        "Logo hardware at tongue",
+        "Padded collar",
+        "Buffed leather lining",
+        "Treaded Vibram\u00ae rubber sole"
+      ],
+      "color": "Black Tensile Cattle Hide",
+      "model": "Model is 5ft 12\" and wears size 43",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M255000_1/our-legacy-black-quest-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M255000_2/our-legacy-black-quest-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M255000_3/our-legacy-black-quest-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M255000_4/our-legacy-black-quest-boots.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M255000_5/our-legacy-black-quest-boots.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 35",
+          "conversion": "IT 35",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 36",
+          "conversion": "IT 36",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 37",
+          "conversion": "IT 37",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 38",
+          "conversion": "IT 38",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 39",
+          "conversion": "IT 39",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 40",
+          "conversion": "IT 40",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 41",
+          "conversion": "IT 41",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 42",
+          "conversion": "IT 42",
+          "stock": 4,
+          "m": {}
+        },
+        {
+          "size": "IT 43",
+          "conversion": "IT 43",
+          "stock": 5,
+          "m": {}
+        },
+        {
+          "size": "IT 44",
+          "conversion": "IT 44",
+          "stock": 1,
+          "m": {}
+        },
+        {
+          "size": "IT 45",
+          "conversion": "IT 45",
+          "stock": 2,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46",
+          "stock": 3,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/our-legacy/black-quest-boots/19426921",
+      "season": "FW26",
+      "price": {
+        "now": 496,
+        "regular": 800
+      },
+      "section": "shoes",
+      "size": "IT 45",
+      "warn": "IT 44 is sold out. You have no Our Legacy shoes, so IT 45 is not confirmed."
+    },
+    {
+      "path": "rick-owens/black-tower-alice-leather-jacket/19345071",
+      "sku": "262232M181008",
+      "brand": "Rick Owens",
+      "name": "Black Tower Alice Leather Jacket",
+      "category": "leather-jackets",
+      "origin": "Italy",
+      "composition": "Body: 100% lambskin. Lining 1: 100% cotton. Lining 2: 100% cupro.",
+      "summary": "Tumbled lambskin jacket.",
+      "features": [
+        "Spread collar",
+        "Concealed press-stud closure",
+        "Welt pockets at chest",
+        "Seam pockets at waist",
+        "Press-stud barrel cuffs",
+        "Riveted webbing strap at back yoke",
+        "Zip pockets at interior",
+        "Full satin and twill lining"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 48",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M181008_1/rick-owens-black-tower-alice-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M181008_2/rick-owens-black-tower-alice-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M181008_3/rick-owens-black-tower-alice-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M181008_4/rick-owens-black-tower-alice-leather-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 44",
+          "conversion": "IT 44 =  XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46 =  S",
+          "stock": 2,
+          "m": {
+            "chest": 53.01,
+            "length": 59,
+            "sleeve_length": 67.01,
+            "shoulder": 43
+          }
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48 =  M",
+          "stock": 2,
+          "m": {
+            "chest": 56.01,
+            "length": 59.99,
+            "sleeve_length": 68,
+            "shoulder": 43.99
+          }
+        },
+        {
+          "size": "IT 50",
+          "conversion": "IT 50 =  L",
+          "stock": 3,
+          "m": {
+            "chest": 59,
+            "length": 61.01,
+            "sleeve_length": 69.01,
+            "shoulder": 45.01
+          }
+        },
+        {
+          "size": "IT 52",
+          "conversion": "IT 52 =  XL",
+          "stock": 1,
+          "m": {
+            "chest": 62,
+            "length": 62,
+            "sleeve_length": 70,
+            "shoulder": 46
+          }
+        },
+        {
+          "size": "IT 54",
+          "conversion": "IT 54 =  XXL",
+          "stock": 1,
+          "m": {
+            "chest": 65,
+            "length": 62.99,
+            "sleeve_length": 70.99,
+            "shoulder": 46.99
+          }
+        },
+        {
+          "size": "IT 56",
+          "conversion": "IT 56 =  XXXL",
+          "stock": 0,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-alice-leather-jacket/19345071",
+      "season": "FW26",
+      "price": {
+        "now": 2109,
+        "regular": 3245
+      },
+      "section": "outerwear",
+      "size": "IT 50",
+      "note": "Your saved jackets are IT 50 and up."
+    },
+    {
+      "path": "rick-owens-drkshdw/black-tower-jumbo-worker-jacket/19584391",
+      "sku": "262126M192008",
+      "brand": "Rick Owens DRKSHDW",
+      "name": "Black Tower Jumbo Worker Jacket",
+      "category": "shirts",
+      "origin": "Italy",
+      "composition": "Body: 100% organic cotton. Trim: 52% polyester, 48% cotton.",
+      "summary": "Organic cotton canvas jacket.",
+      "features": [
+        "GOTS-certified organic cotton",
+        "Spread collar",
+        "Button closure",
+        "Adjustable buttoned barrel cuffs",
+        "Adjustable button tabs at back hem",
+        "Logo-woven strap at interior"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size M",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M192008_1/rick-owens-drkshdw-black-tower-jumbo-worker-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M192008_2/rick-owens-drkshdw-black-tower-jumbo-worker-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M192008_3/rick-owens-drkshdw-black-tower-jumbo-worker-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M192008_4/rick-owens-drkshdw-black-tower-jumbo-worker-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "XS",
+          "conversion": "XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "S",
+          "conversion": "S",
+          "stock": 0,
+          "m": {
+            "chest": 73.99,
+            "length": 81,
+            "waist": 76,
+            "shoulder": 57,
+            "sleeve_length": 67.01
+          }
+        },
+        {
+          "size": "M",
+          "conversion": "M",
+          "stock": 1,
+          "m": {
+            "chest": 76.99,
+            "length": 81.99,
+            "waist": 78.99,
+            "shoulder": 59,
+            "sleeve_length": 68
+          }
+        },
+        {
+          "size": "L",
+          "conversion": "L",
+          "stock": 1,
+          "m": {
+            "chest": 78,
+            "length": 81.99,
+            "waist": 81.99,
+            "shoulder": 59.99,
+            "sleeve_length": 68
+          }
+        },
+        {
+          "size": "XL",
+          "conversion": "XL",
+          "stock": 1,
+          "m": {
+            "chest": 81,
+            "length": 81.99,
+            "waist": 84,
+            "shoulder": 59.99,
+            "sleeve_length": 69.01
+          }
+        },
+        {
+          "size": "XXL",
+          "conversion": "XXL",
+          "stock": 0,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens-drkshdw/black-tower-jumbo-worker-jacket/19584391",
+      "season": "FW26",
+      "price": {
+        "now": 1037,
+        "regular": 1330
+      },
+      "section": "outerwear",
+      "size": "L",
+      "warn": "Very oversized. M is already 77 cm across the chest, and the model wears M."
+    },
+    {
+      "path": "rick-owens-drkshdw/black-tower-stargroves-denim-jacket/19578781",
+      "sku": "262126M177001",
+      "brand": "Rick Owens DRKSHDW",
+      "name": "Black Tower Stargroves Denim Jacket",
+      "category": "denim-jackets",
+      "origin": "Japan",
+      "composition": "100% cotton.",
+      "summary": "Washed 15 oz non-stretch denim jacket.",
+      "features": [
+        "Fading and distressing throughout",
+        "Spread collar",
+        "Pleats at button closure",
+        "Flap pocket at chest",
+        "Welt pockets at waist",
+        "Adjustable buttoned barrel cuffs",
+        "Adjustable button tabs at back hem"
+      ],
+      "color": "Washed black",
+      "model": "Model is 6ft 1\" and wears size L",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M177001_1/rick-owens-drkshdw-black-tower-stargroves-denim-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M177001_2/rick-owens-drkshdw-black-tower-stargroves-denim-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M177001_3/rick-owens-drkshdw-black-tower-stargroves-denim-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262126M177001_4/rick-owens-drkshdw-black-tower-stargroves-denim-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "XS",
+          "conversion": "XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "S",
+          "conversion": "S",
+          "stock": 1,
+          "m": {
+            "chest": 43.99,
+            "length": 54.99,
+            "sleeve_length": 62,
+            "shoulder": 42.01
+          }
+        },
+        {
+          "size": "M",
+          "conversion": "M",
+          "stock": 1,
+          "m": {
+            "chest": 46,
+            "length": 56.01,
+            "sleeve_length": 62,
+            "shoulder": 42.01
+          }
+        },
+        {
+          "size": "L",
+          "conversion": "L",
+          "stock": 1,
+          "m": {
+            "chest": 49,
+            "length": 57,
+            "sleeve_length": 62,
+            "shoulder": 43.99
+          }
+        },
+        {
+          "size": "XL",
+          "conversion": "XL",
+          "stock": 1,
+          "m": {
+            "chest": 53.01,
+            "length": 57.99,
+            "sleeve_length": 62,
+            "shoulder": 46
+          }
+        },
+        {
+          "size": "XXL",
+          "conversion": "XXL",
+          "stock": 0,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens-drkshdw/black-tower-stargroves-denim-jacket/19578781",
+      "season": "FW26",
+      "price": {
+        "now": 1199,
+        "regular": 1410
+      },
+      "section": "outerwear",
+      "size": "XL",
+      "note": "L is 4 cm narrower than your tee. XL is the same width."
+    },
+    {
+      "path": "julius/black-seamed-denim-riders-jacket/19635111",
+      "sku": "262420M177003",
+      "brand": "Julius",
+      "name": "Black Seamed Denim Riders Jacket",
+      "category": "denim-jackets",
+      "origin": "Japan",
+      "composition": "90% cotton, 8% polyester, 2% polyurethane.",
+      "summary": "Coated stretch denim jacket.",
+      "features": [
+        "10.5 oz denim",
+        "Stand collar",
+        "Two-way zip closure",
+        "Zip pockets at front",
+        "Zip gusset at cuffs",
+        "Unlined"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 3",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262420M177003_1/julius-black-seamed-denim-riders-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262420M177003_2/julius-black-seamed-denim-riders-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262420M177003_3/julius-black-seamed-denim-riders-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262420M177003_4/julius-black-seamed-denim-riders-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "1",
+          "conversion": "1 =  S",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "2",
+          "conversion": "2 =  M",
+          "stock": 1,
+          "m": {
+            "chest": 46.99,
+            "length": 62
+          }
+        },
+        {
+          "size": "3",
+          "conversion": "3 =  L",
+          "stock": 1,
+          "m": {
+            "chest": 49,
+            "length": 62.99
+          }
+        },
+        {
+          "size": "4",
+          "conversion": "4 =  XL",
+          "stock": 1,
+          "m": {
+            "chest": 51.99,
+            "length": 64.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/julius/black-seamed-denim-riders-jacket/19635111",
+      "season": "FW26",
+      "price": {
+        "now": 892,
+        "regular": 1025
+      },
+      "section": "outerwear",
+      "size": "4",
+      "note": "Size 3 is 4 cm narrower than your tee. Size 4 is 1 cm narrower."
+    },
+    {
+      "path": "diesel/black-l-tad-wrd-leather-jacket/19360201",
+      "sku": "262001M181009",
+      "brand": "Diesel",
+      "name": "Black L-Tad-Wrd Leather Jacket",
+      "category": "leather-jackets",
+      "origin": "India",
+      "composition": "100% lambskin.",
+      "summary": "Creased lambskin jacket.",
+      "features": [
+        "Band collar",
+        "Two-way zip closure",
+        "Logo embossed at chest",
+        "Zip pockets at waist",
+        "Zip vent at cuffs",
+        "Fully lined"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 50",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262001M181009_1/diesel-black-l-tad-wrd-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262001M181009_2/diesel-black-l-tad-wrd-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262001M181009_3/diesel-black-l-tad-wrd-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262001M181009_4/diesel-black-l-tad-wrd-leather-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 44",
+          "conversion": "IT 44 =  XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46 =  S",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48 =  M",
+          "stock": 1,
+          "m": {
+            "chest": 57,
+            "length": 64.01,
+            "sleeve_length": 65,
+            "shoulder": 45.01
+          }
+        },
+        {
+          "size": "IT 50",
+          "conversion": "IT 50 =  L",
+          "stock": 1,
+          "m": {
+            "chest": 59,
+            "length": 65,
+            "sleeve_length": 65.99,
+            "shoulder": 46.99
+          }
+        },
+        {
+          "size": "IT 52",
+          "conversion": "IT 52 =  XL",
+          "stock": 0,
+          "m": {
+            "chest": 61.01,
+            "length": 65.99,
+            "sleeve_length": 68,
+            "shoulder": 49
+          }
+        },
+        {
+          "size": "IT 54",
+          "conversion": "IT 54 =  XXL",
+          "stock": 0,
+          "m": {}
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/diesel/black-l-tad-wrd-leather-jacket/19360201",
+      "season": "FW26",
+      "price": {
+        "now": 690,
+        "regular": 1150
+      },
+      "section": "outerwear",
+      "size": "IT 50",
+      "note": "Lowest-cost leather jacket here."
+    },
+    {
+      "path": "vetements/black-boxy-moto-leather-jacket/19662801",
+      "sku": "262669M181002",
+      "brand": "VETEMENTS",
+      "name": "Black Boxy Moto Leather Jacket",
+      "category": "leather-jackets",
+      "origin": "Italy",
+      "composition": "100% cowskin.",
+      "summary": "Buffed leather jacket.",
+      "features": [
+        "Press-stud band collar",
+        "Two-way zip closure",
+        "Zip pockets at waist",
+        "Unlined"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 3\" and wears size L",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M181002_1/vetements-black-boxy-moto-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M181002_2/vetements-black-boxy-moto-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M181002_3/vetements-black-boxy-moto-leather-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262669M181002_4/vetements-black-boxy-moto-leather-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "XS",
+          "conversion": "XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "S",
+          "conversion": "S",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "M",
+          "conversion": "M",
+          "stock": 1,
+          "m": {
+            "chest": 56.01,
+            "length": 56.01,
+            "sleeve_length": 67.01,
+            "shoulder": 46
+          }
+        },
+        {
+          "size": "L",
+          "conversion": "L",
+          "stock": 1,
+          "m": {
+            "chest": 59,
+            "length": 57,
+            "sleeve_length": 67.01,
+            "shoulder": 48.01
+          }
+        },
+        {
+          "size": "XL",
+          "conversion": "XL",
+          "stock": 1,
+          "m": {
+            "chest": 59.99,
+            "length": 57.99,
+            "sleeve_length": 69.01,
+            "shoulder": 49
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/vetements/black-boxy-moto-leather-jacket/19662801",
+      "season": "FW26",
+      "price": {
+        "now": 2785,
+        "regular": 4565
+      },
+      "section": "outerwear",
+      "size": "L",
+      "note": "Boxy and short."
+    },
+    {
+      "path": "our-legacy/black-mini-worker-jacket/19429211",
+      "sku": "262803M180012",
+      "brand": "OUR LEGACY",
+      "name": "Black Mini Worker Jacket",
+      "category": "jackets",
+      "origin": "Portugal",
+      "composition": "Body: 100% lyocell. Lining: 51% viscose, 49% cotton.",
+      "summary": "Coated TENCEL\u2122 lyocell twill jacket.",
+      "features": [
+        "Spread collar",
+        "Two-way zip closure",
+        "Welt pockets at waist",
+        "Logo plaque at back collar",
+        "Twill lining"
+      ],
+      "color": "Lacquer black mirror",
+      "model": "Model is 6ft 1\" and wears size 50",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M180012_1/our-legacy-black-mini-worker-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M180012_2/our-legacy-black-mini-worker-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M180012_3/our-legacy-black-mini-worker-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262803M180012_4/our-legacy-black-mini-worker-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 44",
+          "conversion": "IT 44 =  XS",
+          "stock": 0,
+          "m": {
+            "chest": 53.01,
+            "length": 57,
+            "sleeve_length": 61.01,
+            "shoulder": 45.01
+          }
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46 =  S",
+          "stock": 3,
+          "m": {
+            "chest": 54.99,
+            "length": 59,
+            "sleeve_length": 62.99,
+            "shoulder": 46.99
+          }
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48 =  M",
+          "stock": 11,
+          "m": {
+            "chest": 57,
+            "length": 61.01,
+            "sleeve_length": 65,
+            "shoulder": 48.01
+          }
+        },
+        {
+          "size": "IT 50",
+          "conversion": "IT 50 =  L",
+          "stock": 10,
+          "m": {
+            "chest": 59,
+            "length": 62,
+            "sleeve_length": 65.99,
+            "shoulder": 49
+          }
+        },
+        {
+          "size": "IT 52",
+          "conversion": "IT 52 =  XL",
+          "stock": 4,
+          "m": {
+            "chest": 61.01,
+            "length": 64.01,
+            "sleeve_length": 68,
+            "shoulder": 51
+          }
+        },
+        {
+          "size": "IT 54",
+          "conversion": "IT 54 =  XXL",
+          "stock": 5,
+          "m": {
+            "chest": 62.99,
+            "length": 65.99,
+            "sleeve_length": 70,
+            "shoulder": 53.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/our-legacy/black-mini-worker-jacket/19429211",
+      "season": "FW26",
+      "price": {
+        "now": 494,
+        "regular": 760
+      },
+      "section": "outerwear",
+      "size": "IT 52",
+      "note": "Same size as the Our Legacy jacket in your bag. IT 50 is also in stock."
+    },
+    {
+      "path": "homme-plisse-issey-miyake/black-monthly-colors-november-blouson-jacket/19494781",
+      "sku": "271729M180009",
+      "brand": "HOMME PLISS\u00c9 ISSEY MIYAKE",
+      "name": "Black Monthly Colors November Blouson Jacket",
+      "category": "jackets",
+      "origin": "Japan",
+      "composition": "100% polyester.",
+      "summary": "Garment-pleated tricot jacket.",
+      "features": [
+        "Storm flap with button fastening can be worn front-to-back",
+        "Stand collar with button fastening",
+        "Button closure",
+        "Patch pockets at waist",
+        "Dolman sleeves",
+        "Button tab at cuffs"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 3",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M180009_1/homme-plisse-issey-miyake-black-monthly-colors-november-blouson-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M180009_2/homme-plisse-issey-miyake-black-monthly-colors-november-blouson-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M180009_3/homme-plisse-issey-miyake-black-monthly-colors-november-blouson-jacket.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271729M180009_4/homme-plisse-issey-miyake-black-monthly-colors-november-blouson-jacket.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "2",
+          "conversion": "2 =  M",
+          "stock": 2,
+          "m": {
+            "chest": 57,
+            "length": 73
+          }
+        },
+        {
+          "size": "3",
+          "conversion": "3 =  L",
+          "stock": 3,
+          "m": {
+            "chest": 59.99,
+            "length": 78
+          }
+        },
+        {
+          "size": "4",
+          "conversion": "4 =  XL",
+          "stock": 1,
+          "m": {
+            "chest": 62.99,
+            "length": 81.99
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/homme-plisse-issey-miyake/black-monthly-colors-november-blouson-jacket/19494781",
+      "season": "SS27",
+      "price": {
+        "now": 995,
+        "regular": 995
+      },
+      "section": "outerwear",
+      "size": "3",
+      "note": "SS27. Size 3 = L. Your Are.na board saves the Issey Miyake SS27 show."
+    },
+    {
+      "path": "rick-owens/black-tower-work-shirt/19344651",
+      "sku": "262232M192034",
+      "brand": "Rick Owens",
+      "name": "Black Tower Work Shirt",
+      "category": "shirts",
+      "origin": "Italy",
+      "composition": "100% organic cotton.",
+      "summary": "Organic cotton poplin shirt.",
+      "features": [
+        "GOTS-certified organic cotton",
+        "Spread collar",
+        "Concealed button closure",
+        "Flap pockets at chest",
+        "Shirttail hem",
+        "Buttoned barrel cuffs",
+        "Horn hardware"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size 48",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M192034_1/rick-owens-black-tower-work-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M192034_2/rick-owens-black-tower-work-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M192034_3/rick-owens-black-tower-work-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M192034_4/rick-owens-black-tower-work-shirt.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "IT 44",
+          "conversion": "IT 44 =  XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "IT 46",
+          "conversion": "IT 46 =  S",
+          "stock": 2,
+          "m": {
+            "chest": 54,
+            "length": 76,
+            "waist": 51,
+            "shoulder": 46,
+            "sleeve_length": 70
+          }
+        },
+        {
+          "size": "IT 48",
+          "conversion": "IT 48 =  M",
+          "stock": 1,
+          "m": {
+            "chest": 56.01,
+            "length": 76.99,
+            "waist": 53.01,
+            "shoulder": 46.99,
+            "sleeve_length": 70
+          }
+        },
+        {
+          "size": "IT 50",
+          "conversion": "IT 50 =  L",
+          "stock": 1,
+          "m": {
+            "chest": 57.99,
+            "length": 78,
+            "waist": 56.01,
+            "shoulder": 48.01,
+            "sleeve_length": 70
+          }
+        },
+        {
+          "size": "IT 52",
+          "conversion": "IT 52 =  XL",
+          "stock": 1,
+          "m": {
+            "chest": 59.99,
+            "length": 78.99,
+            "waist": 57.99,
+            "shoulder": 49,
+            "sleeve_length": 70
+          }
+        },
+        {
+          "size": "IT 54",
+          "conversion": "IT 54 =  XXL",
+          "stock": 0,
+          "m": {
+            "chest": 62,
+            "length": 80.01,
+            "waist": 59.99,
+            "shoulder": 50.01,
+            "sleeve_length": 70
+          }
+        },
+        {
+          "size": "IT 56",
+          "conversion": "IT 56 =  XXXL",
+          "stock": 1,
+          "m": {
+            "chest": 64.01,
+            "length": 80.01,
+            "waist": 62,
+            "shoulder": 51,
+            "sleeve_length": 70
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-work-shirt/19344651",
+      "season": "FW26",
+      "price": {
+        "now": 700,
+        "regular": 1000
+      },
+      "section": "tops",
+      "size": "IT 50",
+      "note": "You saved three Rick Owens button shirts."
+    },
+    {
+      "path": "rick-owens/black-tower-rl-hoodie/19341121",
+      "sku": "262232M202033",
+      "brand": "Rick Owens",
+      "name": "Black Tower RL Hoodie",
+      "category": "hoodies-zipups",
+      "origin": "Italy",
+      "composition": "65% wool, 35% cotton.",
+      "summary": "Virgin wool- and cotton-blend fleece-back hoodie.",
+      "features": [
+        "RWS-certified virgin wool",
+        "Drawstring at hood",
+        "Rolled edge at hem and armscyes"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size M",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M202033_1/rick-owens-black-tower-rl-hoodie.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M202033_2/rick-owens-black-tower-rl-hoodie.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M202033_3/rick-owens-black-tower-rl-hoodie.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/262232M202033_4/rick-owens-black-tower-rl-hoodie.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "XS",
+          "conversion": "XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "S",
+          "conversion": "S",
+          "stock": 1,
+          "m": {
+            "chest": 46,
+            "height_of_hood": 40.01,
+            "length": 64.01,
+            "shoulder": 46.99
+          }
+        },
+        {
+          "size": "M",
+          "conversion": "M",
+          "stock": 3,
+          "m": {
+            "chest": 46.99,
+            "height_of_hood": 40.01,
+            "length": 65,
+            "shoulder": 48.01
+          }
+        },
+        {
+          "size": "L",
+          "conversion": "L",
+          "stock": 3,
+          "m": {
+            "chest": 48.01,
+            "height_of_hood": 41,
+            "length": 65.99,
+            "shoulder": 49
+          }
+        },
+        {
+          "size": "XL",
+          "conversion": "XL",
+          "stock": 2,
+          "m": {
+            "chest": 61.01,
+            "height_of_hood": 41,
+            "length": 67.01,
+            "shoulder": 49
+          }
+        },
+        {
+          "size": "XXL",
+          "conversion": "XXL",
+          "stock": 2,
+          "m": {
+            "chest": 62.99,
+            "height_of_hood": 42.01,
+            "length": 67.01,
+            "shoulder": 49
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-rl-hoodie/19341121",
+      "season": "FW26",
+      "price": {
+        "now": 471,
+        "regular": 725
+      },
+      "section": "tops",
+      "size": "L",
+      "warn": "The size chart looks wrong: L is 48 cm across the chest, and XL jumps to 61 cm."
+    },
+    {
+      "path": "rick-owens/moncler-rick-owens-level-t-shirt/19615711",
+      "sku": "271232M213003",
+      "brand": "Rick Owens",
+      "name": "Moncler + Rick Owens Level T-shirt",
+      "category": "t-shirts",
+      "origin": "Turkey",
+      "composition": "100% cotton.",
+      "summary": "Cotton jersey T-shirt.",
+      "features": [
+        "Rib-knit crewneck",
+        "Press-stud at shoulders",
+        "Saddle shoulders",
+        "Logo patch at sleeve",
+        "Central seam at back"
+      ],
+      "color": "Black",
+      "model": "Model is 6ft 1\" and wears size M",
+      "images": [
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271232M213003_1/rick-owens-moncler-rick-owens-level-t-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271232M213003_2/rick-owens-moncler-rick-owens-level-t-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271232M213003_3/rick-owens-moncler-rick-owens-level-t-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271232M213003_4/rick-owens-moncler-rick-owens-level-t-shirt.jpg",
+        "https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/271232M213003_5/rick-owens-moncler-rick-owens-level-t-shirt.jpg"
+      ],
+      "sizes": [
+        {
+          "size": "XS",
+          "conversion": "XS",
+          "stock": 0,
+          "m": {}
+        },
+        {
+          "size": "S",
+          "conversion": "S",
+          "stock": 1,
+          "m": {
+            "chest": 51.99,
+            "length": 75.01,
+            "shoulder": 38,
+            "sleeve_length": 24
+          }
+        },
+        {
+          "size": "M",
+          "conversion": "M",
+          "stock": 2,
+          "m": {
+            "chest": 54,
+            "length": 76,
+            "shoulder": 40.01,
+            "sleeve_length": 24
+          }
+        },
+        {
+          "size": "L",
+          "conversion": "L",
+          "stock": 1,
+          "m": {
+            "chest": 56.01,
+            "length": 78,
+            "shoulder": 42.01,
+            "sleeve_length": 24.99
+          }
+        },
+        {
+          "size": "XL",
+          "conversion": "XL",
+          "stock": 1,
+          "m": {
+            "chest": 57.99,
+            "length": 80.01,
+            "shoulder": 43,
+            "sleeve_length": 24.99
+          }
+        },
+        {
+          "size": "XXL",
+          "conversion": "XXL",
+          "stock": 1,
+          "m": {
+            "chest": 61.01,
+            "length": 81.99,
+            "shoulder": 45.01,
+            "sleeve_length": 26.01
+          }
+        }
+      ],
+      "url": "https://www.ssense.com/en-us/men/product/rick-owens/moncler-rick-owens-level-t-shirt/19615711",
+      "season": "SS27",
+      "price": {
+        "now": 480,
+        "regular": 480
+      },
+      "section": "tops",
+      "size": "L",
+      "note": "SS27. L is 3 cm wider and 2 cm shorter than your Level T. M is closer in width."
+    }
+  ]
+}

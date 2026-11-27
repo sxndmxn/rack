@@ -1,0 +1,17 @@
+{
+  "name": "micro",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter @micro/rack dev",
+    "build": "bun --filter @micro/rack build",
+    "typecheck": "tsc -p packages/ui && tsc -p apps/rack"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

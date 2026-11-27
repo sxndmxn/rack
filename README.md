@@ -1,0 +1,42 @@
+# micro
+
+A monorepo of React components in one strict style, micrographics, and the apps built from them.
+
+| Path | What it is |
+| --- | --- |
+| `packages/ui` | `@micro/ui`: the components and `micro.css`. Built on the headless behaviors of [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`). |
+| `apps/rack` | Rack: the pieces picked for my wardrobe, with photos, price, type, origin, fabric, measurements and a link to SSENSE. |
+
+## Run the rack
+
+1. Run `just install`.
+2. Run `just dev`.
+3. Open http://localhost:5178.
+
+Click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
+
+## Add or change a piece
+
+1. Edit `apps/rack/picks.json`. Each piece has the SSENSE product path, a section, your size, and a note or a fit warning.
+2. Start Chromium with `--remote-debugging-port=9223 --user-data-dir=$HOME/.cache/chromium-ssense` and open ssense.com in it.
+3. Run `just pull`. It reads each product page and writes `apps/rack/src/data/items.json`. It takes about 6 s for each piece.
+
+The pull only reads pages. It never clicks, because the bag in that browser is live.
+
+`refs` in `picks.json` are the pieces you own, as current SSENSE listings of the same model. The rack compares each pick with them. Shoes have no measurements on SSENSE.
+
+## The micrographics rules
+
+Every component in `packages/ui` follows these rules. Change the rule here first if a component needs to break one.
+
+1. One typeface: Unscii (public domain). Unscii 16 for text and Unscii 8 for headings and brand names. Sizes are 16 px or 32 px only.
+2. Two colors: black ink on white paper, plus `#595959` for secondary text. Emphasis is inversion (white on black), not a new color. Product photos bring their own color.
+3. An 8 px cell. Every size, gap and padding is a multiple of 8 px. Lines are 24 px.
+4. 1 px black rules and borders. No radius, no shadow, no gradient.
+5. Motion moves in steps (`steps(3)`, 120 ms) and stops when reduced motion is on.
+6. Numbers line up in tables, and counters have two digits (`01/28`).
+7. Behavior comes from UI SDK. Do not hand-write `role=` markup for something it ships. Style its parts through `data-slot` and state attributes.
+
+## Check
+
+Run `just typecheck`. Then look at the app in a browser.

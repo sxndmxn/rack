@@ -1,0 +1,30 @@
+import type { ReactNode } from "react"
+
+type BlockProps = {
+  image?: string
+  alt: string
+  title: ReactNode
+  lines?: ReactNode[]
+  flags?: ReactNode
+}
+
+// Renders only spans: a Block sits inside a trigger button, which allows phrasing content only.
+function Block({ image, alt, title, lines = [], flags }: BlockProps) {
+  return (
+    <span data-m="block">
+      <span data-m="block-frame">{image ? <img src={image} alt={alt} loading="lazy" draggable={false} /> : null}</span>
+      <span data-m="block-caption">
+        <span data-m="block-title">{title}</span>
+        {lines.map((line, index) => (
+          <span data-m="block-line" key={index}>
+            {line}
+          </span>
+        ))}
+        {flags ? <span data-m="flags">{flags}</span> : null}
+      </span>
+    </span>
+  )
+}
+
+export { Block }
+export type { BlockProps }
