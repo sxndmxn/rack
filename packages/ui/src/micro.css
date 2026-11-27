@@ -76,6 +76,63 @@ button {
   color: inherit;
 }
 
+a,
+button,
+[role="radio"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+[data-m="block-title"],
+[data-m="headline"],
+[data-m="name"] {
+  text-wrap: balance;
+}
+
+p,
+li,
+[data-m="block-line"] {
+  text-wrap: pretty;
+}
+
+[data-m="skip"] {
+  position: absolute;
+  top: var(--m-cell);
+  left: var(--m-cell);
+  z-index: 1;
+  padding: 0 var(--m-cell);
+  background: var(--m-ink);
+  color: var(--m-paper);
+  transform: translateY(-200%);
+}
+
+[data-m="skip"]:focus-visible {
+  transform: none;
+}
+
+[data-m="body"]:focus {
+  outline: none;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+@media (pointer: coarse) {
+  [data-m="filter"] [data-slot="segmented-control-item"],
+  [data-m="step"],
+  [data-m="key"],
+  [data-m="sheet-bar"] [data-slot="dialog-close"],
+  [data-m="gallery-bar"] button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--m-ink);
   outline-offset: 2px;
@@ -165,13 +222,14 @@ button {
 [data-m="filter"] [data-slot="segmented-control-indicator"] {
   position: absolute;
   z-index: -1;
-  left: var(--segmented-control-indicator-left);
-  top: var(--segmented-control-indicator-top);
+  left: 0;
+  top: 0;
   width: var(--segmented-control-indicator-width);
   height: var(--segmented-control-indicator-height);
   background: var(--m-ink);
+  transform: translate(var(--segmented-control-indicator-left), var(--segmented-control-indicator-top));
   transition:
-    left var(--m-step),
+    transform var(--m-step),
     width var(--m-step);
 }
 
@@ -347,6 +405,7 @@ button {
 
 [data-m="sheet-info"] {
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: calc(var(--m-cell) * 3);
 }
 
@@ -645,4 +704,10 @@ button {
 [data-m="field"] [data-slot="field-label"] {
   font-family: var(--m-font-data);
   font-size: var(--m-size-data);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-m="block-line"],
+[data-m="kv"] dd {
+  font-variant-numeric: tabular-nums;
 }

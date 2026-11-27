@@ -1,6 +1,6 @@
 import type { Data, Item, Measurements, Ref, SizeRow } from "./types"
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+const usd = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })
 
 export const money = (n: number) => usd.format(n)
 
@@ -60,9 +60,19 @@ export const headline = (m: Measurements, ref: Ref | undefined) => {
 
 export const checkedLabel = (iso: string) =>
   new Date(iso)
-    .toLocaleString("en-US", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" })
+    .toLocaleString(undefined, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })
     .toUpperCase()
 
 export const typeLabel = (category: string | null) => (category ? category.replace(/-/g, " ").toUpperCase() : "--")
 
 export const imageAt = (template: string, width: number) => template.replace("{w}", String(width))
+
+// Typographic characters for supplier text: inch marks, curly quotes, apostrophes, ellipsis,
+// and no line break between a number and its unit.
+export const typo = (text: string) =>
+  text
+    .replace(/(\d)"/g, "$1\u2033")
+    .replace(/"([^"]*)"/g, "\u201c$1\u201d")
+    .replace(/(\w)'(\w)/g, "$1\u2019$2")
+    .replace(/\.\.\./g, "\u2026")
+    .replace(/(\d) (cm|ft|oz|%)(?!\w)/g, "$1\u00a0$2")

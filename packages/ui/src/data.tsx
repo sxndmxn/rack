@@ -27,7 +27,7 @@ function KeyValue({ pairs }: { pairs: Pair[] }) {
 }
 
 type Column = { key: string; label: string }
-type Row = { key: string; cells: Record<string, ReactNode>; mark?: "pick" | "ref" | "delta"; muted?: boolean }
+type Row = { key: string; cells: Record<string, ReactNode>; mark?: "pick" | "ref" | "delta" | undefined; muted?: boolean | undefined }
 
 function Grid({ caption, columns, rows }: { caption: string; columns: Column[]; rows: Row[] }) {
   return (

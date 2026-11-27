@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { Action, Gallery, Grid, KeyValue, Rule, SheetClose, SheetTitle, type Row } from "@micro/ui"
 import {
   cm,
@@ -13,8 +14,10 @@ import {
   sizeWithConversion,
   stockLabel,
   typeLabel,
+  typo,
 } from "./format"
 import type { Data, Item, SizeRow } from "./types"
+import { writeUrl } from "./url"
 
 type DetailProps = {
   item: Item
@@ -88,6 +91,15 @@ function Measurements({ item, data }: { item: Item; data: Data }) {
 }
 
 function Detail({ item, data, position, onStep }: DetailProps) {
+  useEffect(() => {
+    document.title = `${item.brand} ${item.name} · Rack`
+    writeUrl({ piece: item.sku })
+    return () => {
+      document.title = "Rack"
+      writeUrl({ piece: null })
+    }
+  }, [item])
+
   const row = pickRow(item)
   const off = discount(item)
   return (
@@ -121,8 +133,12 @@ function Detail({ item, data, position, onStep }: DetailProps) {
           />
         </div>
         <div data-m="sheet-info">
-          <p data-m="headline">{item.brand}</p>
-          <SheetTitle data-m="name">{item.name}</SheetTitle>
+          <p data-m="headline" translate="no">
+            {item.brand}
+          </p>
+          <SheetTitle data-m="name" translate="no">
+            {item.name}
+          </SheetTitle>
           <Rule />
           <div data-m="stack">
             <KeyValue
@@ -152,7 +168,7 @@ function Detail({ item, data, position, onStep }: DetailProps) {
             />
             {item.warn || item.note ? (
               <p data-m="note" data-tone={item.warn ? "solid" : undefined}>
-                {item.warn ? `! ${item.warn}` : item.note}
+                {typo(item.warn ? `! ${item.warn}` : (item.note ?? ""))}
               </p>
             ) : null}
             <Action href={item.url}>Open on SSENSE</Action>
@@ -165,17 +181,17 @@ function Detail({ item, data, position, onStep }: DetailProps) {
               { key: "fabric", label: "Fabric", value: item.composition ?? "--" },
               { key: "color", label: "Color", value: item.color ?? "--" },
               { key: "season", label: "Season", value: item.season ? `${item.season} (${item.sku})` : item.sku },
-              { key: "model", label: "Model", value: item.model ?? "--" },
+              { key: "model", label: "Model", value: item.model ? typo(item.model) : "--" },
             ]}
           />
           <Rule />
           <Measurements item={item} data={data} />
           <Rule />
-          {item.summary ? <p>{item.summary}</p> : null}
+          {item.summary ? <p>{typo(item.summary)}</p> : null}
           {item.features.length ? (
             <ul data-m="list">
               {item.features.map((feature) => (
-                <li key={feature}>{feature}</li>
+                <li key={feature}>{typo(feature)}</li>
               ))}
             </ul>
           ) : null}

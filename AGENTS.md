@@ -1,0 +1,11 @@
+# Agent rules for micro
+
+Read these before you change any UI in this repo.
+
+1. The micrographics rules in `README.md`. They decide type, color, spacing, borders and motion. Departure Mono is the only typeface.
+2. `docs/web-interface-guidelines.md`: Vercel's Web Interface Guidelines. Follow every MUST and NEVER.
+3. UI SDK: read `node_modules/@ui-sdk/react/docs/llms.txt`, then only the component pages you use. Import each component from its own entry. Never hand-write `role=` markup for a component UI SDK ships.
+
+TypeScript runs in strict mode with extra checks (`tsconfig.base.json`). Do not weaken them, and never suppress an error. Fix the code.
+
+Check every change with `just typecheck`, then look at the app in a browser at desktop and phone widths.

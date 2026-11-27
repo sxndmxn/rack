@@ -37,8 +37,11 @@ Every component in `packages/ui` follows these rules. Change the rule here first
 4. 1 px black rules and borders. No radius, no shadow, no gradient.
 5. Motion moves in steps (`steps(3)`, 120 ms) and stops when reduced motion is on.
 6. Numbers line up in tables, and counters have two digits (`01/28`).
-7. Behavior comes from UI SDK. Do not hand-write `role=` markup for something it ships. Style its parts through `data-slot` and state attributes.
+7. Vercel's Web Interface Guidelines apply too: `docs/web-interface-guidelines.md` (MIT, vendored). `AGENTS.md` points agents at all three rule sets.
+8. Behavior comes from UI SDK. Do not hand-write `role=` markup for something it ships. Style its parts through `data-slot` and state attributes.
 
 ## Check
 
-Run `just typecheck`. Then look at the app in a browser.
+Run `just typecheck`. TypeScript is strict, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. Then look at the app in a browser at desktop and phone widths.
+
+The URL keeps the view: `?type=bottoms&sort=price&piece=<SKU>` opens that piece.

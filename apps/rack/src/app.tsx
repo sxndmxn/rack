@@ -1,8 +1,9 @@
 import { Block, createSheetController, Filter, Flag, Sheet, SheetTrigger, Shell } from "@micro/ui"
-import { useMemo, useState, type KeyboardEvent } from "react"
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react"
 import raw from "./data/items.json"
 import { Detail } from "./detail"
 import { checkedLabel, discount, headline, imageAt, money, pickRow, refFor, sizeLabel, stockLabel, typeLabel } from "./format"
+import { readUrl, writeUrl } from "./url"
 import type { Data, Item, Section } from "./types"
 
 const data = raw as Data
@@ -30,16 +31,17 @@ const sorters: Record<Order, (a: Item, b: Item) => number> = {
   discount: (a, b) => discount(b) - discount(a),
 }
 
-function Card({ item }: { item: Item }) {
+function Card({ item, priority }: { item: Item; priority: boolean }) {
   const row = pickRow(item)
   const off = discount(item)
   const fit = row ? headline(row.m, refFor(data, item)) : null
   return (
     <Block
       image={item.images[0] ? imageAt(item.images[0], 480) : undefined}
+      priority={priority}
       title={item.brand}
       lines={[
-        item.name,
+        <span translate="no">{item.name}</span>,
         <>
           {money(item.price.now)}
           {off ? (
@@ -64,8 +66,9 @@ function Card({ item }: { item: Item }) {
 }
 
 function App() {
-  const [view, setView] = useState<View>("all")
-  const [order, setOrder] = useState<Order>("pick")
+  const [initial] = useState(() => readUrl(VIEWS.map((v) => v.value), ORDERS.map((o) => o.value)))
+  const [view, setView] = useState<View>(initial.view)
+  const [order, setOrder] = useState<Order>(initial.order)
   const [sheet] = useState(() => createSheetController<Item>())
   const shown = useMemo(
     () => data.items.filter((item) => view === "all" || item.section === view).sort(sorters[order]),
@@ -75,6 +78,15 @@ function App() {
     ...v,
     count: v.value === "all" ? data.items.length : data.items.filter((item) => item.section === v.value).length,
   }))
+
+  useEffect(() => {
+    writeUrl({ view, order })
+  }, [view, order])
+
+  useEffect(() => {
+    const piece = data.items.find((item) => item.sku === initial.piece)
+    if (piece) void sheet.open({ payload: piece })
+  }, [initial.piece, sheet])
 
   const step = (by: number) => {
     const current = sheet.getPayload()
@@ -111,10 +123,10 @@ function App() {
     >
       {shown.length ? (
         <ul data-m="grid">
-          {shown.map((item) => (
+          {shown.map((item, index) => (
             <li key={item.path}>
               <SheetTrigger controller={sheet} payload={item}>
-                <Card item={item} />
+                <Card item={item} priority={index < 10} />
               </SheetTrigger>
             </li>
           ))}
