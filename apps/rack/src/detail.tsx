@@ -1,4 +1,4 @@
-import { Gallery, Grid, KeyValue, Rule, SheetClose, SheetTitle, type Row } from "@micro/ui"
+import { Action, Gallery, Grid, KeyValue, Rule, SheetClose, SheetTitle, type Row } from "@micro/ui"
 import {
   cm,
   delta,
@@ -80,7 +80,7 @@ function Measurements({ item, data }: { item: Item; data: Data }) {
       {metrics.length ? null : <p data-m="muted">SSENSE lists no measurements for this piece.</p>}
       {ref ? (
         <p data-m="muted">
-          Yours = {ref.label}. {ref.source}
+          Yours = your {ref.label}. {ref.source}
         </p>
       ) : null}
     </>
@@ -104,9 +104,7 @@ function Detail({ item, data, position, onStep }: DetailProps) {
             {">"}
           </button>
         </div>
-        <a href={item.url} target="_blank" rel="noreferrer">
-          Open on SSENSE
-        </a>
+        <span data-m="hint">Arrow keys: previous / next</span>
         <SheetClose>
           Close<span data-m="hint"> [Esc]</span>
         </SheetClose>
@@ -126,29 +124,42 @@ function Detail({ item, data, position, onStep }: DetailProps) {
           <p data-m="headline">{item.brand}</p>
           <SheetTitle data-m="name">{item.name}</SheetTitle>
           <Rule />
+          <div data-m="stack">
+            <KeyValue
+              pairs={[
+                {
+                  key: "price",
+                  label: "Price",
+                  value: (
+                    <>
+                      {money(item.price.now)}
+                      {off ? (
+                        <>
+                          {" "}
+                          <s>{money(item.price.regular)}</s> -{off}%
+                        </>
+                      ) : null}
+                      {item.price.unchecked ? " (not checked)" : null}
+                    </>
+                  ),
+                },
+                {
+                  key: "size",
+                  label: "Your size",
+                  value: row ? `${sizeWithConversion(row)} · ${stockLabel(row.stock)}` : `${sizeLabel(item.size)} · not listed`,
+                },
+              ]}
+            />
+            {item.warn || item.note ? (
+              <p data-m="note" data-tone={item.warn ? "solid" : undefined}>
+                {item.warn ? `! ${item.warn}` : item.note}
+              </p>
+            ) : null}
+            <Action href={item.url}>Open on SSENSE</Action>
+          </div>
+          <Rule />
           <KeyValue
             pairs={[
-              {
-                key: "price",
-                label: "Price",
-                value: (
-                  <>
-                    {money(item.price.now)}
-                    {off ? (
-                      <>
-                        {" "}
-                        <s>{money(item.price.regular)}</s> -{off}%
-                      </>
-                    ) : null}
-                    {item.price.unchecked ? " (not checked)" : null}
-                  </>
-                ),
-              },
-              {
-                key: "size",
-                label: "Your size",
-                value: row ? `${sizeWithConversion(row)} · ${stockLabel(row.stock)}` : `${sizeLabel(item.size)} · not listed`,
-              },
               { key: "type", label: "Type", value: typeLabel(item.category) },
               { key: "origin", label: "Made in", value: item.origin ?? "--" },
               { key: "fabric", label: "Fabric", value: item.composition ?? "--" },
@@ -157,14 +168,6 @@ function Detail({ item, data, position, onStep }: DetailProps) {
               { key: "model", label: "Model", value: item.model ?? "--" },
             ]}
           />
-          {item.warn || item.note ? (
-            <>
-              <Rule />
-              <p data-m="note" data-tone={item.warn ? "solid" : undefined}>
-                {item.warn ? `! ${item.warn}` : item.note}
-              </p>
-            </>
-          ) : null}
           <Rule />
           <Measurements item={item} data={data} />
           <Rule />

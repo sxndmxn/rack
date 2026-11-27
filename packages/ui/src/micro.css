@@ -118,7 +118,19 @@ button {
   padding-top: calc(var(--m-cell) * 4);
 }
 
-/* Filter: Segmented Control */
+/* Filter: Field + Segmented Control */
+
+[data-m="field"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--m-cell);
+}
+
+[data-m="field"] [data-slot="field-label"] {
+  color: var(--m-mute);
+  text-transform: uppercase;
+}
 
 [data-m="filter"] {
   position: relative;
@@ -212,9 +224,14 @@ button {
   object-fit: contain;
 }
 
-[data-slot="dialog-trigger"]:hover [data-m="block-frame"],
+[data-slot="dialog-trigger"]:hover [data-m="block-frame"] {
+  border-color: var(--m-ink);
+}
+
 [data-slot="dialog-trigger"]:focus-visible [data-m="block-frame"] {
   border-color: var(--m-ink);
+  outline: 2px solid var(--m-ink);
+  outline-offset: 2px;
 }
 
 [data-slot="dialog-trigger"]:focus-visible {
@@ -228,9 +245,7 @@ button {
 [data-m="block-title"] {
   font: 16px / var(--m-line) var(--m-font-wide);
   text-transform: uppercase;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 [data-m="block-line"]:not(:first-of-type) {
@@ -529,6 +544,38 @@ button {
   color: var(--m-paper);
 }
 
+[data-m="action"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: calc(var(--m-line) + var(--m-cell) * 2);
+  padding: 0 calc(var(--m-cell) * 2);
+  border: 1px solid var(--m-ink);
+  background: var(--m-ink);
+  color: var(--m-paper);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+[data-m="action"]:hover {
+  background: var(--m-paper);
+  color: var(--m-ink);
+}
+
+[data-m="sr-only"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-m="stack"] {
+  display: grid;
+  gap: calc(var(--m-cell) * 2);
+}
+
 [data-m="list"] {
   margin: 0;
   padding: 0;
@@ -537,6 +584,18 @@ button {
 
 [data-m="list"] li::before {
   content: "· ";
+}
+
+[data-m="legend"] {
+  flex: 1 1 320px;
+  color: var(--m-mute);
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  [data-m="legend"] {
+    text-align: left;
+  }
 }
 
 [data-m="muted"] {

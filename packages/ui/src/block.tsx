@@ -2,14 +2,15 @@ import type { ReactNode } from "react"
 
 type BlockProps = {
   image?: string
-  alt: string
+  alt?: string
   title: ReactNode
   lines?: ReactNode[]
   flags?: ReactNode
 }
 
 // Renders only spans: a Block sits inside a trigger button, which allows phrasing content only.
-function Block({ image, alt, title, lines = [], flags }: BlockProps) {
+// The image alt defaults to empty because the caption already names the piece.
+function Block({ image, alt = "", title, lines = [], flags }: BlockProps) {
   return (
     <span data-m="block">
       <span data-m="block-frame">{image ? <img src={image} alt={alt} loading="lazy" draggable={false} /> : null}</span>
