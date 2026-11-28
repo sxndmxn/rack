@@ -493,3 +493,10 @@ section > ul > li::before {
     text-align: left;
   }
 }
+
+/* Product photos */
+
+main img,
+[data-slot="carousel-item"] img {
+  filter: var(--photo);
+}

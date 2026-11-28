@@ -6,11 +6,14 @@
 }
 
 :root {
-  color-scheme: light;
-  --ink: #000;
-  --paper: #fff;
-  --mute: #595959;
-  --veil: rgb(255 255 255 / 0.94);
+  /* Dark: white ink on black paper. --mute is 6.9:1 on black. */
+  color-scheme: dark;
+  --ink: #fff;
+  --paper: #000;
+  --mute: #949494;
+  --veil: rgb(0 0 0 / 0.9);
+  /* SSENSE photos sit on white: dim them a little so they do not glare on black. */
+  --photo: brightness(0.86);
   --cell: 8px;
   --line: 24px;
   --font: "Departure Mono", ui-monospace, monospace;

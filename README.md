@@ -13,7 +13,7 @@ Behavior, markup and style are three separate layers. To restyle an app, you swa
 | `apps/rack` | Rack: picks with photos, price, fabric, origin, measurements and fit; your wardrobe catalog; brand scores. |
 | `packages/recommender` | The `rack` CLI: profile, Obsidian wardrobe catalog, fit engine, brand scorer, SSENSE readers. |
 | `apps/kit` | Kit: every pattern in the markup contract, with sample data. Use it to build or check a style without Rack. |
-| `packages/style-micrographics` | The default look: black on white, Departure Mono, 8 px cells, 1 px rules. From the Are.na board "2030 — Micrographics and New Wave". |
+| `packages/style-micrographics` | The default look: white on black, Departure Mono, 8 px cells, 1 px rules. From the Are.na board "2030 — Micrographics and New Wave". |
 
 ## Run the rack
 
