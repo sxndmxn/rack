@@ -4,7 +4,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { createInterface } from "node:readline/promises"
+import { createInterface } from "node:readline"
 import { kind } from "./classify.ts"
 import { bestFit } from "./fit.ts"
 import { type Gender, loadProfile, METRICS, type Measures, root } from "./profile.ts"
@@ -38,59 +38,125 @@ export function seasonsFor(date: Date): string[] {
 const exact = (label: string) => `^${label.trim().toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`
 const list = (answer: string) => answer.split(",").map((s) => s.trim()).filter(Boolean)
 
-export async function setup() {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
-  const ask = async (question: string, fallback = "") => {
-    const answer = (await rl.question(fallback ? `${question} [${fallback}] ` : `${question} `)).trim()
-    return answer || fallback
+// Answers come from flags first (an agent runs setup once with all of them), then from typed lines.
+// Lines are queued as they arrive, so an answer typed or piped early is never lost while setup reads SSENSE.
+function prompter(flags: Record<string, string>) {
+  const rl = createInterface({ input: process.stdin, terminal: false })
+  const queue: string[] = []
+  const waiting: ((line: string | null) => void)[] = []
+  let closed = false
+  rl.on("line", (line) => (waiting.length ? waiting.shift()?.(line) : queue.push(line)))
+  rl.on("close", () => {
+    closed = true
+    for (const resolve of waiting.splice(0)) resolve(null)
+  })
+  const next = () =>
+    queue.length ? Promise.resolve(queue.shift() ?? null) : closed ? Promise.resolve(null) : new Promise<string | null>((resolve) => waiting.push(resolve))
+  // With --gender given, setup is in flag mode: it never waits for input, and a missing flag takes its default.
+  const flagMode = flags.gender !== undefined
+  const ask = async (question: string, fallback = "", flag?: string): Promise<string> => {
+    if (flag && flags[flag] !== undefined) return flags[flag] ?? fallback
+    if (flagMode) return fallback
+    process.stdout.write(fallback ? `${question} [${fallback}] ` : `${question} `)
+    const line = await next()
+    if (line === null) throw new Error("setup ran out of answers. Run it in a terminal, or pass the answers as flags: just rack help")
+    return line.trim() || fallback
   }
+  return { ask, flagMode, close: () => rl.close() }
+}
+
+const parseFlags = (args: string[]) => {
+  const flags: Record<string, string> = {}
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] ?? ""
+    if (!a.startsWith("--")) throw new Error(`Unexpected "${a}". Flags look like --gender women`)
+    const value = args[i + 1]
+    if (value === undefined || value.startsWith("--")) flags[a.slice(2)] = "yes"
+    else {
+      flags[a.slice(2)] = value
+      i++
+    }
+  }
+  return flags
+}
+
+// "waist=36, rise=28" → { waist: 36, rise: 28 }
+const cmOf = (text: string, metrics: readonly string[]): Measures => {
+  const out: Measures = {}
+  for (const part of list(text)) {
+    const [k, v] = part.split("=").map((x) => x.trim())
+    const key = (k ?? "").replace(/\s+/g, "_")
+    if (!metrics.includes(key) || !(Number(v) > 0)) throw new Error(`"${part}" is not a measurement. Use ${metrics.map((m) => `${m}=<cm>`).join(", ")}`)
+    out[key as keyof Measures] = Number(v)
+  }
+  return out
+}
+
+export async function setup(args: string[] = []) {
+  const flags = parseFlags(args)
+  const { ask, flagMode, close } = prompter(flags)
   try {
-    console.log("Rack setup. Press Enter to accept the value in [brackets].\n")
-    if (existsSync(PROFILE) && !/^y/i.test(await ask("profile.json already exists. Replace it? (y/n)", "n"))) {
-      console.log("Nothing changed.")
+    console.log(flagMode ? "Rack setup." : "Rack setup. Press Enter to accept the value in [brackets].\n")
+    if (existsSync(PROFILE) && !/^y/i.test(await ask("profile.json already exists. Replace it? (y/n)", flagMode ? "n" : "n", "replace"))) {
+      console.log("profile.json already exists. Nothing changed. To replace it, add --replace.")
       return
     }
     const example = JSON.parse(readFileSync(resolve(root, "profile.example.json"), "utf8")) as Record<string, unknown>
 
-    let gender = ""
-    while (gender !== "women" && gender !== "men") gender = (await ask("Do you shop SSENSE women's or men's? (women/men)")).toLowerCase()
+    let gender = (await ask("Do you shop SSENSE women's or men's? (women/men)", "", "gender")).toLowerCase()
+    while (gender !== "women" && gender !== "men") {
+      if (flagMode) throw new Error(`--gender must be women or men, not "${gender}".`)
+      gender = (await ask("Please type women or men:")).toLowerCase()
+    }
     const department = gender as Gender
-    const vault = await ask("Folder for your wardrobe notes:", "~/rack-wardrobe")
+    const vault = await ask("Folder for your wardrobe notes:", "~/rack-wardrobe", "vault")
 
     const garment: Record<string, Measures & { tolerance: number }> = {}
     const refs: Record<string, Ref> = {}
     const sizes: Record<string, string[]> = {}
-    const bestFitOf = async (key: "bottom" | "tee", what: string, metrics: (typeof METRICS)[number][]) => {
-      console.log(`\nYour best-fitting ${what}.`)
+    const bestFitOf = async (key: "bottom" | "tee", flag: "pants" | "top", what: string, metrics: (typeof METRICS)[number][]) => {
+      const refKey = key === "bottom" ? "bottoms" : "tops"
+      if (flags[`${flag}-cm`]) {
+        garment[key] = { ...cmOf(flags[`${flag}-cm`] ?? "", metrics), tolerance: 2 }
+        console.log(`Your best-fitting ${what}: ${flags[`${flag}-cm`]}.`)
+        return
+      }
+      if (!flagMode) console.log(`\nYour best-fitting ${what}.`)
       for (;;) {
-        const url = await ask(`Paste its SSENSE link, or press Enter to type its measurements instead:`)
+        const url = await ask("Paste its SSENSE link, or press Enter to type its measurements instead:", "", flag)
         if (!url) break
         try {
           const facts = await product(url, department)
           const rows = (facts.sizes ?? []).filter((s) => Object.keys(s.m).length)
-          if (!rows.length) {
-            console.log("SSENSE lists no measurements for this piece. Try another link, or press Enter.")
-            continue
+          if (!rows.length) throw new Error("SSENSE lists no measurements for this piece. Use another piece, or type its measurements.")
+          let row = flags[`${flag}-size`] ? rows.find((r) => r.size.toLowerCase() === (flags[`${flag}-size`] ?? "").toLowerCase()) : undefined
+          if (flags[`${flag}-size`] && !row) throw new Error(`No size "${flags[`${flag}-size`]}" with measurements. Sizes: ${rows.map((r) => r.size).join(", ")}`)
+          if (!row) {
+            if (flagMode) throw new Error(`Add --${flag}-size. Sizes: ${rows.map((r) => r.size).join(", ")}`)
+            rows.forEach((r, i) => console.log(`  ${i + 1}. ${r.size}`))
+            row = rows[Number(await ask(`Which size do you own? (1-${rows.length})`)) - 1]
+            if (!row) continue
           }
-          rows.forEach((s, i) => console.log(`  ${i + 1}. ${s.size}`))
-          const pick = rows[Number(await ask(`Which size do you own? (1-${rows.length})`)) - 1]
-          if (!pick) continue
-          garment[key] = { ...Object.fromEntries(metrics.filter((m) => pick.m[m] !== undefined).map((m) => [m, Math.round(pick.m[m] ?? 0)])), tolerance: 2 }
-          sizes[key] = [exact(pick.size)]
-          refs[key === "bottom" ? "bottoms" : "tops"] = {
-            label: `${facts.name ?? "Best fit"} ${pick.size}`,
+          const chosen = row
+          garment[key] = { ...Object.fromEntries(metrics.filter((m) => chosen.m[m] !== undefined).map((m) => [m, Math.round(chosen.m[m] ?? 0)])), tolerance: 2 }
+          sizes[key] = [exact(chosen.size)]
+          refs[refKey] = {
+            label: `${facts.name ?? "Best fit"} ${chosen.size}`,
             path: facts.path,
-            size: pick.size,
+            size: chosen.size,
             source: "Your best fit, from its SSENSE size chart.",
             sections: key === "bottom" ? ["bottoms"] : ["tops", "outerwear"],
             compare: metrics,
           }
-          console.log(`  Saved: ${Object.entries(garment[key]).filter(([m]) => m !== "tolerance").map(([m, cm]) => `${m.replace("_", " ")} ${cm} cm`).join(", ")}.`)
+          const saved = Object.entries(garment[key]).filter(([m]) => m !== "tolerance")
+          console.log(`Your best-fitting ${what}: ${facts.brand} ${facts.name}, ${chosen.size}: ${saved.map(([m, cm]) => `${m.replace("_", " ")} ${cm} cm`).join(", ")}.`)
           return
         } catch (error) {
+          if (flagMode) throw error
           console.log(`  ${error instanceof Error ? error.message : String(error)}`)
         }
       }
+      if (flagMode) return
       console.log("Lay it flat and measure it in cm. Press Enter to skip a measurement.")
       const typed: Measures = {}
       for (const m of metrics) {
@@ -99,35 +165,34 @@ export async function setup() {
       }
       if (Object.keys(typed).length) garment[key] = { ...typed, tolerance: 2 }
     }
-    await bestFitOf("bottom", "pants or jeans", ["waist", "rise", "inseam", "leg_opening"])
-    await bestFitOf("tee", "T-shirt or top", ["chest", "shoulder", "length"])
+    await bestFitOf("bottom", "pants", "pants", ["waist", "rise", "inseam", "leg_opening"])
+    await bestFitOf("tee", "top", "top", ["chest", "shoulder", "length"])
 
-    console.log("\nYour sizes, written as SSENSE shows them on product pages, comma separated. Example: S, FR 36, IT 40.")
-    const topSize = (sizes.tee ?? []).map((re) => re.slice(1, -1).replace(/\\/g, "")).join(", ")
-    const bottomSize = (sizes.bottom ?? []).map((re) => re.slice(1, -1).replace(/\\/g, "")).join(", ")
-    const askSizes = async (k: string, label: string, fallback: string) => {
-      const answer = list(await ask(`  ${label}:`, fallback))
+    if (!flagMode) console.log("\nYour sizes, written as SSENSE shows them on product pages, comma separated. Example: S, FR 36, IT 40.")
+    const shown = (k: string) => (sizes[k] ?? []).map((re) => re.slice(1, -1).replace(/\\/g, "")).join(", ")
+    const askSizes = async (k: string, label: string, fallback: string, flag: string) => {
+      const answer = list(await ask(`  ${label}:`, fallback, flag))
       if (answer.length) sizes[k] = answer.map(exact)
     }
-    await askSizes("bottom", "Pants, jeans, skirts and shorts", bottomSize)
-    await askSizes("tee", "T-shirts and tops", topSize)
-    await askSizes("shirt", "Shirts and blouses", topSize)
-    await askSizes("knit", "Knits and sweaters", topSize)
-    await askSizes("outer", "Jackets and coats", topSize)
-    await askSizes("shoe", "Shoes", "")
+    const topSize = shown("tee")
+    await askSizes("bottom", "Pants, jeans, skirts and shorts", shown("bottom"), "pants-sizes")
+    await askSizes("tee", "T-shirts and tops", topSize, "top-sizes")
+    await askSizes("shirt", "Shirts and blouses", topSize, "top-sizes")
+    await askSizes("knit", "Knits and sweaters", topSize, "top-sizes")
+    await askSizes("outer", "Jackets and coats", topSize, "top-sizes")
+    await askSizes("shoe", "Shoes", "", "shoes")
 
-    console.log("\nDesigners you love, comma separated. Rack always scans them. Press Enter to skip.")
-    const loved = list(await ask("  Designers:"))
+    if (!flagMode) console.log("\nDesigners you love, comma separated. Rack always scans them. Press Enter to skip.")
+    const loved = list(await ask("  Designers:", "", "designers"))
     const include: string[] = []
     if (loved.length) {
       const { designers } = await inPage<{ designers: { name: string; slug: string }[] }>(readDesigners, department)
-      const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "")
+      const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "")
       for (const name of loved) {
         const hit = designers.find((d) => norm(d.name) === norm(name)) ?? designers.find((d) => norm(d.name).includes(norm(name)))
         if (hit) include.push(hit.slug)
-        else console.log(`  SSENSE ${department}'s has no designer called "${name}". Skipped.`)
+        else console.log(`SSENSE ${department}'s has no designer called "${name}". Skipped it.`)
       }
-      if (include.length) console.log(`  Found: ${include.join(", ")}`)
     }
 
     const profile = {
@@ -141,7 +206,8 @@ export async function setup() {
       weights: example.weights,
     }
     writeFileSync(PROFILE, `${JSON.stringify(profile, null, 2)}\n`)
-    console.log(`\nWrote ${PROFILE}.`)
+    const sizeLine = Object.entries(sizes).map(([k, v]) => `${k} ${v.map((re) => re.slice(1, -1).replace(/\\/g, "")).join("/")}`).join(", ")
+    console.log(`Saved profile.json: ${department}'s, notes in ${vault}, sizes ${sizeLine || "none"}, designers ${include.join(", ") || "none"}.`)
 
     // Rack compares picks with your best fit. A reference with no measurements of yours would show the author's.
     const picks = JSON.parse(readFileSync(PICKS, "utf8")) as Picks
@@ -151,14 +217,14 @@ export async function setup() {
       else if (garment[key] && old) picks.refs[refKey] = { ...old, label, source: "Your measurements." }
       else delete picks.refs[refKey]
     }
-    if (/^y/i.test(await ask("Rack comes with its author's picks. Start your own empty pick list? (y/n)", "y"))) picks.items = []
+    if (!flags["keep-picks"] && /^y/i.test(await ask("Rack comes with its author's picks. Start your own empty pick list? (y/n)", "y"))) picks.items = []
     writeFileSync(PICKS, `${JSON.stringify(picks, null, 2)}\n`)
-    console.log(picks.items.length ? `Kept ${picks.items.length} picks.` : "Your pick list is empty. Add pieces with: just rack pick add <SSENSE link>")
     // Rebuild Rack's picks data, so Picks shows your list and your fit references.
     await pull()
-    console.log("\nNext: just rack orders")
+    console.log(`Picks: ${picks.items.length ? `kept ${picks.items.length}` : "empty; add pieces with: just rack pick add <SSENSE link>"}.`)
+    console.log("Next: just rack refresh")
   } finally {
-    rl.close()
+    close()
   }
 }
 

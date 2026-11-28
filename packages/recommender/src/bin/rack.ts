@@ -12,6 +12,7 @@ import { type CatalogFile, type CatalogPiece, toCsv, toJson } from "../catalog/e
 import { loadProfile } from "../profile.ts"
 import { brands, DATA, PUBLIC, rank, save, scan, wishlist } from "../commands.ts"
 import { pull } from "../pull.ts"
+import { refresh } from "../refresh.ts"
 import { pick, setup } from "../setup.ts"
 import { inPage, readOrders } from "../ssense.ts"
 
@@ -19,7 +20,13 @@ const OLD_APP = resolve(process.env.HOME ?? "", "code/wardrobe/src/data/wardrobe
 
 const HELP = `rack <command>
 
-  setup                         Answer a few questions; writes profile.json and your fit references
+  setup [flags]                 Your profile and fit references. Asks questions, or takes them all as flags:
+                                  --gender women|men  --vault <folder>
+                                  --pants <SSENSE link> --pants-size <size>   (or --pants-cm "waist=36, rise=28, inseam=76, leg_opening=20")
+                                  --top <SSENSE link> --top-size <size>       (or --top-cm "chest=50, shoulder=42, length=66")
+                                  --pants-sizes "WAIST US 27, WAIST US 28"  --top-sizes "S, M"  --shoes "IT 38, IT 38.5"
+                                  --designers "Acne Studios, The Row"  --keep-picks  --replace
+  refresh                       Every step after setup: orders, wardrobe notes, Rack copy, wishlist, brands, scan, rank
   pick add <link> [size]        Add an SSENSE piece to Rack's picks (best size for you by default)
   pick remove <link> | clear    Remove one pick, or all of them
   orders [--from <file>]        Read SSENSE orders and returns into data/orders.json
@@ -159,7 +166,8 @@ const commands: Record<string, () => Promise<void> | void> = {
   "catalog build": catalogBuild,
   "catalog export": catalogExport,
   pull,
-  setup,
+  setup: () => setup(args),
+  refresh,
   pick: () => pick(args),
   wishlist,
   brands,
