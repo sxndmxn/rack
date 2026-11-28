@@ -320,7 +320,9 @@ search > menu a {
 }
 
 @media (pointer: coarse) {
-  search > menu a {
+  search > menu a,
+  header:has(> h1) > nav > a {
+    align-items: center;
     min-height: 44px;
   }
 }
@@ -585,9 +587,14 @@ section > ul > li::before {
     text-align: left;
   }
 
-  /* The view nav wraps, so the current view is always in sight. */
+  /* The view nav wraps, so the current view is always in sight. Its counts repeat each view's "All" filter,
+     so they go, and the nav fits one row. */
   header:has(> h1) > nav {
     gap: var(--cell) calc(var(--cell) * 2);
+  }
+
+  header:has(> h1) > nav > a small {
+    display: none;
   }
 
   /* One row per filter: it scrolls sideways instead of wrapping, so cards start higher. */

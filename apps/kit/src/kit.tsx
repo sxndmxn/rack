@@ -17,13 +17,14 @@ import { useState } from "react"
 
 // Every pattern in docs/markup.md, with sample data. Kit imports nothing from Rack.
 
-type Sample = { id: string; brand: string; name: string; now: number; regular: number; saved?: boolean; warn?: boolean }
+// photos: a carousel by default, or one photo, or none (the "No photo" card and sheet).
+type Sample = { id: string; brand: string; name: string; now: number; regular: number; saved?: boolean; warn?: boolean; photos?: "one" | "none" }
 
 const SAMPLES: Sample[] = [
   { id: "a", brand: "Brand One", name: "Straight Jeans", now: 420, regular: 600 },
-  { id: "b", brand: "Brand Two With A Long Name", name: "Leather Jacket", now: 1200, regular: 1200, saved: true },
+  { id: "b", brand: "Brand Two With A Long Name", name: "Leather Jacket", now: 1200, regular: 1200, saved: true, photos: "one" },
   { id: "c", brand: "Brand Three", name: "Wide Trousers In A Long Product Name", now: 310, regular: 520, warn: true },
-  { id: "d", brand: "Brand Four", name: "Derby Shoes", now: 880, regular: 1100, saved: true, warn: true },
+  { id: "d", brand: "Brand Four", name: "Derby Shoes", now: 880, regular: 1100, saved: true, warn: true, photos: "none" },
 ]
 
 const photo = (label: string, tone: string) =>
@@ -92,6 +93,9 @@ function Detail({ sample, index, total, onStep }: { sample: Sample; index: numbe
       </header>
       <article>
         <figure>
+          {sample.photos === "none" ? null : sample.photos === "one" ? (
+            <img src={photos[0]} alt="Sample photo 1" />
+          ) : (
           <Carousel key={sample.id} aria-label="Photos" page={page} onPageChange={setPage}>
             <CarouselViewport>
               <CarouselContent>
@@ -110,6 +114,7 @@ function Detail({ sample, index, total, onStep }: { sample: Sample; index: numbe
               <CarouselNext aria-label="Next photo">{">"}</CarouselNext>
             </nav>
           </Carousel>
+          )}
         </figure>
         <section>
           <hgroup>
@@ -274,7 +279,7 @@ function Kit() {
             {shown.map((s, i) => (
               <li key={s.id}>
                 <DialogTrigger controller={sheet} payload={s}>
-                  <img src={photo(`PHOTO ${i + 1}`, "#eeeeee")} alt="" />
+                  {s.photos === "none" ? null : <img src={photo(`PHOTO ${i + 1}`, "#eeeeee")} alt="" />}
                   <b translate="no">{s.brand}</b>
                   <span translate="no">{s.name}</span>
                   <span>

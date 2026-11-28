@@ -39,7 +39,9 @@ const sorters: Record<Order, (a: Item, b: Item) => number> = {
 // Card contract: a dialog trigger holding an image and one span per line (a button allows phrasing content only).
 function Card({ item, priority }: { item: Item; priority: boolean }) {
   const row = pickRow(item)
-  const fit = row ? headline(row.m, refFor(data, item)) : null
+  const ref = refFor(data, item)
+  // A verdict only against a reference of the same section (bottoms vs your jeans, tops vs your tee) and no warning.
+  const fit = row ? headline(row.m, ref, ref?.sections[0] === item.section && !item.warn) : null
   const image = item.images[0]
   return (
     <>
@@ -120,8 +122,8 @@ function Picks() {
         <Filter label="Type" options={options} value={type} onValueChange={chooseType} />
         <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
         <p>
-          Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} (bottoms) or your {data.refs.tops?.label ?? "--"}{" "}
-          (tops, jackets). +3 / -4 = cm larger / smaller.
+          Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} or {data.refs.tops?.label ?? "--"}. +3 = cm larger.
+          Jackets should be larger.
         </p>
       </search>
       <main id="content" tabIndex={-1}>

@@ -235,7 +235,7 @@ export function rank() {
   const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
   const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
   const rows = data.candidates
-    .filter((c) => !c.error && (!brandRe || brandRe.test(c.brand ?? "")))
+    .filter((c) => !c.error)
     .map((c) => {
       const k = kind(c.name)
       const fit = bestFit(c.sizes ?? [], k, profile, { elastic: ELASTIC.test(`${c.summary ?? ""} ${(c.features ?? []).join(" ")}`) })
@@ -272,7 +272,8 @@ export function rank() {
   )
   save(resolve(PUBLIC, "foryou.json"), { checkedAt: data.checkedAt, items: forYou })
 
-  const shownRows = rows.filter((r) => !only || r.kind === only)
+  // The kind and brand arguments narrow what this run prints, never what For you shows.
+  const shownRows = rows.filter((r) => (!only || r.kind === only) && (!brandRe || brandRe.test(r.brand ?? "")))
   console.log(`Checked ${data.checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`)
   console.log(`Wrote the top ${forYou.length} to Rack's For you view.`)
   for (const k of KINDS) {

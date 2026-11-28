@@ -28,10 +28,11 @@ const META: Record<Page, string> = {
 const HOME = location.pathname
 const hrefFor = (page: Page) => (page === "foryou" ? HOME : `${HOME}?view=${page}`)
 
-// Links made before For you existed (?piece=SKU with no view) still open that pick.
+// Links made before For you existed (?piece=, ?type= or ?sort= with no view) still open Picks.
 const firstPage = (): Page => {
   const params = new URLSearchParams(location.search)
-  return params.has("piece") && !params.has("view") ? "picks" : readParam("view", PAGES.map((p) => p.value))
+  const oldPicksLink = !params.has("view") && ["piece", "type", "sort"].some((key) => params.has(key))
+  return oldPicksLink ? "picks" : readParam("view", PAGES.map((p) => p.value))
 }
 
 function App() {

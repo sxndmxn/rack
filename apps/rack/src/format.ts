@@ -49,17 +49,19 @@ export const pickRow = (item: Item) => item.sizes.find((row) => row.size === ite
 export const refFor = (data: Data, item: Item): Ref | undefined =>
   Object.values(data.refs).find((ref) => ref.sections.includes(item.section))
 
-// The fit at a glance: "FITS YOURS" when the size's fit measurements (the first two compared) are within 2 cm of
-// yours, else only the ones that are off ("WAIST +3 VS YOURS"). The detail table keeps every number.
+// The fit at a glance, from the size's fit measurements (the first two compared). With a verdict (a like-for-like
+// reference, no warning): "FITS YOURS" within 2 cm, else only the metrics that are off ("WAIST +3 VS YOURS").
+// Without one (a jacket against your tee, which should be larger): every metric, with no verdict.
 export const FIT_ROOM_CM = 2
 
-export const headline = (m: Measurements, ref: Ref | undefined) => {
+export const headline = (m: Measurements, ref: Ref | undefined, verdict: boolean) => {
   if (!ref) return null
   const keys = ref.compare.slice(0, 2).filter((key) => m[key] !== undefined && ref.m[key] !== undefined)
   if (!keys.length) return null
+  const signed = (key: string) => `${(METRIC_LABEL[key] ?? key).toUpperCase()} ${delta(m[key], ref.m[key])}`
+  if (!verdict) return `${keys.map(signed).join(" · ")} VS YOURS`
   const off = keys.filter((key) => Math.abs(Math.round(m[key] ?? 0) - Math.round(ref.m[key] ?? 0)) > FIT_ROOM_CM)
-  if (!off.length) return "FITS YOURS"
-  return `${off.map((key) => `${(METRIC_LABEL[key] ?? key).toUpperCase()} ${delta(m[key], ref.m[key])}`).join(" · ")} VS YOURS`
+  return off.length ? `${off.map(signed).join(" · ")} VS YOURS` : "FITS YOURS"
 }
 
 export const checkedLabel = (iso: string) =>
