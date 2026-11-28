@@ -241,6 +241,13 @@ main td:last-child {
   text-align: left;
 }
 
+/* Names (cells holding a link) and the prose column read from the left; numbers stay right. */
+main td:has(> a),
+main thead th:nth-child(2),
+main thead th:last-child {
+  text-align: left;
+}
+
 main td mark {
   margin-left: var(--cell);
 }

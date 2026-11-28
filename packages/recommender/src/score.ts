@@ -113,7 +113,10 @@ export function scoreBrands(options: {
   minListings?: number
 }): BrandScore[] {
   const { wardrobe, brands, owned, corec, weights, newSince, minListings = 5 } = options
-  const top = corec ? Math.max(1, ...corec.values()) : 1
+  // Brands you own get recommended next to your pieces most of all. Scale against the top brand you do not own yet,
+  // with a square root, so new brands spread over the range instead of sitting near zero.
+  const fresh = corec ? [...corec].filter(([slug]) => !owned.has(slug)).map(([, n]) => n) : []
+  const top = Math.sqrt(Math.max(1, ...fresh))
   const eligible = brands.filter((b) => b.listings.length >= minListings).map((b) => ({ b, v: vector(b.listings) }))
   const weights_ = idf(eligible.map((e) => e.v))
   const mine = weigh(wardrobe, weights_)
@@ -123,7 +126,7 @@ export function scoreBrands(options: {
     .map(({ b, v: raw }) => {
       const v = weigh(raw, weights_)
       const attribute = cosine(mine, v)
-      const co = corec ? (corec.get(b.slug) ?? 0) / top : 0
+      const co = corec ? Math.min(1, Math.sqrt(corec.get(b.slug) ?? 0) / top) : 0
       const score = corec ? weights.attribute * attribute + weights.corec * co : attribute
       return {
         name: b.name,

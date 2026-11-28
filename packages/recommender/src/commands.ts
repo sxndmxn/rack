@@ -7,7 +7,7 @@ import { readCatalog } from "./catalog/notes.ts"
 import { brandKey } from "./catalog/piece.ts"
 import { bestFit, ELASTIC } from "./fit.ts"
 import { loadProfile, root } from "./profile.ts"
-import { type BrandInput, add, type FeatureSource, scoreBrands, vector } from "./score.ts"
+import { type BrandInput, add, cosine, type FeatureSource, scoreBrands, vector } from "./score.ts"
 import {
   type Designer,
   type Facts,
@@ -222,33 +222,43 @@ export async function scan() {
   console.error(`Wrote ${candidates.length} candidates to data/candidates.json. Next: just rack rank`)
 }
 
+// Ranks the scan for you: only pieces in a size that fits (or matches your size label), ordered by how much you are
+// likely to want them: 50 % brand score, 30 % how close the piece is to your wardrobe, 20 % discount.
 export function rank() {
-  const profile = loadProfile()
   const data = load<{ checkedAt: string; candidates: Candidate[] }>(resolve(DATA, "candidates.json"))
   if (!data) throw new Error("No data/candidates.json yet. Run: just rack scan")
-  const [only, brand] = process.argv.slice(3)
+  const all = process.argv.includes("--all")
+  const [only, brand] = process.argv.slice(3).filter((a) => !a.startsWith("--"))
   if (only && !KINDS.includes(only as (typeof KINDS)[number])) throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
   const brandRe = brand ? new RegExp(brand, "i") : null
+  const { profile, v } = wardrobeVector()
+  const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
+  const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
   const rows = data.candidates
     .filter((c) => !c.error && (!brandRe || brandRe.test(c.brand ?? "")))
     .map((c) => {
       const k = kind(c.name)
       const fit = bestFit(c.sizes ?? [], k, profile, { elastic: ELASTIC.test(`${c.summary ?? ""} ${(c.features ?? []).join(" ")}`) })
       const off = c.regular > c.now ? Math.round((1 - c.now / c.regular) * 100) : 0
-      return { ...c, kind: k, fit, off }
+      const likeYours = cosine(v, vector([{ name: c.name, price: c.regular }]))
+      // A size matched only by its label is less certain than one matched by measurements.
+      const sure = fit.basis === "label" ? 0.85 : 1
+      const want = sure * (0.5 * (brandScore.get(c.slug) ?? 0.3) + 0.3 * likeYours + 0.2 * (off / 100))
+      return { ...c, kind: k, fit, off, want }
     })
-    .filter((r) => r.fit.size && r.fit.verdict !== "tight" && r.fit.verdict !== "loose" && (!only || r.kind === only))
-  console.log(`Checked ${data.checkedAt}. ${rows.length} pieces in a size that fits you.`)
+    .filter((r) => r.fit.size && (r.fit.verdict === "fits" || r.fit.verdict === "no data" || (all && r.fit.verdict === "check")))
+    .filter((r) => !only || r.kind === only)
+  console.log(`Checked ${data.checkedAt}. ${rows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`)
   for (const k of KINDS) {
-    const group = rows.filter((r) => r.kind === k).sort((a, b) => b.off - a.off || a.now - b.now)
+    const group = rows.filter((r) => r.kind === k).sort((a, b) => b.want - a.want)
     if (!group.length) continue
-    console.log(`\n${k.toUpperCase()} (${group.length})`)
-    for (const r of group) {
+    const shown = all ? group : group.slice(0, 12)
+    console.log(`\n${k.toUpperCase()} (${shown.length} of ${group.length})`)
+    for (const r of shown) {
       const price = r.off ? `$${r.now} (-${r.off}% of $${r.regular})` : `$${r.now}`
-      const deltas = Object.entries(r.fit.deltas).map(([m, d]) => `${m} ${d > 0 ? "+" : ""}${d}`).join(" ")
-      console.log(`  ${r.brand} | ${r.name} | ${r.season ?? "?"} | ${price} | ${r.fit.size} (${r.fit.verdict}${deltas ? `: ${deltas}` : ""}) | ${r.path}`)
+      console.log(`  ${r.brand} | ${r.name} | ${r.season ?? "?"} | ${price} | ${r.fit.size} (${r.fit.verdict}) | ${r.path}`)
       if (r.fit.note) console.log(`      ${r.fit.note}`)
     }
   }
-  console.log("\nAdd the ones you want to apps/rack/picks.json with the size and a note, then run: just pull")
+  console.log(`\n${all ? "" : "Top 12 per kind; --all shows every piece, including ones to check. "}Add the ones you want to apps/rack/picks.json, then run: just pull`)
 }
