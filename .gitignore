@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .tsbuild/
+profile.json
+packages/recommender/data/
+apps/rack/public/data/

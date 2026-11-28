@@ -6,7 +6,7 @@
     "dev": "vite --port 5178 --strictPort",
     "build": "vite build",
     "preview": "vite preview --port 5178 --strictPort",
-    "pull": "node scripts/pull.mjs"
+    "pull": "node ../../packages/recommender/src/bin/rack.ts pull"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.19",

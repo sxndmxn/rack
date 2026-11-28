@@ -1,0 +1,259 @@
+// Readers that run inside the signed-in SSENSE tab (see cdp.ts). Each reader is self-contained,
+// because it is sent to the page as source text, and it returns JSON text. They only read.
+
+import { evaluate } from "./cdp.ts"
+
+export type SizeRow = { size: string; conversion: string; stock: number; m: Record<string, number> }
+
+export type Facts = {
+  path: string
+  error?: string
+  sku?: string
+  brand?: string | null
+  name?: string | null
+  category?: string | null
+  origin?: string | null
+  composition?: string | null
+  summary?: string | null
+  features?: string[]
+  color?: string | null
+  model?: string | null
+  regular?: number
+  images?: string[]
+  sizes?: SizeRow[]
+}
+
+export type Listing = { brand: string | null; name: string; sku: string; url: string; now: number }
+export type OrderItem = { brand: string; name: string; size: string; sku: string; price: number | null; regular: number | null }
+export type Order = { id: string; date: string | null; items: OrderItem[] }
+export type Designer = { name: string; slug: string }
+
+// Readers must not close over module scope, so each one repeats the helpers it needs.
+export async function inPage<T>(fn: (...args: never[]) => Promise<string>, ...args: unknown[]): Promise<T> {
+  const value = await evaluate(`(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")})`)
+  if (typeof value !== "string") throw new Error(`Reader ${fn.name} returned ${typeof value}, expected JSON text`)
+  return JSON.parse(value) as T
+}
+
+// The first three SKU digits look like year + half (262 = FW26, 271 = SS27). An inference, not an SSENSE label.
+export const season = (sku: string): string | null => {
+  const half = sku[2]
+  return half === "1" ? `SS${sku.slice(0, 2)}` : half === "2" ? `FW${sku.slice(0, 2)}` : null
+}
+
+export const pathOf = (url: string): string => url.split("/product/")[1] ?? url
+
+// Facts from the server HTML of each product page: names, fabric, origin, images, per-size stock and measurements.
+export async function readFacts(paths: string[]): Promise<string> {
+  const grab = (text: string, key: string): unknown => {
+    const start = text.indexOf(key)
+    if (start < 0) return null
+    const from = start + key.length
+    const open = text[from]
+    const close = open === "[" ? "]" : "}"
+    let depth = 0
+    let inString = false
+    for (let k = from; k < text.length; k++) {
+      const c = text[k]
+      if (inString) {
+        if (c === "\\") k++
+        else if (c === '"') inString = false
+        continue
+      }
+      if (c === '"') inString = true
+      else if (c === open) depth++
+      else if (c === close && --depth === 0) return JSON.parse(text.slice(from, k + 1))
+    }
+    return null
+  }
+  const str = (text: string, re: RegExp): string | null => {
+    const m = text.match(re)
+    if (!m?.[1]) return null
+    return m[1]
+      .replace(/\\+r\\+n|\\+n/g, "\n")
+      .replace(/\\+u([0-9a-fA-F]{4})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+  }
+  type Variant = {
+    stock?: number
+    size?: { name?: string; conversion?: string }
+    measurements?: { metricName: string; cm: number }[]
+  }
+
+  async function facts(path: string) {
+    const res = await fetch(`/en-us/men/product/${path}`, { credentials: "include" })
+    if (!res.ok) return { path, error: `HTTP ${res.status}` }
+    const h = (await res.text()).replace(/\\"/g, '"')
+    const sku = str(h, /"productCode":"([^"]+)"/)
+    if (!sku) return { path, error: "no product data" }
+    const slug = str(h, new RegExp(`${sku}_\\d+/([^"/]+)\\.jpg`))
+    const shots = [...new Set([...h.matchAll(new RegExp(`${sku}_(\\d+)/`, "g"))].map((m) => Number(m[1])))]
+    const description = str(h, /"descriptionByLanguage":\{"en":"((?:[^"\\]|\\.)*)"/) ?? ""
+    const lines = description.split("\n").map((l) => l.trim()).filter(Boolean)
+    const variants = (grab(h, '"variants":') as Variant[] | null) ?? []
+    return {
+      path,
+      sku,
+      brand: str(h, /"newBrand":\{"name":\{"en":"([^"]+)"/),
+      name: str(h, /"fields":\{"productName":"((?:[^"\\]|\\.)*)"/),
+      category: str(h, /"newCategory":\{[^}]*?"seoKeyword":\{"en":"([^"]+)"/),
+      origin: str(h, /"countryOrigin":\{"nameByLanguage":\{"en":"([^"]+)"/),
+      composition: str(h, /"compositionByLanguage":\{"en":"((?:[^"\\]|\\.)*)"/),
+      summary: lines.find((l) => !l.startsWith("·") && !l.startsWith("Supplier color")) ?? null,
+      features: lines.filter((l) => l.startsWith("·")).map((l) => l.slice(1).trim()),
+      color: lines.find((l) => l.startsWith("Supplier color"))?.replace(/^Supplier color:\s*/, "") ?? null,
+      model: str(h, /(Model is [^<"]+? and wears size [^<".]+)/),
+      // The full price. The server's "fields.price" is sometimes already the sale price.
+      regular: Number(str(h, /"regularPrice":\{"full_price":\{"amount":(\d+)/) ?? str(h, /"fields":\{[^}]*?"price":(\d+)/)),
+      images: slug
+        ? shots.sort((a, b) => a - b).map((n) => `https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/${sku}_${n}/${slug}.jpg`)
+        : [],
+      sizes: variants.map((v) => ({
+        size: v.size?.name ?? "",
+        conversion: v.size?.conversion ?? "",
+        stock: v.stock ?? 0,
+        m: Object.fromEntries((v.measurements ?? []).map((q) => [q.metricName.replace(/\s+/g, "_"), q.cm])),
+      })),
+    }
+  }
+
+  const queue = [...paths]
+  const byPath: Record<string, unknown> = {}
+  await Promise.all(
+    [0, 1, 2, 3].map(async () => {
+      for (let path = queue.shift(); path !== undefined; path = queue.shift()) byPath[path] = await facts(path)
+    }),
+  )
+  return JSON.stringify(byPath)
+}
+
+// The price shown to this account. The sale price only appears after the page renders, so each page loads in a hidden frame.
+export async function readShownPrices(paths: string[]): Promise<string> {
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const byPath: Record<string, { now: number; regular: number } | null> = {}
+  for (const path of paths) {
+    const frame = document.createElement("iframe")
+    frame.style.cssText = "width:1200px;height:900px;position:fixed;left:-5000px;top:0"
+    frame.src = `/en-us/men/product/${path}`
+    document.body.appendChild(frame)
+    await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }))
+    await sleep(4500)
+    const doc = frame.contentDocument
+    const amount = (el: Element | null | undefined) => (el?.textContent ? Number(el.textContent.replace(/[^\d]/g, "")) : null)
+    const now = amount(doc?.querySelector(".product-price__price:not(.product-price__sale)"))
+    const regular = amount(doc?.querySelector(".product-price__sale-line"))
+    frame.remove()
+    byPath[path] = now === null ? null : { now, regular: regular ?? now }
+    await sleep(300)
+  }
+  return JSON.stringify(byPath)
+}
+
+// Designer listings: 120 product cards per page in ld+json. A card's price is the current (sale) price.
+// A slug with no men's designer page redirects to /en-us/men, so a redirect counts as no page.
+export async function readListings(options: { slugs: string[]; seasons: string[]; skip: string; pages: number }): Promise<string> {
+  const { slugs, seasons, skip, pages } = options
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const skipRe = new RegExp(skip, "i")
+  type Card = { name: string; sku?: string; brand?: { name?: string }; offers?: { url?: string; price?: string | number } }
+  const cards = (html: string): Card[] =>
+    [...html.matchAll(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"Product".*?)<\/script>/g)]
+      .map((m) => {
+        try {
+          return JSON.parse(m[1] ?? "") as Card
+        } catch {
+          return null
+        }
+      })
+      .filter((c): c is Card => c !== null)
+  const perSlug: Record<string, number | string> = {}
+  const items: { brand: string | null; name: string; sku: string; url: string; now: number; slug: string }[] = []
+  for (const slug of slugs) {
+    perSlug[slug] = 0
+    for (let page = 1; page <= pages; page++) {
+      const res = await fetch(`/en-us/men/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, { credentials: "include" })
+      if (!res.ok || !res.url.includes(`/designers/${slug}`)) {
+        perSlug[slug] = res.ok ? "no designer page" : `HTTP ${res.status}`
+        break
+      }
+      const all = cards(await res.text())
+      const hits = seasons.length ? all.filter((p) => seasons.some((s) => (p.sku ?? "").startsWith(s))) : all
+      for (const p of hits) {
+        if (skipRe.test(p.name) || !p.sku || !p.offers?.url) continue
+        items.push({ brand: p.brand?.name ?? null, name: p.name, sku: p.sku, url: p.offers.url, now: Number(p.offers.price), slug })
+        perSlug[slug] = (perSlug[slug] as number) + 1
+      }
+      await sleep(300)
+      if (all.length < 120 || hits.length === 0) break
+    }
+  }
+  const seen = new Set<string>()
+  return JSON.stringify({ perSlug, items: items.filter((i) => !seen.has(i.sku) && seen.add(i.sku)) })
+}
+
+// Every men's designer SSENSE lists, from the designers index.
+export async function readDesigners(): Promise<string> {
+  const res = await fetch("/en-us/men/designers", { credentials: "include" })
+  const html = await res.text()
+  const doc = new DOMParser().parseFromString(html, "text/html")
+  const seen = new Set<string>()
+  const designers: { name: string; slug: string }[] = []
+  for (const a of doc.querySelectorAll<HTMLAnchorElement>('a[href*="/men/designers/"]')) {
+    const slug = a.getAttribute("href")?.match(/\/men\/designers\/([a-z0-9-]+)\/?$/)?.[1]
+    const name = a.textContent?.replace(/\s+/g, " ").trim()
+    if (slug && name && !seen.has(slug)) {
+      seen.add(slug)
+      designers.push({ name, slug })
+    }
+  }
+  return JSON.stringify({ status: res.status, designers })
+}
+
+// The wishlist page as text, one line per visible text block.
+export async function readWishlist(): Promise<string> {
+  const res = await fetch("/en-us/account/wishlist", { credentials: "include" })
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html")
+  doc.querySelectorAll("script,style,noscript,header,footer,nav").forEach((e) => e.remove())
+  const root = doc.querySelector("main") ?? doc.body
+  const text = (root.innerText || root.textContent || "").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n")
+  return JSON.stringify({ status: res.status, url: res.url, text })
+}
+
+// Order history and returns. Only item lines are kept: order pages also show the address and phone number.
+export async function readOrders(): Promise<string> {
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const textOf = async (url: string) => {
+    const res = await fetch(url, { credentials: "include" })
+    const doc = new DOMParser().parseFromString(await res.text(), "text/html")
+    doc.querySelectorAll("script,style,noscript,header,footer,nav").forEach((e) => e.remove())
+    const root = doc.querySelector("main") ?? doc.body
+    return { status: res.status, url: res.url, html: doc.documentElement.outerHTML, lines: (root.textContent ?? "").split(/\n|(?=Size: )/).map((l) => l.trim()).filter(Boolean) }
+  }
+  const money = (s: string | undefined) => (s && /^\$[\d,.]+$/.test(s) ? Number(s.replace(/[$,]/g, "")) : null)
+  const items = (lines: string[]) =>
+    lines.flatMap((line, i) => {
+      const m = line.match(/^Size: (.+?) sku: (\S+)/)
+      if (!m || i < 2) return []
+      return [{ brand: lines[i - 2] ?? "", name: lines[i - 1] ?? "", size: m[1] ?? "", sku: m[2] ?? "", price: money(lines[i + 1]), regular: money(lines[i + 2]) }]
+    })
+  const list = await textOf("/en-us/account/order-history")
+  if (!list.url.includes("/account/")) return JSON.stringify({ error: `Not signed in (${list.url})` })
+  const ids = [...new Set([...list.html.matchAll(/\/account\/order-history\/(\d{8,})/g)].map((m) => m[1] ?? ""))]
+  const orders = []
+  for (const id of ids) {
+    const page = await textOf(`/en-us/account/order-history/${id}`)
+    const date = page.lines.find((l) => /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(l)) ?? null
+    orders.push({ id, date, items: items(page.lines) })
+    await sleep(250)
+  }
+  const returnsPage = await textOf("/en-us/account/order-history?tab=returns")
+  const ras = [...new Set([...returnsPage.html.matchAll(/RA\d{6,}/g)].map((m) => m[0]))]
+  const returned: string[] = []
+  for (const ra of ras) {
+    const page = await textOf(`/en-us/account/order-history/return-details/${ra}`)
+    returned.push(...items(page.lines).map((i) => i.sku), ...[...page.html.matchAll(/\b(\d{6}[A-Z]\d{8,})\b/g)].map((m) => m[1] ?? ""))
+    await sleep(250)
+  }
+  return JSON.stringify({ orders, returned: [...new Set(returned.filter(Boolean))] })
+}

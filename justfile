@@ -2,9 +2,13 @@
 install:
     bun install
 
-# Read every piece in apps/rack/picks.json from SSENSE (needs the signed-in Chromium on port 9223)
+# The recommender CLI: just rack help
+rack *args:
+    node packages/recommender/src/bin/rack.ts {{args}}
+
+# Refresh Rack's picks from SSENSE (needs the signed-in Chromium on port 9223)
 pull:
-    cd apps/rack && node scripts/pull.mjs
+    node packages/recommender/src/bin/rack.ts pull
 
 # Run the rack at http://localhost:5178
 dev:

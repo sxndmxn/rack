@@ -1,0 +1,13 @@
+{
+  "name": "@micro/recommender",
+  "private": true,
+  "type": "module",
+  "description": "Wardrobe catalog, fit profile and brand scorer for SSENSE. Reads only; never clicks.",
+  "bin": {
+    "rack": "./src/bin/rack.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

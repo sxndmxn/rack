@@ -1,0 +1,101 @@
+// Turns names and fabric text into features: kind, color family, fabric family, silhouette words.
+// Order matters: "denim jacket" is outerwear, "leather pants" is a bottom.
+
+export const KINDS = ["bottom", "shoe", "outer", "knit", "shirt", "tee", "accessory"] as const
+export type Kind = (typeof KINDS)[number]
+
+const SHOE = /\bboots?\b|sneakers?|loafers?|derbys?|sandals?|slides?|\bshoes?\b|mules?|trainers?|runners?|geobasket|creepers?|sneaks|\bgats?\b|birkenstock|converse|xt-6/i
+const ACCESSORY = /\bbags?\b|tote|wallet|card holder|\bbelts?\b|\brings?\b|bracelets?|necklace|sunglasses|\bwatch\b|\bcap\b|beanie|\bhat\b|scarf|gloves?|\bsocks?\b/i
+const BOTTOM = /jeans|pants|trousers|shorts|cargo|joggers?|sweatpants|chinos?|belas|skirt|boxers?|double knees?|carpenters?/i
+const OUTER = /jacket|coat|bomber|blouson|parka|vest|gilet|overshirt|liner|anorak|windbreaker|cape|peacoat|trench|blazer/i
+const KNIT = /sweater|cardigan|knit|crewneck|turtleneck|pullover|hoodie|sweatshirt|zip-up/i
+
+export function kind(name: string): Kind {
+  if (SHOE.test(name)) return "shoe"
+  if (ACCESSORY.test(name)) return "accessory"
+  if (BOTTOM.test(name) && !/jacket|shirt\b|vest/i.test(name)) return "bottom"
+  if (OUTER.test(name) && !/t-shirt|tank/i.test(name)) return "outer"
+  if (KNIT.test(name)) return "knit"
+  if (/\bshirt\b|henley|button/i.test(name) && !/t-shirt/i.test(name)) return "shirt"
+  return "tee"
+}
+
+const COLOR_FAMILIES: [RegExp, string][] = [
+  [/\b(black|onyx|jet)\b/i, "black"],
+  [/\b(off-white|cream|ecru|ivory|bone|white)\b/i, "white"],
+  [/\b(gr[ae]y|charcoal|silver|dust)\b/i, "gray"],
+  [/\b(navy|indigo|blue|denim)\b/i, "blue"],
+  [/\b(brown|chocolate|taupe|tan|beige|khaki|sand|camel|desert)\b/i, "brown"],
+  [/\b(green|olive|army|forest|moss)\b/i, "green"],
+  [/\b(red|burgundy|maroon|pink)\b/i, "red"],
+]
+
+export function colorFamily(text: string): string | null {
+  for (const [re, family] of COLOR_FAMILIES) if (re.test(text)) return family
+  return null
+}
+
+const FABRICS: [RegExp, string][] = [
+  [/lambskin|calfskin|cowskin|horse leather|leather|suede/i, "leather"],
+  [/denim|jeans/i, "denim"],
+  [/wool|cashmere|mohair|alpaca/i, "wool"],
+  [/ramie|linen|hemp/i, "bast"],
+  [/silk|cupro|viscose|lyocell|modal/i, "cellulose"],
+  [/polyester|nylon|polyamide|elastane|polyurethane/i, "synthetic"],
+  [/cotton|canvas|moleskin|jersey|twill/i, "cotton"],
+]
+
+export function fabricFamily(text: string): string | null {
+  for (const [re, family] of FABRICS) if (re.test(text)) return family
+  return null
+}
+
+const SILHOUETTES = /\b(wide|flared?|bootcut|baggy|loose|relaxed|oversized|boxy|cropped|long|slim|skinny|straight|tapered|cargo|double|drop|pleated|plisse|carpenter|work(?:wear)?|military|bomber|moto|biker|rib(?:bed)?|tank|distressed|coated|waxed|washed|raw)\b/gi
+
+export function silhouettes(text: string): string[] {
+  return [...new Set([...text.matchAll(SILHOUETTES)].map((m) => (m[1] ?? "").toLowerCase().replace(/^flared$/, "flare")))]
+}
+
+// Price tiers in USD, full price.
+export function tier(price: number | null | undefined): string | null {
+  if (!price) return null
+  if (price < 300) return "under-300"
+  if (price < 700) return "300-700"
+  if (price < 1500) return "700-1500"
+  return "over-1500"
+}
+
+// The garment within a kind: jeans and shorts are both bottoms but never the same piece.
+const GARMENTS: [RegExp, string][] = [
+  [/shorts|boxers/i, "shorts"],
+  [/jeans/i, "jeans"],
+  [/sweatpants|joggers|track pants/i, "sweatpants"],
+  [/pants|trousers|carpenters?|double knees?|cargo/i, "trousers"],
+  [/tank/i, "tank"],
+  [/long sleeve|longsleeve|\bls\b/i, "long sleeve"],
+  [/henley/i, "henley"],
+  [/hoodie/i, "hoodie"],
+  [/sweater|crewneck|knit|sweatshirt/i, "sweater"],
+  [/t-shirt|\btee\b|tees\b|t-shirts/i, "t-shirt"],
+  [/boots?/i, "boots"],
+  [/sneakers?|trainers?|all star|gats?\b|replica/i, "sneakers"],
+  [/derbys?|oxfords?|loafers?/i, "derbys"],
+  [/sandals?|arizona/i, "sandals"],
+  [/socks?/i, "socks"],
+  [/bracelets?/i, "bracelet"],
+  [/\brings?\b/i, "ring"],
+  [/watch/i, "watch"],
+]
+
+export function garment(name: string): string | null {
+  for (const [re, g] of GARMENTS) if (re.test(name)) return g
+  return null
+}
+
+export const norm = (s: string): string =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()

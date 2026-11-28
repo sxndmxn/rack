@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "bun --filter @micro/rack dev",
     "build": "bun --filter @micro/rack build",
-    "typecheck": "tsc -p apps/rack && tsc -p apps/kit"
+    "typecheck": "tsc -p apps/rack && tsc -p apps/kit && tsc -p packages/recommender"
   },
   "devDependencies": {
     "typescript": "^5.9.0"

@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// rack: wardrobe catalog, fit and brand scorer for SSENSE. Run `rack help` for the commands.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, resolve } from "node:path"
+import { fromExport, fromMarkdown, fromOldApp, fromOrders, ordersFromText } from "../catalog/importers.ts"
+import { mergeAll, same } from "../catalog/merge.ts"
+import { BASE, BASE_FILE } from "../catalog/base.ts"
+import { readCatalog, writeCatalog } from "../catalog/notes.ts"
+import type { Piece } from "../catalog/piece.ts"
+import { toCsv } from "../catalog/csv.ts"
+import { loadProfile, root } from "../profile.ts"
+import { pull } from "../pull.ts"
+import { inPage, readOrders } from "../ssense.ts"
+
+export const DATA = resolve(root, "packages/recommender/data")
+export const PUBLIC = resolve(root, "apps/rack/public/data")
+const OLD_APP = resolve(process.env.HOME ?? "", "code/wardrobe/src/data/wardrobe.ts")
+
+const save = (file: string, value: unknown) => {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
+}
+
+const HELP = `rack <command>
+
+  orders [--from <file>]        Read SSENSE orders and returns into data/orders.json
+  catalog import <source> [--write] [--md <file>]
+                                source: orders | md | old-app | all | <export.json|.csv>
+                                Without --write it only prints what it would do.
+  catalog build                 Write apps/rack/public/data/wardrobe.json for Rack
+  catalog export --json|--csv   Print the catalog
+  wishlist                      Read your SSENSE wishlist and print your saved-style profile
+  brands                        Score every SSENSE designer against your wardrobe
+  scan [slug ...]               List this season's pieces from your brands with sizes and stock
+  rank [kind] [brand-regex]     Best size per piece for you, biggest discount first
+  pull                          Refresh Rack's picks (apps/rack/picks.json)
+
+Profile: profile.json at the repo root (copy profile.example.json). Live commands need the SSENSE
+Chromium on port 9223 and only read pages.`
+
+const [command, ...args] = process.argv.slice(2)
+const flag = (name: string) => args.includes(name)
+const option = (name: string) => {
+  const i = args.indexOf(name)
+  return i >= 0 ? args[i + 1] : undefined
+}
+
+async function orders() {
+  const from = option("--from")
+  const data = from
+    ? ordersFromText(JSON.parse(readFileSync(from, "utf8")) as Parameters<typeof ordersFromText>[0])
+    : await inPage<{ orders: unknown[]; returned: string[]; error?: string }>(readOrders)
+  if ("error" in data && data.error) throw new Error(data.error)
+  save(resolve(DATA, "orders.json"), data)
+  const items = (data.orders as { items: unknown[] }[]).reduce((n, o) => n + o.items.length, 0)
+  console.log(`${data.orders.length} orders, ${items} items, ${data.returned.length} returned SKUs → data/orders.json`)
+  if (from) console.log("Returns are unknown in this file: order items no other source lists get status \"check\".")
+}
+
+async function sourcePieces(source: string, profile: ReturnType<typeof loadProfile>): Promise<Piece[]> {
+  const md = option("--md") ?? resolve(profile.vault, "../wardrobe.md")
+  const ordersFile = resolve(DATA, "orders.json")
+  switch (source) {
+    case "orders":
+      if (!existsSync(ordersFile)) throw new Error("No data/orders.json yet. Run: rack orders")
+      return fromOrders(ordersFile)
+    case "md":
+      return fromMarkdown(md)
+    case "old-app":
+      return fromOldApp(OLD_APP)
+    case "all":
+      return [
+        ...(existsSync(ordersFile) ? fromOrders(ordersFile) : []),
+        ...(existsSync(md) ? fromMarkdown(md) : []),
+        ...(existsSync(OLD_APP) ? await fromOldApp(OLD_APP) : []),
+      ]
+    default:
+      if (!existsSync(source)) throw new Error(`Unknown source "${source}". Use orders, md, old-app, all, or an export file.`)
+      return fromExport(source)
+  }
+}
+
+async function catalogImport() {
+  const profile = loadProfile()
+  const source = args[1] ?? "all"
+  const incoming = await sourcePieces(source, profile)
+  const report = mergeAll(incoming)
+  const existing = readCatalog(profile.vault)
+  const plan = report.pieces.map((p) => {
+    const match = existing.find((e) => same(e.piece, p))
+    return match ? { file: match.file, piece: p } : { piece: p }
+  })
+  const bySource = incoming.reduce<Record<string, number>>((acc, p) => {
+    for (const s of p.sources) acc[s] = (acc[s] ?? 0) + 1
+    return acc
+  }, {})
+  const byKind = report.pieces.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.kind]: (acc[p.kind] ?? 0) + 1 }), {})
+  console.log(`Read ${incoming.length} lines: ${Object.entries(bySource).map(([s, n]) => `${s} ${n}`).join(", ")}`)
+  console.log(`${report.pieces.length} pieces after merging ${report.merged.length} duplicates: ${Object.entries(byKind).map(([k, n]) => `${k} ${n}`).join(", ")}`)
+  console.log(`${plan.filter((p) => p.file).length} match notes already in the catalog; ${plan.filter((p) => !p.file).length} would be new.`)
+  if (report.merged.length) {
+    console.log("\nMerged:")
+    for (const m of report.merged) console.log(`  ${m.into}\n    ← ${m.from.join("\n    ← ")}`)
+  }
+  if (report.unconfirmed.length) {
+    console.log("\nOnly in SSENSE orders, so status \"check\" (maybe returned):")
+    for (const p of report.unconfirmed) console.log(`  ${p.brand} ${p.color ?? ""} ${p.name} ${p.size ?? ""}`.replace(/\s+/g, " "))
+  }
+  const unknown = report.pieces.filter((p) => p.brand === "Unknown")
+  if (unknown.length) console.log(`\nNo brand found for: ${unknown.map((p) => p.name).join("; ")}`)
+  if (!flag("--write")) {
+    console.log(`\nDry run. Add --write to write notes to ${profile.vault}`)
+    return
+  }
+  const { created, updated } = writeCatalog(profile.vault, plan)
+  console.log(`\nWrote ${created.length} new notes and updated ${updated.length} in ${profile.vault}`)
+  const base = resolve(profile.vault, BASE_FILE)
+  if (!existsSync(base)) {
+    writeFileSync(base, BASE)
+    console.log(`Added ${BASE_FILE}: open it in Obsidian for the catalog tables.`)
+  }
+}
+
+function catalogBuild() {
+  const profile = loadProfile()
+  const pieces = readCatalog(profile.vault).map((e) => ({ id: e.file.replace(/\.md$/, ""), ...e.piece }))
+  save(resolve(PUBLIC, "wardrobe.json"), { builtAt: new Date().toISOString(), pieces })
+  console.log(`${pieces.length} pieces → apps/rack/public/data/wardrobe.json`)
+}
+
+function catalogExport() {
+  const pieces = readCatalog(loadProfile().vault).map((e) => e.piece)
+  process.stdout.write(flag("--csv") ? toCsv(pieces) : `${JSON.stringify({ pieces }, null, 2)}\n`)
+}
+
+const commands: Record<string, () => Promise<void> | void> = {
+  orders,
+  "catalog import": catalogImport,
+  "catalog build": catalogBuild,
+  "catalog export": catalogExport,
+  pull,
+  help: () => console.log(HELP),
+}
+
+const key = command === "catalog" ? `catalog ${args[0] ?? ""}` : (command ?? "help")
+const run = commands[key]
+if (!run) {
+  const later = ["wishlist", "brands", "scan", "rank"]
+  console.error(later.includes(key) ? `rack ${key}: see the next modules` : `Unknown command "${key}".\n\n${HELP}`)
+  process.exitCode = 1
+} else {
+  await run()
+}
