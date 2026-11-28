@@ -127,15 +127,37 @@ export async function setup(args: string[] = []) {
         if (!url) break
         try {
           const facts = await product(url, department)
-          const rows = (facts.sizes ?? []).filter((s) => Object.keys(s.m).length)
-          if (!rows.length) throw new Error("SSENSE lists no measurements for this piece. Use another piece, or type its measurements.")
-          let row = flags[`${flag}-size`] ? rows.find((r) => r.size.toLowerCase() === (flags[`${flag}-size`] ?? "").toLowerCase()) : undefined
-          if (flags[`${flag}-size`] && !row) throw new Error(`No size "${flags[`${flag}-size`]}" with measurements. Sizes: ${rows.map((r) => r.size).join(", ")}`)
+          const all = facts.sizes ?? []
+          const measured = all.filter((r) => Object.keys(r.m).length)
+          if (!measured.length) throw new Error("SSENSE lists no measurements for this piece. Use another piece, or type its measurements.")
+          const wanted = flags[`${flag}-size`]
+          let row = wanted ? all.find((r) => r.size.toLowerCase() === wanted.toLowerCase()) : undefined
+          if (wanted && !row) throw new Error(`This piece has no size "${wanted}". Sizes: ${all.map((r) => r.size).join(", ")}`)
           if (!row) {
-            if (flagMode) throw new Error(`Add --${flag}-size. Sizes: ${rows.map((r) => r.size).join(", ")}`)
-            rows.forEach((r, i) => console.log(`  ${i + 1}. ${r.size}`))
-            row = rows[Number(await ask(`Which size do you own? (1-${rows.length})`)) - 1]
+            if (flagMode) throw new Error(`Add --${flag}-size. Sizes: ${all.map((r) => r.size).join(", ")}`)
+            all.forEach((r, i) => console.log(`  ${i + 1}. ${r.size}`))
+            row = all[Number(await ask(`Which size do you own? (1-${all.length})`)) - 1]
             if (!row) continue
+          }
+          // SSENSE measures only some sizes, often the ones in stock. A size without measurements is estimated
+          // from the nearest measured sizes on both sides, in the order SSENSE lists them.
+          let estimated = false
+          if (!Object.keys(row.m).length) {
+            const at = all.indexOf(row)
+            const below = [...measured].reverse().find((r) => all.indexOf(r) < at)
+            const above = measured.find((r) => all.indexOf(r) > at)
+            if (!below || !above) {
+              throw new Error(`SSENSE has no measurements for ${row.size} or for sizes on both sides of it (measured: ${measured.map((r) => r.size).join(", ")}). Use another piece, or type the measurements${flagMode ? ` with --${flag}-cm` : ""}.`)
+            }
+            const t = (at - all.indexOf(below)) / (all.indexOf(above) - all.indexOf(below))
+            const m: Measures = {}
+            for (const k of metrics) {
+              const a = below.m[k]
+              const b = above.m[k]
+              if (a !== undefined && b !== undefined) m[k] = Math.round((a + (b - a) * t) * 10) / 10
+            }
+            row = { ...row, m }
+            estimated = true
           }
           const chosen = row
           garment[key] = { ...Object.fromEntries(metrics.filter((m) => chosen.m[m] !== undefined).map((m) => [m, Math.round(chosen.m[m] ?? 0)])), tolerance: 2 }
@@ -144,12 +166,12 @@ export async function setup(args: string[] = []) {
             label: `${facts.name ?? "Best fit"} ${chosen.size}`,
             path: facts.path,
             size: chosen.size,
-            source: "Your best fit, from its SSENSE size chart.",
+            source: estimated ? "Your best fit, estimated from the sizes around yours on SSENSE." : "Your best fit, from its SSENSE size chart.",
             sections: key === "bottom" ? ["bottoms"] : ["tops", "outerwear"],
             compare: metrics,
           }
           const saved = Object.entries(garment[key]).filter(([m]) => m !== "tolerance")
-          console.log(`Your best-fitting ${what}: ${facts.brand} ${facts.name}, ${chosen.size}: ${saved.map(([m, cm]) => `${m.replace("_", " ")} ${cm} cm`).join(", ")}.`)
+          console.log(`Your best-fitting ${what}: ${facts.brand} ${facts.name}, ${chosen.size}: ${saved.map(([m, cm]) => `${m.replace("_", " ")} ${cm} cm`).join(", ")}${estimated ? " (estimated from the sizes around it)" : ""}.`)
           return
         } catch (error) {
           if (flagMode) throw error
