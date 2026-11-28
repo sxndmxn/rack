@@ -1,5 +1,6 @@
 "use client"
 
+import { pad2 } from "./format"
 import { Field, FieldLabel } from "@ui-sdk/react/field"
 import {
   SegmentedControl,
@@ -16,8 +17,6 @@ type FilterProps<T extends string> = {
   onValueChange: (value: T) => void
 }
 
-const pad = (n: number) => String(n).padStart(2, "0")
-
 function Filter<T extends string>({ label, options, value, onValueChange }: FilterProps<T>) {
   return (
     <Field>
@@ -32,7 +31,7 @@ function Filter<T extends string>({ label, options, value, onValueChange }: Filt
         {options.map((option) => (
           <SegmentedControlItem key={option.value} value={option.value}>
             {option.label}
-            {option.count === undefined ? null : <small>{pad(option.count)}</small>}
+            {option.count === undefined ? null : <small>{pad2(option.count)}</small>}
           </SegmentedControlItem>
         ))}
       </SegmentedControl>

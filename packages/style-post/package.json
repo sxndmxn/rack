@@ -1,8 +1,0 @@
-{
-  "name": "@micro/style-post",
-  "private": true,
-  "description": "Post: perforated stamps and a library due-date card, from the FW26 Are.na board. Styles the micro markup contract.",
-  "exports": {
-    ".": "./index.css"
-  }
-}

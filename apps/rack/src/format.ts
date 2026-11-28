@@ -25,7 +25,7 @@ export const delta = (a: number | undefined, b: number | undefined) => {
   return d > 0 ? `+${d}` : String(d)
 }
 
-export const METRIC_ORDER = ["waist", "rise", "inseam", "leg_opening", "chest", "shoulder", "length", "sleeve_length", "height_of_hood"]
+const METRIC_ORDER = ["waist", "rise", "inseam", "leg_opening", "chest", "shoulder", "length", "sleeve_length", "height_of_hood"]
 
 export const METRIC_LABEL: Record<string, string> = {
   waist: "Waist",
@@ -76,3 +76,13 @@ export const typo = (text: string) =>
     .replace(/(\w)'(\w)/g, "$1\u2019$2")
     .replace(/\.\.\./g, "\u2026")
     .replace(/(\d) (cm|ft|oz|%)(?!\w)/g, "$1\u00a0$2")
+
+export const pad2 = (n: number) => String(n).padStart(2, "0")
+
+const sizeNumber = (size: string) => Number.parseFloat(size.replace(/^[^\d]*/, ""))
+
+// SSENSE lists half sizes out of order (IT 42 before IT 41.5), so sort when every size is a number.
+export const bySize = (sizes: SizeRow[]) =>
+  sizes.every((row) => !Number.isNaN(sizeNumber(row.size)) && !row.size.includes("x"))
+    ? [...sizes].sort((a, b) => sizeNumber(a.size) - sizeNumber(b.size))
+    : sizes

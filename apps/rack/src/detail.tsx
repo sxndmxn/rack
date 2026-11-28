@@ -1,11 +1,13 @@
 import { DialogClose, DialogTitle } from "@ui-sdk/react/dialog"
 import type { ReactNode } from "react"
 import {
+  bySize,
   cm,
   delta,
   imageAt,
   METRIC_LABEL,
   metricsOf,
+  pad2,
   pickRow,
   refFor,
   sizeLabel,
@@ -24,16 +26,6 @@ type DetailProps = {
   position: { index: number; total: number }
   onStep: (by: number) => void
 }
-
-const pad = (n: number) => String(n).padStart(2, "0")
-
-const sizeNumber = (size: string) => Number.parseFloat(size.replace(/^[^\d]*/, ""))
-
-// SSENSE lists half sizes out of order (IT 42 before IT 41.5), so sort when every size is a number.
-const bySize = (sizes: SizeRow[]) =>
-  sizes.every((row) => !Number.isNaN(sizeNumber(row.size)) && !row.size.includes("x"))
-    ? [...sizes].sort((a, b) => sizeNumber(a.size) - sizeNumber(b.size))
-    : sizes
 
 function Pairs({ pairs }: { pairs: [string, ReactNode][] }) {
   return (
@@ -134,7 +126,7 @@ function Detail({ item, data, position, onStep }: DetailProps) {
             {"<"}
           </button>
           <output>
-            {pad(position.index + 1)}/{pad(position.total)}
+            {pad2(position.index + 1)}/{pad2(position.total)}
           </output>
           <button type="button" onClick={() => onStep(1)} aria-label="Next piece">
             {">"}

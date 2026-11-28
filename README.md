@@ -13,13 +13,12 @@ Behavior, markup and style are three separate layers. To restyle an app, you swa
 | `apps/rack` | Rack: the pieces picked for my wardrobe, with photos, price, type, origin, fabric, measurements and a link to SSENSE. |
 | `apps/kit` | Kit: every pattern in the markup contract, with sample data. Use it to build or check a style without Rack. |
 | `packages/style-micrographics` | The default look: black on white, Departure Mono, 8 px cells, 1 px rules. From the Are.na board "2030 — Micrographics and New Wave". |
-| `packages/style-post` | Perforated stamps and a library due-date card. From the Are.na board "FW26". Colors are sampled from its stamp and card images. |
 
 ## Run the rack
 
 1. Run `just install`.
 2. Run `just dev`.
-3. Open http://localhost:5178. Add `?style=post` to see the other style.
+3. Open http://localhost:5178.
 
 Click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
 
@@ -37,12 +36,12 @@ Jackets are compared with your tee, so their chest and length differences show h
 
 ## Change the look
 
-Rack imports one style package in `apps/rack/src/main.tsx`. To restyle Rack, change the default there. To make a new style, follow "Write a new style" in `docs/markup.md`.
+Rack imports one style package at the top of `apps/rack/src/main.tsx`. To restyle Rack, import another one there. A second style, Post (stamps and a library card from the FW26 board), proved the swap and was then removed. It is in commit `101bde7`. To make a new style, follow "Write a new style" in `docs/markup.md`.
 
 Every style package follows these rules:
 
 1. It styles only the contract in `docs/markup.md`: elements, ARIA roles, UI SDK `data-slot` and state attributes, and `#content`. No class selectors. `just contract` checks this against the slots in `@ui-sdk/core/web.css`.
-2. It brings its own fonts with their licenses. Departure Mono (SIL OFL 1.1) is the face both current styles use.
+2. It brings its own fonts with their licenses. Micrographics uses Departure Mono (SIL OFL 1.1).
 3. Its colors come from a reference the user picked, not from a stock palette. It states the contrast of its text colors in `tokens.css`. Text is 4.5:1 or more.
 4. It follows Vercel's Web Interface Guidelines (`docs/web-interface-guidelines.md`, MIT, vendored): visible focus, 44 px targets on touch screens, tabular numbers, and no motion when reduced motion is on.
 

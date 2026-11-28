@@ -99,6 +99,6 @@ A card is a dialog trigger. A button allows phrasing content only, so it holds a
 
 1. Copy `packages/style-micrographics` to `packages/style-<name>` and rename it in `package.json`.
 2. Change `tokens.css` first: colors, fonts, sizes. Then change `base.css` and `patterns.css`.
-3. Add the style to the `styles` map in `apps/rack/src/main.tsx` and `apps/kit/src/main.tsx`.
-4. Open Kit with `?style=<name>`, then Rack with `?style=<name>`.
+3. Import it in `apps/kit/src/main.tsx` in place of `@micro/style-micrographics`, and check every pattern in Kit.
+4. Import it in `apps/rack/src/main.tsx` the same way.
 5. Run `just check`.

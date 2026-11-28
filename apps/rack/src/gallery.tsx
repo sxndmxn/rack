@@ -1,5 +1,6 @@
 "use client"
 
+import { pad2 } from "./format"
 import {
   Carousel,
   CarouselContent,
@@ -11,8 +12,6 @@ import {
 import { useState } from "react"
 
 type GalleryProps = { label: string; images: { src: string; alt: string }[] }
-
-const pad = (n: number) => String(n).padStart(2, "0")
 
 function Gallery({ label, images }: GalleryProps) {
   const [page, setPage] = useState(1)
@@ -30,7 +29,7 @@ function Gallery({ label, images }: GalleryProps) {
       <nav aria-label="Photos">
         <CarouselPrevious aria-label="Previous photo">{"<"}</CarouselPrevious>
         <output>
-          {pad(page)}/{pad(images.length)}
+          {pad2(page)}/{pad2(images.length)}
         </output>
         <CarouselNext aria-label="Next photo">{">"}</CarouselNext>
       </nav>

@@ -14,7 +14,7 @@ dev:
 serve:
     cd apps/rack && bun run build && bun run preview
 
-# Show every markup pattern at http://localhost:5179 (?style=<name> picks the stylesheet)
+# Show every markup pattern at http://localhost:5179
 kit:
     cd apps/kit && bun run dev
 
