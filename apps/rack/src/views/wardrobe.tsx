@@ -2,7 +2,7 @@ import type { CatalogPiece } from "@micro/recommender/catalog"
 import { piecesFromText, toCsv, toJson } from "@micro/recommender/catalog"
 import { createDialogController, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog"
 import { FileInput, FileInputTrigger } from "@ui-sdk/react/file-input"
-import { type KeyboardEvent, useState } from "react"
+import { Fragment, type KeyboardEvent, useState } from "react"
 import { catalog, clearImport, type Imported, readImport, saveImport } from "../data"
 import { Pairs, SheetBar } from "../detail"
 import { Filter } from "../filter"
@@ -78,7 +78,17 @@ function PieceDetail({ piece, position, onStep }: { piece: CatalogPiece; positio
               ["Status", piece.status === "check" ? "Check: not confirmed by a later import" : `${piece.status.charAt(0).toUpperCase()}${piece.status.slice(1)}`],
             ]}
           />
-          {piece.notes ? <aside role="note">{typo(piece.notes)}</aside> : null}
+          {piece.notes ? (
+            <aside role="note">
+              {/* Notes are Markdown text: keep their line breaks, and show "- " list lines as "· ". */}
+              {piece.notes.split("\n").map((line, i) => (
+                <Fragment key={i}>
+                  {i ? <br /> : null}
+                  {typo(line.replace(/^- /, "· "))}
+                </Fragment>
+              ))}
+            </aside>
+          ) : null}
           {piece.url ? (
             <p>
               <a href={piece.url} target="_blank" rel="noreferrer" aria-label="Open product page (opens in a new tab)">

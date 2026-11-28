@@ -99,6 +99,7 @@ async function catalogImport() {
   console.log(`Read ${incoming.length} lines: ${Object.entries(bySource).map(([s, n]) => `${s} ${n}`).join(", ")}`)
   console.log(`${report.pieces.length} pieces after merging ${report.merged.length} duplicates: ${Object.entries(byKind).map(([k, n]) => `${k} ${n}`).join(", ")}`)
   console.log(`${plan.filter((p) => p.file).length} match notes already in the catalog; ${plan.filter((p) => !p.file).length} would be new.`)
+  for (const step of plan.filter((p) => !p.file)) console.log(`  new: ${fileName(step.piece)} (${step.piece.sources.join("+")})`)
   if (report.merged.length) {
     console.log("\nMerged:")
     for (const m of report.merged) console.log(`  ${m.into}\n    ← ${m.from.join("\n    ← ")}`)
