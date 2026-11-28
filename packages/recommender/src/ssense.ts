@@ -114,7 +114,8 @@ export async function readFacts(paths: string[], gender: string): Promise<string
         size: v.size?.name ?? "",
         conversion: v.size?.conversion ?? "",
         stock: v.stock ?? 0,
-        m: Object.fromEntries((v.measurements ?? []).map((q) => [q.metricName.replace(/\s+/g, "_"), q.cm])),
+        // Women's tops say "bust" where men's say "chest": the same flat width, so both are chest.
+        m: Object.fromEntries((v.measurements ?? []).map((q) => [q.metricName.replace(/\s+/g, "_").replace(/^bust$/, "chest"), q.cm])),
       })),
     }
   }
