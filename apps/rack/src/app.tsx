@@ -1,43 +1,66 @@
-import { useState } from "react"
-import { brands, catalog, picks } from "./data"
-import { Filter } from "./filter"
-import { checkedLabel } from "./format"
+import { type MouseEvent, useState } from "react"
+import { brands, catalog, foryou, picks } from "./data"
+import { checkedLabel, pad2 } from "./format"
 import { readParam, writeParams } from "./url"
 import { Brands } from "./views/brands"
+import { ForYou } from "./views/foryou"
 import { Picks } from "./views/picks"
 import { Wardrobe } from "./views/wardrobe"
 
-type Page = "picks" | "wardrobe" | "brands"
+type Page = "foryou" | "picks" | "wardrobe" | "brands"
 
 const owned = (catalog?.pieces ?? []).filter((p) => p.status !== "returned" && p.status !== "sold")
 
-const PAGES: { value: Page; label: string; count?: number }[] = [
+const PAGES: { value: Page; label: string; count: number | null }[] = [
+  { value: "foryou", label: "For you", count: foryou?.items.length ?? null },
   { value: "picks", label: "Picks", count: picks.items.length },
-  { value: "wardrobe", label: "Wardrobe", ...(catalog ? { count: owned.length } : {}) },
-  { value: "brands", label: "Brands", ...(brands ? { count: brands.brands.length } : {}) },
+  { value: "wardrobe", label: "Wardrobe", count: catalog ? owned.length : null },
+  { value: "brands", label: "Brands", count: brands?.brands.length ?? null },
 ]
 
 const META: Record<Page, string> = {
+  foryou: foryou ? `${foryou.items.length} pieces in your size · checked ${checkedLabel(foryou.checkedAt)} · USD` : "not ranked yet",
   picks: `${picks.items.length} pieces · checked ${checkedLabel(picks.checkedAt)} · USD`,
   wardrobe: catalog?.builtAt ? `${owned.length} pieces · built ${checkedLabel(catalog.builtAt)}` : "no catalog yet",
   brands: brands ? `${brands.brands.length} designers · scored ${checkedLabel(brands.builtAt)}` : "not scored yet",
 }
 
+const HOME = location.pathname
+const hrefFor = (page: Page) => (page === "foryou" ? HOME : `${HOME}?view=${page}`)
+
+// Links made before For you existed (?piece=SKU with no view) still open that pick.
+const firstPage = (): Page => {
+  const params = new URLSearchParams(location.search)
+  return params.has("piece") && !params.has("view") ? "picks" : readParam("view", PAGES.map((p) => p.value))
+}
+
 function App() {
-  const [page, setPage] = useState<Page>(() => readParam("view", PAGES.map((p) => p.value)))
-  const choosePage = (next: Page) => {
+  const [page, setPage] = useState<Page>(firstPage)
+
+  // Views are links: Cmd/Ctrl+click or a middle click opens one in a new tab, a plain click switches in place.
+  const go = (next: Page) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
     setPage(next)
-    writeParams({ view: next, type: null, sort: null, kind: null, piece: null })
+    writeParams({ view: next === "foryou" ? null : next, type: null, sort: null, kind: null, piece: null, show: null })
   }
-  const switcher = <Filter label="View" options={PAGES} value={page} onValueChange={choosePage} />
+
   return (
     <>
       <a href="#content">Skip to content</a>
       <header>
         <h1>Rack</h1>
+        <nav aria-label="Views">
+          {PAGES.map((p) => (
+            <a key={p.value} href={hrefFor(p.value)} aria-current={p.value === page ? "page" : undefined} onClick={go(p.value)}>
+              {p.label}
+              {p.count === null ? null : <small>{pad2(p.count)}</small>}
+            </a>
+          ))}
+        </nav>
         <p>{META[page]}</p>
       </header>
-      {page === "picks" ? <Picks switcher={switcher} /> : page === "wardrobe" ? <Wardrobe switcher={switcher} /> : <Brands switcher={switcher} />}
+      {page === "foryou" ? <ForYou /> : page === "picks" ? <Picks /> : page === "wardrobe" ? <Wardrobe /> : <Brands />}
     </>
   )
 }

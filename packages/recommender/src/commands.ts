@@ -247,10 +247,36 @@ export function rank() {
       return { ...c, kind: k, fit, off, want }
     })
     .filter((r) => r.fit.size && (r.fit.verdict === "fits" || r.fit.verdict === "no data" || (all && r.fit.verdict === "check")))
-    .filter((r) => !only || r.kind === only)
-  console.log(`Checked ${data.checkedAt}. ${rows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`)
+
+  // Rack's For you view: the top 12 per kind, whatever filters this run printed with.
+  const sure = rows.filter((r) => r.fit.verdict !== "check")
+  const forYou = KINDS.flatMap((k) =>
+    sure
+      .filter((r) => r.kind === k)
+      .sort((a, b) => b.want - a.want)
+      .slice(0, 12)
+      .map((r) => ({
+        brand: r.brand,
+        name: r.name,
+        kind: r.kind,
+        season: r.season,
+        now: r.now,
+        regular: r.regular,
+        size: r.fit.size,
+        verdict: r.fit.verdict,
+        note: r.fit.note ?? null,
+        url: r.url,
+        // SSENSE's image server keys photos by product code, which is the listing SKU.
+        image: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${r.sku}_1/photo.jpg`,
+      })),
+  )
+  save(resolve(PUBLIC, "foryou.json"), { checkedAt: data.checkedAt, items: forYou })
+
+  const shownRows = rows.filter((r) => !only || r.kind === only)
+  console.log(`Checked ${data.checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`)
+  console.log(`Wrote the top ${forYou.length} to Rack's For you view.`)
   for (const k of KINDS) {
-    const group = rows.filter((r) => r.kind === k).sort((a, b) => b.want - a.want)
+    const group = shownRows.filter((r) => r.kind === k).sort((a, b) => b.want - a.want)
     if (!group.length) continue
     const shown = all ? group : group.slice(0, 12)
     console.log(`\n${k.toUpperCase()} (${shown.length} of ${group.length})`)

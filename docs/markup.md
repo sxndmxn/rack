@@ -15,6 +15,11 @@ Apps write semantic HTML and UI SDK parts. Style packages (`packages/style-*`) s
 <a href="#content">Skip to content</a>
 <header>
   <h1>Rack</h1>
+  <!-- Views are links, not a filter: a real href, aria-current on the current one -->
+  <nav aria-label="Views">
+    <a href="/" aria-current="page">For you <small>72</small></a>
+    <a href="/?view=picks">Picks <small>28</small></a>
+  </nav>
   <p>28 pieces · checked … · USD</p>
 </header>
 <search>
@@ -26,7 +31,13 @@ Apps write semantic HTML and UI SDK parts. Style packages (`packages/style-*`) s
       <button data-slot="segmented-control-item" data-checked>All <small>28</small></button>
     </div>
   </div>
+  <!-- Optional: data actions (import, export). They sit apart from the filters; links look like buttons -->
+  <menu aria-label="Catalog file">
+    <li><button data-slot="file-input-trigger">Import…</button></li>
+    <li><a href="data:…" download="wardrobe.json">Export JSON</a></li>
+  </menu>
   <p>Legend text</p>
+  <p role="alert">An error, on its own line</p>
 </search>
 <main id="content" tabindex="-1">
   <ul>…cards…</ul>
@@ -37,7 +48,7 @@ Apps write semantic HTML and UI SDK parts. Style packages (`packages/style-*`) s
 
 ## Card
 
-A card is a dialog trigger. A button allows phrasing content only, so it holds an image and one `span` per line.
+A card is a dialog trigger, a link, or (read only) an article. A button allows phrasing content only, so every card holds an image and one `span` per line. A card without an image shows a "No photo" square.
 
 ```html
 <li>
@@ -50,6 +61,20 @@ A card is a dialog trigger. A button allows phrasing content only, so it holds a
     <span>JEANS · ITALY · FW26</span>
     <span><mark>Saved</mark><strong>! Fit</strong></span>
   </button>
+</li>
+```
+
+A link card opens another site in a new tab:
+
+```html
+<li>
+  <a href="https://www.ssense.com/…" target="_blank" rel="noreferrer">
+    <img src="…" alt="" />
+    <b translate="no">Brand</b>
+    <span translate="no">Name</span>
+    <span>…price…</span>
+    <span>US 33 · FITS YOU</span>
+  </a>
 </li>
 ```
 
@@ -67,7 +92,8 @@ A card is a dialog trigger. A button allows phrasing content only, so it holds a
   </header>
   <article>
     <figure><!-- Carousel: carousel > carousel-viewport > carousel-content > carousel-item > img,
-                 then nav > carousel-previous + output + carousel-next --></figure>
+                 then nav > carousel-previous + output + carousel-next.
+                 Or one <img>, or nothing for "No photo" --></figure>
     <section>
       <hgroup><p translate="no">Brand</p><h2 data-slot="dialog-title">Name</h2></hgroup>
       <hr />

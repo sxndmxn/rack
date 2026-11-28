@@ -27,6 +27,31 @@ type DetailProps = {
   onStep: (by: number) => void
 }
 
+// The sheet's top bar: pager (previous, position, next), the key hint and Close. Picks and Wardrobe share it.
+function SheetBar({ position, onStep }: { position: { index: number; total: number }; onStep: (by: number) => void }) {
+  return (
+    <header>
+      <nav aria-label="Pieces">
+        <button type="button" onClick={() => onStep(-1)} aria-label="Previous piece">
+          {"<"}
+        </button>
+        <output>
+          {pad2(position.index + 1)}/{pad2(position.total)}
+        </output>
+        <button type="button" onClick={() => onStep(1)} aria-label="Next piece">
+          {">"}
+        </button>
+      </nav>
+      <p>
+        <kbd>←</kbd> <kbd>→</kbd> previous / next
+      </p>
+      <DialogClose>
+        Close <kbd>Esc</kbd>
+      </DialogClose>
+    </header>
+  )
+}
+
 function Pairs({ pairs }: { pairs: [string, ReactNode][] }) {
   return (
     <dl>
@@ -120,25 +145,7 @@ function Detail({ item, data, position, onStep }: DetailProps) {
   const row = pickRow(item)
   return (
     <>
-      <header>
-        <nav aria-label="Pieces">
-          <button type="button" onClick={() => onStep(-1)} aria-label="Previous piece">
-            {"<"}
-          </button>
-          <output>
-            {pad2(position.index + 1)}/{pad2(position.total)}
-          </output>
-          <button type="button" onClick={() => onStep(1)} aria-label="Next piece">
-            {">"}
-          </button>
-        </nav>
-        <p>
-          <kbd>←</kbd> <kbd>→</kbd> previous / next
-        </p>
-        <DialogClose>
-          Close <kbd>Esc</kbd>
-        </DialogClose>
-      </header>
+      <SheetBar position={position} onStep={onStep} />
       <article>
         <figure>
           <Gallery
@@ -211,4 +218,4 @@ function Detail({ item, data, position, onStep }: DetailProps) {
   )
 }
 
-export { Detail }
+export { Detail, Pairs, SheetBar }

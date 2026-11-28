@@ -1,6 +1,6 @@
 /* The micro markup contract (docs/markup.md) and the UI SDK parts it uses. */
 
-/* Page: skip link, header, filters, main */
+/* Page: skip link, header (title, view nav, meta), filters, main */
 
 a[href="#content"] {
   position: absolute;
@@ -34,6 +34,40 @@ header:has(> h1) > p {
   color: var(--mute);
   text-align: right;
   text-transform: uppercase;
+}
+
+/* View nav: links, not a filter. The current view carries aria-current="page" and an ink underline. */
+header:has(> h1) > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--cell) * 3);
+  margin-right: auto;
+  text-transform: uppercase;
+}
+
+header:has(> h1) > nav > a {
+  display: inline-flex;
+  gap: var(--cell);
+  border-bottom: 1px solid transparent;
+  color: var(--mute);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+header:has(> h1) > nav > a:hover {
+  border-bottom-color: var(--mute);
+  background: none;
+  color: var(--ink);
+}
+
+header:has(> h1) > nav > a[aria-current="page"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+
+header:has(> h1) > nav > a small {
+  color: inherit;
+  opacity: 0.7;
 }
 
 search {
@@ -127,7 +161,7 @@ main > p {
   display: none;
 }
 
-/* Card grid: main > ul > li > dialog trigger > img + one span per line */
+/* Card grid: main > ul > li > (dialog trigger | link | article) > img + one span per line */
 
 main > ul {
   display: grid;
@@ -141,7 +175,7 @@ main > ul > li > article {
 }
 
 /* A piece without a photo keeps the photo's square, so the grid's rows line up. */
-main > ul > li > article:not(:has(> img))::before {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a):not(:has(> img))::before {
   content: "No photo";
   display: grid;
   place-items: center;
@@ -165,16 +199,23 @@ main > ul > li > [data-slot="dialog-trigger"] {
   text-transform: none;
 }
 
-main > ul > li > [data-slot="dialog-trigger"]:hover {
+main > ul > li > a {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+main > ul > li > :is([data-slot="dialog-trigger"], a):hover {
   background: none;
   color: var(--ink);
 }
 
-main > ul > li > [data-slot="dialog-trigger"]:focus-visible {
+main > ul > li > :is([data-slot="dialog-trigger"], a):focus-visible {
   outline: none;
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], article) > img {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a) > img {
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -184,34 +225,34 @@ main > ul > li > :is([data-slot="dialog-trigger"], article) > img {
   object-fit: contain;
 }
 
-main > ul > li > [data-slot="dialog-trigger"]:hover > img {
+main > ul > li > :is([data-slot="dialog-trigger"], a):hover > img {
   border-color: var(--ink);
 }
 
-main > ul > li > [data-slot="dialog-trigger"]:focus-visible > img {
+main > ul > li > :is([data-slot="dialog-trigger"], a):focus-visible > img {
   border-color: var(--ink);
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], article) > b {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a) > b {
   font-weight: normal;
   text-transform: uppercase;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], article) > span {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a) > span {
   color: var(--mute);
   font-variant-numeric: tabular-nums;
   text-wrap: pretty;
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], article) > b + span {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a) > b + span {
   color: var(--ink);
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], article) > span:has(> mark, > strong) {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a) > span:has(> mark, > strong) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cell);
@@ -219,7 +260,7 @@ main > ul > li > :is([data-slot="dialog-trigger"], article) > span:has(> mark, >
   color: var(--ink);
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], article) strong {
+main > ul > li > :is([data-slot="dialog-trigger"], article, a) strong {
   padding: 0 calc(var(--cell) / 2);
   border: 1px solid var(--ink);
   background: var(--ink);
@@ -250,6 +291,38 @@ main thead th:last-child {
 
 main td mark {
   margin-left: var(--cell);
+}
+
+/* Data actions: a menu at the far end of the filter row, away from the filters, with its note on the next line.
+   Links in it look like the buttons beside them. */
+search > menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cell);
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+search:has(> menu) > p {
+  flex-basis: 100%;
+}
+
+search > menu a {
+  display: inline-flex;
+  align-items: center;
+  height: var(--line);
+  padding: 0 var(--cell);
+  border: 1px solid var(--ink);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+@media (pointer: coarse) {
+  search > menu a {
+    min-height: 44px;
+  }
 }
 
 search > [role="alert"] {
@@ -318,6 +391,25 @@ nav:has(> output) {
 [data-slot="dialog-content"] > article > figure {
   min-height: 0;
   border-right: 1px solid var(--ink);
+}
+
+/* A sheet figure without a carousel holds one photo, or nothing. */
+[data-slot="dialog-content"] > article > figure > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--cell) * 2);
+  object-fit: contain;
+  user-select: none;
+}
+
+[data-slot="dialog-content"] > article > figure:empty::before {
+  content: "No photo";
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--mute);
+  text-transform: uppercase;
 }
 
 [data-slot="dialog-content"] > article > section {
@@ -492,11 +584,46 @@ section > ul > li::before {
   header:has(> h1) > p {
     text-align: left;
   }
+
+  /* The view nav wraps, so the current view is always in sight. */
+  header:has(> h1) > nav {
+    gap: var(--cell) calc(var(--cell) * 2);
+  }
+
+  /* One row per filter: it scrolls sideways instead of wrapping, so cards start higher. */
+  [data-slot="field"] > [data-slot="segmented-control"] {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  search > [data-slot="field"] {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  [data-slot="field-label"],
+  [data-slot="segmented-control-item"] {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  [data-slot="segmented-control-item"]:focus-visible {
+    outline-offset: -2px;
+  }
+
+  search > menu {
+    margin-left: 0;
+  }
 }
 
 /* Product photos */
 
 main img,
-[data-slot="carousel-item"] img {
+[data-slot="carousel-item"] img,
+[data-slot="dialog-content"] > article > figure > img {
   filter: var(--photo);
 }

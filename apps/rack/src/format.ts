@@ -49,13 +49,17 @@ export const pickRow = (item: Item) => item.sizes.find((row) => row.size === ite
 export const refFor = (data: Data, item: Item): Ref | undefined =>
   Object.values(data.refs).find((ref) => ref.sections.includes(item.section))
 
+// The fit at a glance: "FITS YOURS" when the size's fit measurements (the first two compared) are within 2 cm of
+// yours, else only the ones that are off ("WAIST +3 VS YOURS"). The detail table keeps every number.
+export const FIT_ROOM_CM = 2
+
 export const headline = (m: Measurements, ref: Ref | undefined) => {
   if (!ref) return null
-  const parts = ref.compare
-    .slice(0, 2)
-    .filter((key) => m[key] !== undefined)
-    .map((key) => `${(METRIC_LABEL[key] ?? key).toUpperCase()} ${cm(m[key])} ${delta(m[key], ref.m[key])}`)
-  return parts.length ? parts.join(" · ") : null
+  const keys = ref.compare.slice(0, 2).filter((key) => m[key] !== undefined && ref.m[key] !== undefined)
+  if (!keys.length) return null
+  const off = keys.filter((key) => Math.abs(Math.round(m[key] ?? 0) - Math.round(ref.m[key] ?? 0)) > FIT_ROOM_CM)
+  if (!off.length) return "FITS YOURS"
+  return `${off.map((key) => `${(METRIC_LABEL[key] ?? key).toUpperCase()} ${delta(m[key], ref.m[key])}`).join(" · ")} VS YOURS`
 }
 
 export const checkedLabel = (iso: string) =>

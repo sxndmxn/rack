@@ -235,6 +235,14 @@ function Kit() {
       <a href="#content">Skip to content</a>
       <header>
         <h1>Kit</h1>
+        <nav aria-label="Views">
+          <a href="?" aria-current={open ? undefined : "page"}>
+            Patterns<small>{String(SAMPLES.length).padStart(2, "0")}</small>
+          </a>
+          <a href="?open" aria-current={open ? "page" : undefined}>
+            Sheet open
+          </a>
+        </nav>
         <p>Every pattern in docs/markup.md</p>
       </header>
       <search>
@@ -248,7 +256,17 @@ function Kit() {
           value={view}
           onChange={setView}
         />
-        <p>The legend sits at the end of the filter row.</p>
+        <menu aria-label="Actions">
+          <li>
+            <button type="button">Import…</button>
+          </li>
+          <li>
+            <a href="data:text/plain;charset=utf-8,kit" download="kit.txt">
+              Export
+            </a>
+          </li>
+        </menu>
+        <p>With a menu, the legend takes its own line.</p>
       </search>
       <main id="content" tabIndex={-1}>
         {view !== "none" && shown.length ? (
@@ -264,7 +282,7 @@ function Kit() {
                   </span>
                   <span>M · 2 LEFT</span>
                   <span>JEANS · ITALY · FW26</span>
-                  <span>WAIST 42 -1 · RISE 36 -1</span>
+                  <span>{s.warn ? "WAIST +3 VS YOURS" : "FITS YOURS"}</span>
                   {s.saved || s.warn ? (
                     <span>
                       {s.saved ? <mark>Saved</mark> : null}
@@ -274,6 +292,19 @@ function Kit() {
                 </DialogTrigger>
               </li>
             ))}
+            {view === "all" ? (
+              <li>
+                <a href="https://www.ssense.com/en-us/men" target="_blank" rel="noreferrer">
+                  <img src={photo("LINK", "#eeeeee")} alt="" />
+                  <b translate="no">Link card</b>
+                  <span translate="no">Opens another site in a new tab</span>
+                  <span>
+                    <Price now={240} regular={480} />
+                  </span>
+                  <span>US 33 · FITS YOU</span>
+                </a>
+              </li>
+            ) : null}
           </ul>
         ) : (
           <p>Nothing in this view.</p>

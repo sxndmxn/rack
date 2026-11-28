@@ -1,5 +1,5 @@
 import { createDialogController, DialogTrigger } from "@ui-sdk/react/dialog"
-import { type KeyboardEvent, type ReactNode, useMemo, useState } from "react"
+import { type KeyboardEvent, useMemo, useState } from "react"
 import { picks as data } from "../data"
 import { Detail } from "../detail"
 import { Filter } from "../filter"
@@ -72,7 +72,7 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
   )
 }
 
-function Picks({ switcher }: { switcher: ReactNode }) {
+function Picks() {
   const [type, setType] = useState<Type>(() => readParam("type", TYPES.map((t) => t.value)))
   const [order, setOrder] = useState<Order>(() => readParam("sort", ORDERS.map((o) => o.value)))
   const [sheet] = useState(() => createDialogController<Item>())
@@ -117,12 +117,11 @@ function Picks({ switcher }: { switcher: ReactNode }) {
   return (
     <>
       <search>
-        {switcher}
         <Filter label="Type" options={options} value={type} onValueChange={chooseType} />
         <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
         <p>
-          +3 / -4 = cm larger / smaller than yours. Bottoms: your {data.refs.bottoms?.label ?? "--"}. Tops and jackets:
-          your {data.refs.tops?.label ?? "--"}.
+          Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} (bottoms) or your {data.refs.tops?.label ?? "--"}{" "}
+          (tops, jackets). +3 / -4 = cm larger / smaller.
         </p>
       </search>
       <main id="content" tabIndex={-1}>

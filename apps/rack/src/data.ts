@@ -1,4 +1,4 @@
-// What Rack shows. The picks are bundled; the wardrobe and brand scores are files the recommender CLI writes
+// What Rack shows. The picks are bundled; the wardrobe, brand scores and For you are files the recommender CLI writes
 // to public/data (not committed), so they load at startup and may be missing.
 
 import type { CatalogFile, CatalogPiece } from "@micro/recommender/catalog"
@@ -29,8 +29,25 @@ async function getJson<T>(url: string): Promise<T | null> {
   }
 }
 
+// The top pieces per kind in your size, written by: just rack rank
+export type ForYouItem = {
+  brand: string
+  name: string
+  kind: "bottom" | "outer" | "knit" | "shirt" | "tee" | "shoe"
+  season?: string | null
+  now: number
+  regular: number
+  size: string
+  verdict: "fits" | "no data" | "check"
+  note: string | null
+  url: string
+  image: string
+}
+export type ForYouFile = { checkedAt: string; items: ForYouItem[] }
+
 export const catalog = await getJson<CatalogFile>("/data/wardrobe.json")
 export const brands = await getJson<BrandsFile>("/data/brands.json")
+export const foryou = await getJson<ForYouFile>("/data/foryou.json")
 
 // A file someone imported in Rack. It replaces the catalog in this browser until they clear it.
 const IMPORT_KEY = "rack.import"

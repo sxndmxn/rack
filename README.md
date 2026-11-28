@@ -44,7 +44,7 @@ The recommender (`packages/recommender`, the `rack` CLI) works for anyone. It ne
 | `just rack wishlist` | Reads your wishlist and prints the kinds, colors, brands and sizes you save. |
 | `just rack brands` | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers. |
 | `just rack scan [brand ...]` | Lists this season's pieces from your brands and the top scored brands, with per-size measurements. |
-| `just rack rank [kind] [brand]` | Prints the best size of each piece for you, and what to check. |
+| `just rack rank [kind] [brand]` | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view. |
 | `just pull` | Refreshes Rack's picks. |
 
 To find labels SSENSE does not carry, ask an agent to use the `rack-discover` skill in `.claude/skills`. It writes leads with sources to `packages/recommender/data/leads.md` for you to review.
@@ -74,4 +74,6 @@ Every style package follows these rules:
 
 Run `just check`. It runs the typecheck, fails on any `useEffect`, checks every style against the contract, and fails if Rack holds any styling. TypeScript is strict, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. Then look at the app in a browser at desktop and phone widths.
 
-The URL keeps the view: `?type=bottoms&sort=price&piece=<SKU>` opens that piece.
+Rack has four views, in the header: For you (the ranked scan; each card opens SSENSE), Picks (your shortlist from `apps/rack/picks.json`), Wardrobe (the catalog; each card opens its details) and Brands (new to you by default).
+
+The URL keeps the view: `?view=picks&type=bottoms&sort=price&piece=<SKU>` opens that piece, and `?view=brands&show=owned` lists the brands you own.
