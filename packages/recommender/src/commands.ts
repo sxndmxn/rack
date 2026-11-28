@@ -8,7 +8,20 @@ import { brandKey } from "./catalog/piece.ts"
 import { bestFit, ELASTIC } from "./fit.ts"
 import { loadProfile, root } from "./profile.ts"
 import { type BrandInput, add, type FeatureSource, scoreBrands, vector } from "./score.ts"
-import { type Designer, type Facts, inPage, type Listing, pathOf, readDesigners, readFacts, readListings, readWishlist, season } from "./ssense.ts"
+import {
+  type Designer,
+  type Facts,
+  inPage,
+  type Listing,
+  pathOf,
+  type Recommended,
+  readDesigners,
+  readFacts,
+  readListings,
+  readRecommendations,
+  readWishlist,
+  season,
+} from "./ssense.ts"
 
 export const DATA = resolve(root, "packages/recommender/data")
 export const PUBLIC = resolve(root, "apps/rack/public/data")
@@ -105,14 +118,19 @@ export async function brands() {
   const stale = index.designers.map((d) => d.slug).filter((slug) => refresh || (cache.designers[slug]?.scannedAt ?? "") < daysAgo(7))
   if (stale.length) {
     console.error(`Reading listings for ${stale.length} designers (about ${Math.ceil(stale.length * 0.8 / 60)} min)…`)
-    const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, { slugs: stale, seasons: [], skip: profile.skip, pages: 1 })
-    for (const slug of stale) {
-      const entry = cache.designers[slug]
-      if (!entry) continue
-      entry.listings = items.filter((i) => i.slug === slug).map((i) => ({ name: i.name, price: i.now }))
-      entry.scannedAt = today()
+    // In batches, saved as it goes: a stopped run resumes where it left off.
+    for (let i = 0; i < stale.length; i += 40) {
+      const batch = stale.slice(i, i + 40)
+      const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, { slugs: batch, seasons: [], skip: profile.skip, pages: 1 })
+      for (const slug of batch) {
+        const entry = cache.designers[slug]
+        if (!entry) continue
+        entry.listings = items.filter((it) => it.slug === slug).map((it) => ({ name: it.name, price: it.now }))
+        entry.scannedAt = today()
+      }
+      save(cacheFile, cache)
+      console.error(`  ${Math.min(i + 40, stale.length)}/${stale.length} designers`)
     }
-    save(cacheFile, cache)
   }
 
   const exclude = new Set(profile.brands.exclude)
@@ -121,9 +139,23 @@ export async function brands() {
     .map(([slug, d]) => ({ name: d.name, slug, listings: d.listings, firstSeen: d.firstSeen }))
   const ownedKeys = new Set(pieces.map((p) => brandKey(p.brand)))
   const owned = new Set(brandsIn.filter((b) => ownedKeys.has(brandKey(b.name))).map((b) => b.slug))
-  // Attributes only for now: where SSENSE serves "You may also like" still needs a live check.
-  const scores = scoreBrands({ wardrobe: v, brands: brandsIn, owned, corec: null, weights: profile.weights, newSince: daysAgo(30) })
-  const out = { builtAt: new Date().toISOString(), attributeOnly: true, brands: scores.slice(0, 150) }
+  // Co-recommendation: how often SSENSE recommends a brand next to pieces you own, not counting the piece's own brand.
+  const ids = pieces.flatMap((p) => {
+    const id = p.url?.match(/ssense\.com\/.*\/product\/.*\/(\d+)\/?$/)?.[1]
+    return id ? [{ id, brand: brandKey(p.brand) }] : []
+  })
+  let corec: Map<string, number> | null = null
+  if (ids.length) {
+    console.error(`Reading SSENSE recommendations for ${ids.length} pieces you own…`)
+    const recs = await inPage<Record<string, Recommended[]>>(readRecommendations, ids.map((i) => i.id))
+    corec = new Map()
+    for (const { id, brand } of ids) {
+      for (const r of recs[id] ?? []) if (brandKey(r.brand) !== brand) corec.set(r.slug, (corec.get(r.slug) ?? 0) + 1)
+    }
+    if (!corec.size) corec = null
+  }
+  const scores = scoreBrands({ wardrobe: v, brands: brandsIn, owned, corec, weights: profile.weights, newSince: daysAgo(30) })
+  const out = { builtAt: new Date().toISOString(), attributeOnly: corec === null, brands: scores.slice(0, 150) }
   save(resolve(DATA, "brands.json"), out)
   save(resolve(PUBLIC, "brands.json"), out)
   console.log(`Scored ${scores.length} designers → data/brands.json and Rack's Brands view.\n`)
@@ -151,15 +183,27 @@ export async function scan() {
   const top = (scored?.brands ?? []).filter((b) => !b.owned).slice(0, 10).map((b) => b.slug)
   const slugs = process.argv.slice(3).length ? process.argv.slice(3) : [...new Set([...profile.brands.include, ...top])]
   console.error(`Listing ${slugs.length} brands for seasons ${profile.seasons.join(", ")}…`)
-  const { perSlug, items } = await inPage<{ perSlug: Record<string, number | string>; items: (Listing & { slug: string })[] }>(readListings, {
-    slugs,
-    seasons: profile.seasons,
-    skip: profile.skip,
-    pages: 8,
-  })
+  const perSlug: Record<string, number | string> = {}
+  const items: (Listing & { slug: string })[] = []
+  for (let i = 0; i < slugs.length; i += 10) {
+    const part = await inPage<{ perSlug: Record<string, number | string>; items: (Listing & { slug: string })[] }>(readListings, {
+      slugs: slugs.slice(i, i + 10),
+      seasons: profile.seasons,
+      skip: profile.skip,
+      pages: 8,
+    })
+    Object.assign(perSlug, part.perSlug)
+    items.push(...part.items)
+    console.error(`  ${Math.min(i + 10, slugs.length)}/${slugs.length} brands`)
+  }
   for (const [slug, n] of Object.entries(perSlug)) if (typeof n === "string" || n === 0) console.error(`  ${slug}: ${n}`)
   console.error(`Reading sizes and measurements for ${items.length} pieces…`)
-  const facts = await inPage<Record<string, Facts>>(readFacts, items.map((i) => pathOf(i.url)))
+  const facts: Record<string, Facts> = {}
+  const paths = items.map((i) => pathOf(i.url))
+  for (let i = 0; i < paths.length; i += 100) {
+    Object.assign(facts, await inPage<Record<string, Facts>>(readFacts, paths.slice(i, i + 100)))
+    console.error(`  ${Math.min(i + 100, paths.length)}/${paths.length} pieces`)
+  }
   const candidates: Candidate[] = items.map((item) => {
     const f = facts[pathOf(item.url)]
     return {

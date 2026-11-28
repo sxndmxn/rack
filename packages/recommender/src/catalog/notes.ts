@@ -133,6 +133,8 @@ export function writeCatalog(dir: string, pieces: { file?: string; piece: Piece 
     if (old) {
       const merged: Piece = { ...fields, ...dropEmpty(old.piece) }
       merged.sources = [...new Set([...(old.piece.sources ?? []), ...p.sources])]
+      // "check" means the import could not tell; a later import that can (owned or returned) settles it.
+      if (old.piece.status === "check" && p.status !== "check") merged.status = p.status
       writeFileSync(join(dir, file), toNote(merged, old.body))
       updated.push(file)
     } else {

@@ -57,7 +57,8 @@ function Wardrobe({ switcher }: { switcher: ReactNode }) {
   const [imported, setImported] = useState<Imported | null>(readImport)
   const [kind, setKind] = useState<Kind>(() => readParam("kind", KINDS.map((k) => k.value)))
   const [error, setError] = useState<string | null>(null)
-  const pieces = imported?.pieces ?? catalog?.pieces ?? []
+  // Returned and sold pieces stay in the catalog notes as history, but they are not in the wardrobe.
+  const pieces = (imported?.pieces ?? catalog?.pieces ?? []).filter((p) => p.status !== "returned" && p.status !== "sold")
   const shown = pieces.filter((p) => kind === "all" || p.kind === kind)
   const options = KINDS.map((k) => ({
     ...k,

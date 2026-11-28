@@ -22,6 +22,7 @@ export function fromOrders(file: string): Piece[] {
         ...(color ? { color } : {}),
         size: item.size,
         sku: item.sku,
+        ...(item.url ? { url: `https://www.ssense.com${item.url}` } : {}),
         // SSENSE's image server keys photos by product code (the SKU without its two size digits); the file name is ignored.
         photo: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${item.sku.slice(0, -2)}_1/photo.jpg`,
         ...(item.price !== null ? { price: item.price } : {}),

@@ -24,7 +24,8 @@ export type Facts = {
 }
 
 export type Listing = { brand: string | null; name: string; sku: string; url: string; now: number }
-export type OrderItem = { brand: string; name: string; size: string; sku: string; price: number | null; regular: number | null }
+export type OrderItem = { brand: string; name: string; size: string; sku: string; price: number | null; regular: number | null; url?: string }
+export type Recommended = { brand: string; slug: string; name: string }
 export type Order = { id: string; date: string | null; items: OrderItem[] }
 export type Designer = { name: string; slug: string }
 
@@ -220,40 +221,85 @@ export async function readWishlist(): Promise<string> {
   return JSON.stringify({ status: res.status, url: res.url, text })
 }
 
-// Order history and returns. Only item lines are kept: order pages also show the address and phone number.
+// Order history and returns, read through the pages' data-test attributes. Only product fields are kept:
+// order pages also show the address and phone number.
 export async function readOrders(): Promise<string> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-  const textOf = async (url: string) => {
+  const page = async (url: string) => {
     const res = await fetch(url, { credentials: "include" })
-    const doc = new DOMParser().parseFromString(await res.text(), "text/html")
-    doc.querySelectorAll("script,style,noscript,header,footer,nav").forEach((e) => e.remove())
-    const root = doc.querySelector("main") ?? doc.body
-    return { status: res.status, url: res.url, html: doc.documentElement.outerHTML, lines: (root.textContent ?? "").split(/\n|(?=Size: )/).map((l) => l.trim()).filter(Boolean) }
+    const html = await res.text()
+    return { url: res.url, html, doc: new DOMParser().parseFromString(html, "text/html") }
   }
-  const money = (s: string | undefined) => (s && /^\$[\d,.]+$/.test(s) ? Number(s.replace(/[$,]/g, "")) : null)
-  const items = (lines: string[]) =>
-    lines.flatMap((line, i) => {
-      const m = line.match(/^Size: (.+?) sku: (\S+)/)
-      if (!m || i < 2) return []
-      return [{ brand: lines[i - 2] ?? "", name: lines[i - 1] ?? "", size: m[1] ?? "", sku: m[2] ?? "", price: money(lines[i + 1]), regular: money(lines[i + 2]) }]
-    })
-  const list = await textOf("/en-us/account/order-history")
-  if (!list.url.includes("/account/")) return JSON.stringify({ error: `Not signed in (${list.url})` })
-  const ids = [...new Set([...list.html.matchAll(/\/account\/order-history\/(\d{8,})/g)].map((m) => m[1] ?? ""))]
+  const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim()
+  const money = (el: Element | null) => {
+    const t = text(el)
+    return /^\$[\d,.]+$/.test(t) ? Number(t.replace(/[$,]/g, "")) : null
+  }
+  // The list shows 10 orders per page (?page=N); stop at the first page with nothing new.
+  const ids: string[] = []
+  for (let n = 1; n <= 50; n++) {
+    const list = await page(`/en-us/account/order-history${n > 1 ? `?page=${n}` : ""}`)
+    if (!list.url.includes("/account/")) return JSON.stringify({ error: `Not signed in (${list.url})` })
+    const fresh = [...new Set([...list.html.matchAll(/orderConfirmationIdValue(\d{8,})/g)].map((m) => m[1] ?? ""))].filter((id) => id && !ids.includes(id))
+    if (!fresh.length) break
+    ids.push(...fresh)
+    await sleep(250)
+  }
   const orders = []
   for (const id of ids) {
-    const page = await textOf(`/en-us/account/order-history/${id}`)
-    const date = page.lines.find((l) => /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(l)) ?? null
-    orders.push({ id, date, items: items(page.lines) })
+    const { doc } = await page(`/en-us/account/order-history/${id}`)
+    const date = text(doc.querySelector('[data-test="orderDetailsOrderPlacedDate"]')) || null
+    const items = [...doc.querySelectorAll('[data-test="orderDetailsProductSkuLink"]')].map((skuLink) => {
+      let box: Element | null = skuLink.parentElement
+      while (box && !box.querySelector('[data-test="orderDetailsProductBrandnameLink"]')) box = box.parentElement
+      const sku = text(skuLink).replace(/^sku:\s*/i, "")
+      return {
+        brand: text(box?.querySelector('[data-test="orderDetailsProductBrandnameLink"]')),
+        name: text(box?.querySelector('[data-test="orderDetailsProductDescription"]')),
+        size: text(box?.querySelector('[data-test="orderDetailsProductSizeValue"]')),
+        sku,
+        // SSENSE labels the price paid "FormerPrice" and the full price "CurrentPrice".
+        price: money(doc.querySelector(`[data-test="orderDetails${sku}FormerPrice"]`)),
+        regular: money(doc.querySelector(`[data-test="orderDetails${sku}CurrentPrice"]`)),
+        url: box?.querySelector('a[href*="/product/"]')?.getAttribute("href") ?? undefined,
+      }
+    })
+    orders.push({ id, date, items })
     await sleep(250)
   }
-  const returnsPage = await textOf("/en-us/account/order-history?tab=returns")
-  const ras = [...new Set([...returnsPage.html.matchAll(/RA\d{6,}/g)].map((m) => m[0]))]
+  const ras: string[] = []
+  for (let n = 1; n <= 50; n++) {
+    const returns = await page(`/en-us/account/order-history?tab=returns${n > 1 ? `&page=${n}` : ""}`)
+    const fresh = [...new Set([...returns.html.matchAll(/RA\d{6,}/g)].map((m) => m[0]))].filter((ra) => !ras.includes(ra))
+    if (!fresh.length) break
+    ras.push(...fresh)
+  }
   const returned: string[] = []
   for (const ra of ras) {
-    const page = await textOf(`/en-us/account/order-history/return-details/${ra}`)
-    returned.push(...items(page.lines).map((i) => i.sku), ...[...page.html.matchAll(/\b(\d{6}[A-Z]\d{8,})\b/g)].map((m) => m[1] ?? ""))
+    const { html } = await page(`/en-us/account/order-history/return-details/${ra}`)
+    returned.push(...[...html.matchAll(/\b\d{6}[MF]\d{6,}\b/g)].map((m) => m[0]))
     await sleep(250)
   }
-  return JSON.stringify({ orders, returned: [...new Set(returned.filter(Boolean))] })
+  return JSON.stringify({ orders, returned: [...new Set(returned)] })
+}
+
+// SSENSE's "You may also like" for each product id, from the API the product page itself calls.
+// It answers for older products too, whose pages no longer load.
+export async function readRecommendations(ids: string[]): Promise<string> {
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  type Product = { brandName?: string; brandSeoKeyword?: string; name?: string }
+  const byId: Record<string, { brand: string; slug: string; name: string }[]> = {}
+  for (const id of ids) {
+    try {
+      const res = await fetch(`/api/product-widgets?type=you-may-also-like&productId=${id}&locale=en-us&gender=men`, { credentials: "include" })
+      const data = (await res.json()) as { products?: Product[] }
+      byId[id] = (data.products ?? [])
+        .filter((p) => p.brandSeoKeyword)
+        .map((p) => ({ brand: p.brandName ?? "", slug: p.brandSeoKeyword ?? "", name: p.name ?? "" }))
+    } catch {
+      byId[id] = []
+    }
+    await sleep(200)
+  }
+  return JSON.stringify(byId)
 }

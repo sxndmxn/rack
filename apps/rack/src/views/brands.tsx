@@ -13,7 +13,7 @@ function Brands({ switcher }: { switcher: ReactNode }) {
             ? "No scores yet. Run: just rack brands"
             : brands.attributeOnly
               ? "Score = how close each brand's pieces are to your wardrobe (kinds, colors, fabrics, cut, price). SSENSE recommendations are not blended in yet."
-              : "Score = 70 % how close each brand's pieces are to your wardrobe + 30 % how often SSENSE recommends it next to pieces you own."}
+              : "Score = 70 % how close each brand's pieces are to your wardrobe (Look) + 30 % how often SSENSE recommends it next to pieces you own (SSENSE)."}
         </p>
       </search>
       <main id="content" tabIndex={-1}>

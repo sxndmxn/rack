@@ -55,7 +55,7 @@ Waist and rise choose the size of a bottom. Chest and shoulder choose the size o
 
 ### How the brand score works
 
-Each piece becomes features: kind, garment, color, fabric, cut words, price tier and origin. Your wardrobe, plus your wishlist at half weight, becomes a share of each feature. So does each brand, from its SSENSE listings. Features that almost every brand has count less. The score is how close the two are (cosine similarity). The reasons are the features where a brand is above the average brand and you have them too. For now the score uses these attributes only. Blending in SSENSE's "You may also like" links needs a live check of where SSENSE serves them, and that check has not run yet.
+Each piece becomes features: kind, garment, color, fabric, cut words, price tier and origin. Your wardrobe, plus your wishlist at half weight, becomes a share of each feature. So does each brand, from its SSENSE listings. Features that almost every brand has count less. The score is how close the two are (cosine similarity). The reasons are the features where a brand is above the average brand and you have them too. The score blends this with SSENSE's own "You may also like" for every piece you own that has an SSENSE product link: how often SSENSE recommends a brand next to your pieces, not counting each piece's own brand. `weights` in `profile.json` set the mix (0.7 attributes, 0.3 SSENSE by default). The recommendations come from the same API the product page calls, and it answers for older pieces whose pages no longer load.
 
 The season flag (FW26, SS27) comes from the first three SKU digits. That rule is an inference, not an SSENSE label.
 
