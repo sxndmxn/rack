@@ -202,7 +202,7 @@ function Wardrobe() {
           {imported
             ? `Showing ${imported.name}, imported in this browser.`
             : catalog
-              ? "Your Obsidian catalog. Update it with: just rack catalog build"
+              ? "Your wardrobe notes. Update them with: just rack refresh"
               : "No catalog yet. Run: just rack catalog import all --write, then just rack catalog build"}
         </p>
         {error ? <p role="alert">{error}</p> : null}

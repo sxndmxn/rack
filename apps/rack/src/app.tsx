@@ -18,11 +18,13 @@ const PAGES: { value: Page; label: string; count: number | null }[] = [
   { value: "brands", label: "Brands", count: brands?.brands.length ?? null },
 ]
 
+const many = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`
+
 const META: Record<Page, string> = {
-  foryou: foryou ? `${foryou.items.length} pieces in your size · checked ${checkedLabel(foryou.checkedAt)} · USD` : "not ranked yet",
-  picks: `${picks.items.length} pieces · checked ${checkedLabel(picks.checkedAt)} · USD`,
-  wardrobe: catalog?.builtAt ? `${owned.length} pieces · built ${checkedLabel(catalog.builtAt)}` : "no catalog yet",
-  brands: brands ? `${brands.brands.length} designers · scored ${checkedLabel(brands.builtAt)}` : "not scored yet",
+  foryou: foryou ? `${many(foryou.items.length, "piece")} in your size · checked ${checkedLabel(foryou.checkedAt)} · USD` : "not ranked yet",
+  picks: `${many(picks.items.length, "piece")} · checked ${checkedLabel(picks.checkedAt)} · USD`,
+  wardrobe: catalog?.builtAt ? `${many(owned.length, "piece")} · built ${checkedLabel(catalog.builtAt)}` : "no catalog yet",
+  brands: brands ? `${many(brands.brands.length, "designer")} · scored ${checkedLabel(brands.builtAt)}` : "not scored yet",
 }
 
 const HOME = location.pathname

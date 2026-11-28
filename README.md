@@ -78,7 +78,7 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
    6. It lists this season's pieces from your brands.
    7. It finds your size in each.
 
-   The first run reads every designer, so it can take more than 30 minutes. The full output goes to `packages/recommender/data/refresh.log`. If a step fails, `refresh` shows the last lines of that log and what to fix.
+   The first run reads every SSENSE designer. It took about 10 minutes in our test, and later runs are faster. The full output goes to `packages/recommender/data/refresh.log`. If a step fails, `refresh` shows the last lines of that log and what to fix.
 
    The wardrobe folder also gets a `Wardrobe.base` table for Obsidian, but you do not need Obsidian. Pieces you returned get the status "returned" and do not show in the Wardrobe view.
 

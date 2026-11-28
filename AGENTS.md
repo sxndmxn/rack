@@ -31,7 +31,7 @@ Steps:
    ```
 
    For a piece that is not on SSENSE, use `--pants-cm "waist=38, rise=27, inseam=80, leg_opening=24"` or `--top-cm "chest=50, shoulder=42, length=64"` instead of the link and size. `just rack help` lists every flag. If `profile.json` already exists, add `--replace`.
-6. Run `just rack refresh 2>&1 | tail -n 20`. The first run reads every SSENSE designer and takes a long time, often more than 30 minutes. Give the command a long timeout, or run it in the background and wait for it to finish. Do not check on it while it runs. When it finishes, its last line says how many pieces, brands and ranked pieces Rack has.
+6. Run `just rack refresh 2>&1 | tail -n 20`. The first run reads every SSENSE designer and took about 10 minutes in testing. Give the command a 30-minute timeout, or run it in the background and wait for it to finish. Do not check on it while it runs. When it finishes, its last line says how many pieces, brands and ranked pieces Rack has.
 7. Tell the person to run `just dev` and open http://localhost:5178. To add a piece to their picks later, they run `just rack pick add <SSENSE link>`, then `just pull`.
 
 ## Change Rack

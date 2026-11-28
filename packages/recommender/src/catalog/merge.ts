@@ -109,8 +109,10 @@ export function mergeAll(pieces: Piece[]): MergeReport {
   for (let i = groups.length - 1; i >= 0; i--) if (!groups[i]?.length) groups.splice(i, 1)
   const merged = groups.filter((g) => g.length > 1).map((g) => ({ into: `${g[0]?.brand} ${g[0]?.name}`, from: g.slice(1).map((p) => `${p.sources.join("+")}: ${p.brand} ${p.name}${p.color ? ` (${p.color})` : ""}`) }))
   const out = groups.map(combine)
-  // An order item no other source lists may have been returned: mark it for a check unless returns already say so.
-  const unconfirmed = out.filter((p) => p.status === "owned" && p.sources.length === 1 && p.sources[0] === "ssense-order")
+  // When other sources exist (wardrobe.md, the old app, an export), an order item none of them lists may have been
+  // returned: mark it for a check. With orders as the only source, SSENSE's own returns already settle it.
+  const otherSources = out.some((p) => p.sources.some((s) => s !== "ssense-order"))
+  const unconfirmed = otherSources ? out.filter((p) => p.status === "owned" && p.sources.length === 1 && p.sources[0] === "ssense-order") : []
   for (const p of unconfirmed) p.status = "check"
   return { pieces: out, merged, unconfirmed }
 }
