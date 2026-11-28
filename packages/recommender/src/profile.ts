@@ -16,7 +16,8 @@ export type Profile = {
   vault: string
   seasons: string[]
   skip: string
-  sizes: Partial<Record<Kind, string>>
+  // Size labels you wear, per kind: one pattern, or a list in order of preference (first match in stock wins).
+  sizes: Partial<Record<Kind, string | string[]>>
   // Flat measurements (cm) of a piece of each kind that fits you, laid flat as SSENSE measures.
   garment: Partial<Record<Kind, Measures & { tolerance?: number }>>
   // Body measurements (cm, circumferences for waist, hip and chest). Used when a kind has no garment entry.
@@ -42,11 +43,13 @@ export function loadProfile(): Profile {
   for (const k of Object.keys(p.sizes ?? {})) {
     if (!KINDS.includes(k as Kind)) throw new Error(`profile.json sizes: unknown kind "${k}". Use: ${KINDS.join(", ")}`)
   }
-  for (const [k, re] of Object.entries(p.sizes ?? {})) {
-    try {
-      new RegExp(re)
-    } catch {
-      throw new Error(`profile.json sizes.${k} is not a valid regular expression`)
+  for (const [k, value] of Object.entries(p.sizes ?? {})) {
+    for (const re of Array.isArray(value) ? value : [value]) {
+      try {
+        new RegExp(re)
+      } catch {
+        throw new Error(`profile.json sizes.${k}: "${re}" is not a valid regular expression`)
+      }
     }
   }
   return { ...(p as Profile), vault: expand(p.vault as string) }

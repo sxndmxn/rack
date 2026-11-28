@@ -6,7 +6,11 @@
   ],
   "skip": "\\bbags?\\b|\\btote\\b|pouch|wallet|card ?holder|key ?chain|\\bcap\\b|beanie|\\bhat\\b|sunglass|glasses|\\bsocks?\\b|\\bbelts?\\b|scarf|glove|perfume|fragrance|eau de|pillow|candle|blanket|\\bbriefs?\\b|backpack|\\bcase\\b|necklace|bracelet|earring|\\brings?\\b|pendant|\\btie\\b|bandana|umbrella|towel|\\bmug\\b|\\bcup\\b|\\bbook\\b|lighter|\\bcharm\\b|phone|\\bwatch\\b|laces",
   "sizes": {
-    "bottom": "^(WAIST )?(US )?32( ?x ?3[0-4])?$|^(IT |EU )?48$|^M$",
+    "bottom": [
+      "^(WAIST )?(US )?32( ?x ?3[0-4])?$",
+      "^(IT |EU )?48$",
+      "^M$"
+    ],
     "shoe": "^(IT |EU )?43(\\.0)?$|^(US )?10$",
     "outer": "^(IT |EU )?50$|^L$",
     "knit": "^(IT |EU )?50$|^L$",

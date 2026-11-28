@@ -2,25 +2,19 @@
 // rack: wardrobe catalog, fit and brand scorer for SSENSE. Run `rack help` for the commands.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, extname, resolve } from "node:path"
+import { extname, resolve } from "node:path"
 import { fromExport, fromMarkdown, fromOldApp, fromOrders, ordersFromText } from "../catalog/importers.ts"
 import { mergeAll, same } from "../catalog/merge.ts"
 import { BASE, BASE_FILE } from "../catalog/base.ts"
 import { readCatalog, writeCatalog } from "../catalog/notes.ts"
 import { fileName, type Piece } from "../catalog/piece.ts"
 import { type CatalogFile, type CatalogPiece, toCsv, toJson } from "../catalog/exchange.ts"
-import { loadProfile, root } from "../profile.ts"
+import { loadProfile } from "../profile.ts"
+import { brands, DATA, PUBLIC, rank, save, scan, wishlist } from "../commands.ts"
 import { pull } from "../pull.ts"
 import { inPage, readOrders } from "../ssense.ts"
 
-export const DATA = resolve(root, "packages/recommender/data")
-export const PUBLIC = resolve(root, "apps/rack/public/data")
 const OLD_APP = resolve(process.env.HOME ?? "", "code/wardrobe/src/data/wardrobe.ts")
-
-const save = (file: string, value: unknown) => {
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
-}
 
 const HELP = `rack <command>
 
@@ -31,7 +25,7 @@ const HELP = `rack <command>
   catalog build                 Write apps/rack/public/data/wardrobe.json for Rack
   catalog export --json|--csv   Print the catalog
   wishlist                      Read your SSENSE wishlist and print your saved-style profile
-  brands                        Score every SSENSE designer against your wardrobe
+  brands [--refresh]            Score every SSENSE designer against your wardrobe (listings cached 7 days)
   scan [slug ...]               List this season's pieces from your brands with sizes and stock
   rank [kind] [brand-regex]     Best size per piece for you, biggest discount first
   pull                          Refresh Rack's picks (apps/rack/picks.json)
@@ -160,15 +154,23 @@ const commands: Record<string, () => Promise<void> | void> = {
   "catalog build": catalogBuild,
   "catalog export": catalogExport,
   pull,
+  wishlist,
+  brands,
+  scan,
+  rank,
   help: () => console.log(HELP),
 }
 
 const key = command === "catalog" ? `catalog ${args[0] ?? ""}` : (command ?? "help")
 const run = commands[key]
 if (!run) {
-  const later = ["wishlist", "brands", "scan", "rank"]
-  console.error(later.includes(key) ? `rack ${key}: see the next modules` : `Unknown command "${key}".\n\n${HELP}`)
+  console.error(`Unknown command "${key}".\n\n${HELP}`)
   process.exitCode = 1
 } else {
-  await run()
+  try {
+    await run()
+  } catch (error) {
+    console.error(`rack ${key}: ${error instanceof Error ? error.message : String(error)}`)
+    process.exitCode = 1
+  }
 }

@@ -1,0 +1,210 @@
+// The live commands: wishlist, brands, scan, rank. Each reads SSENSE through the signed-in Chromium (read only).
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, resolve } from "node:path"
+import { colorFamily, KINDS, kind } from "./classify.ts"
+import { readCatalog } from "./catalog/notes.ts"
+import { brandKey } from "./catalog/piece.ts"
+import { bestFit, ELASTIC } from "./fit.ts"
+import { loadProfile, root } from "./profile.ts"
+import { type BrandInput, add, type FeatureSource, scoreBrands, vector } from "./score.ts"
+import { type Designer, type Facts, inPage, type Listing, pathOf, readDesigners, readFacts, readListings, readWishlist, season } from "./ssense.ts"
+
+export const DATA = resolve(root, "packages/recommender/data")
+export const PUBLIC = resolve(root, "apps/rack/public/data")
+
+export const save = (file: string, value: unknown) => {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
+}
+const load = <T>(file: string): T | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null)
+const today = () => new Date().toISOString().slice(0, 10)
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+
+const count = (values: string[]) =>
+  Object.entries(values.reduce<Record<string, number>>((acc, v) => ({ ...acc, [v]: (acc[v] ?? 0) + 1 }), {}))
+    .sort((a, b) => b[1] - a[1])
+    .map(([v, n]) => `${v} ${n}`)
+    .join(", ")
+
+type WishRow = { brand: string; name: string; size: string; prices: string[]; status: string }
+
+export async function wishlist() {
+  const page = await inPage<{ status: number; url: string; text: string }>(readWishlist)
+  if (page.status !== 200 || !page.url.includes("/account/wishlist")) {
+    throw new Error(`The wishlist did not load (HTTP ${page.status}, ${page.url}). Sign in to SSENSE in the debug Chromium.`)
+  }
+  // Each saved item reads: brand, name, "Size X", then prices and a stock line.
+  const lines = page.text.split("\n").map((l) => l.trim()).filter(Boolean)
+  const seen = new Set<string>()
+  const rows: WishRow[] = []
+  lines.forEach((line, i) => {
+    if (!line.startsWith("Size ") || i < 2) return
+    const after = lines.slice(i + 1, i + 6)
+    const end = after.findIndex((l) => l.startsWith("Size "))
+    const block = end < 0 ? after : after.slice(0, end)
+    const row = {
+      brand: lines[i - 2] ?? "",
+      name: lines[i - 1] ?? "",
+      size: line.slice(5),
+      prices: block.filter((l) => /^\$[\d,]+$/.test(l)),
+      status: block.filter((l) => /stock|remaining|Add to Bag/.test(l)).join(" "),
+    }
+    const key = `${row.brand}|${row.name}|${row.size}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      rows.push(row)
+    }
+  })
+  save(resolve(DATA, "wishlist.json"), rows)
+  const clothes = rows.filter((r) => kind(r.name) !== "accessory" && !/coffee|espresso|mug|cutlery|rug|towel|bath|serum/i.test(r.name))
+  console.log(`${rows.length} saved lines, ${clothes.length} clothing and shoes → data/wishlist.json`)
+  console.log(`Kinds: ${count(clothes.map((r) => kind(r.name)))}`)
+  console.log(`Colors: ${count(clothes.map((r) => colorFamily(r.name) ?? "other"))}`)
+  console.log(`Brands: ${count(clothes.map((r) => r.brand))}`)
+  for (const k of KINDS) {
+    const sizes = clothes.filter((r) => kind(r.name) === k).map((r) => r.size)
+    if (sizes.length) console.log(`Sizes, ${k}: ${count(sizes)}`)
+  }
+}
+
+type Cache = { designers: Record<string, { name: string; firstSeen: string; scannedAt?: string; listings: FeatureSource[] }> }
+
+// Your wardrobe (and, at half weight, your wishlist) as feature shares.
+function wardrobeVector() {
+  const profile = loadProfile()
+  const pieces = readCatalog(profile.vault)
+    .map((e) => e.piece)
+    .filter((p) => p.status !== "returned" && p.status !== "sold")
+  const owned = vector(pieces.map((p) => ({ name: `${p.color ?? ""} ${p.name}`, price: p.regular ?? p.price, fabric: p.fabric, origin: p.origin })))
+  const wish = load<WishRow[]>(resolve(DATA, "wishlist.json")) ?? []
+  const saved = vector(
+    wish.map((w) => ({ name: w.name, price: Number((w.prices[0] ?? "").replace(/[$,]/g, "")) || undefined })),
+    0.5,
+  )
+  return { profile, pieces, v: wish.length ? add(owned, saved) : owned }
+}
+
+export async function brands() {
+  const refresh = process.argv.includes("--refresh")
+  const { profile, pieces, v } = wardrobeVector()
+  if (!pieces.length) throw new Error("The catalog is empty. Run: just rack catalog import all --write")
+  const cacheFile = resolve(DATA, "brands-cache.json")
+  const cache = load<Cache>(cacheFile) ?? { designers: {} }
+  const firstRun = !Object.keys(cache.designers).length
+
+  const index = await inPage<{ status: number; designers: Designer[] }>(readDesigners)
+  if (!index.designers.length) throw new Error(`The designers index had no designers (HTTP ${index.status}).`)
+  const added: string[] = []
+  for (const d of index.designers) {
+    if (cache.designers[d.slug]) continue
+    // On the first run nothing counts as new: every designer is just being seen for the first time.
+    cache.designers[d.slug] = { name: d.name, firstSeen: firstRun ? "2000-01-01" : today(), listings: [] }
+    if (!firstRun) added.push(d.name)
+  }
+  const stale = index.designers.map((d) => d.slug).filter((slug) => refresh || (cache.designers[slug]?.scannedAt ?? "") < daysAgo(7))
+  if (stale.length) {
+    console.error(`Reading listings for ${stale.length} designers (about ${Math.ceil(stale.length * 0.8 / 60)} min)…`)
+    const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, { slugs: stale, seasons: [], skip: profile.skip, pages: 1 })
+    for (const slug of stale) {
+      const entry = cache.designers[slug]
+      if (!entry) continue
+      entry.listings = items.filter((i) => i.slug === slug).map((i) => ({ name: i.name, price: i.now }))
+      entry.scannedAt = today()
+    }
+    save(cacheFile, cache)
+  }
+
+  const exclude = new Set(profile.brands.exclude)
+  const brandsIn: BrandInput[] = Object.entries(cache.designers)
+    .filter(([slug]) => !exclude.has(slug))
+    .map(([slug, d]) => ({ name: d.name, slug, listings: d.listings, firstSeen: d.firstSeen }))
+  const ownedKeys = new Set(pieces.map((p) => brandKey(p.brand)))
+  const owned = new Set(brandsIn.filter((b) => ownedKeys.has(brandKey(b.name))).map((b) => b.slug))
+  // SSENSE's "You may also like" is not readable from the server HTML, so the score uses attributes only.
+  const scores = scoreBrands({ wardrobe: v, brands: brandsIn, owned, corec: null, weights: profile.weights, newSince: daysAgo(30) })
+  const out = { builtAt: new Date().toISOString(), attributeOnly: true, brands: scores.slice(0, 150) }
+  save(resolve(DATA, "brands.json"), out)
+  save(resolve(PUBLIC, "brands.json"), out)
+  console.log(`Scored ${scores.length} designers → data/brands.json and Rack's Brands view.\n`)
+  for (const [i, s] of scores.slice(0, 30).entries()) {
+    console.log(`${String(i + 1).padStart(2)}. ${Math.round(s.score * 100)} ${s.owned ? "owned" : s.isNew ? "NEW  " : "     "} ${s.name} — ${s.reasons.join(" · ")}`)
+  }
+  if (added.length) console.log(`\nNew on SSENSE since the last run: ${added.join(", ")}`)
+}
+
+type Candidate = Listing & {
+  slug: string
+  path: string
+  season: string | null
+  regular: number
+  category: string | null
+  sizes: Facts["sizes"]
+  summary?: string | null
+  features?: string[]
+  error?: string
+}
+
+export async function scan() {
+  const profile = loadProfile()
+  const scored = load<{ brands: { slug: string; owned: boolean }[] }>(resolve(DATA, "brands.json"))
+  const top = (scored?.brands ?? []).filter((b) => !b.owned).slice(0, 10).map((b) => b.slug)
+  const slugs = process.argv.slice(3).length ? process.argv.slice(3) : [...new Set([...profile.brands.include, ...top])]
+  console.error(`Listing ${slugs.length} brands for seasons ${profile.seasons.join(", ")}…`)
+  const { perSlug, items } = await inPage<{ perSlug: Record<string, number | string>; items: (Listing & { slug: string })[] }>(readListings, {
+    slugs,
+    seasons: profile.seasons,
+    skip: profile.skip,
+    pages: 8,
+  })
+  for (const [slug, n] of Object.entries(perSlug)) if (typeof n === "string" || n === 0) console.error(`  ${slug}: ${n}`)
+  console.error(`Reading sizes and measurements for ${items.length} pieces…`)
+  const facts = await inPage<Record<string, Facts>>(readFacts, items.map((i) => pathOf(i.url)))
+  const candidates: Candidate[] = items.map((item) => {
+    const f = facts[pathOf(item.url)]
+    return {
+      ...item,
+      path: pathOf(item.url),
+      season: season(item.sku),
+      regular: f?.regular || item.now,
+      category: f?.category ?? null,
+      sizes: f?.sizes ?? [],
+      summary: f?.summary ?? null,
+      features: f?.features ?? [],
+      ...(f?.error ? { error: f.error } : {}),
+    }
+  })
+  save(resolve(DATA, "candidates.json"), { checkedAt: new Date().toISOString(), candidates })
+  console.error(`Wrote ${candidates.length} candidates to data/candidates.json. Next: just rack rank`)
+}
+
+export function rank() {
+  const profile = loadProfile()
+  const data = load<{ checkedAt: string; candidates: Candidate[] }>(resolve(DATA, "candidates.json"))
+  if (!data) throw new Error("No data/candidates.json yet. Run: just rack scan")
+  const [only, brand] = process.argv.slice(3)
+  if (only && !KINDS.includes(only as (typeof KINDS)[number])) throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
+  const brandRe = brand ? new RegExp(brand, "i") : null
+  const rows = data.candidates
+    .filter((c) => !c.error && (!brandRe || brandRe.test(c.brand ?? "")))
+    .map((c) => {
+      const k = kind(c.name)
+      const fit = bestFit(c.sizes ?? [], k, profile, { elastic: ELASTIC.test(`${c.summary ?? ""} ${(c.features ?? []).join(" ")}`) })
+      const off = c.regular > c.now ? Math.round((1 - c.now / c.regular) * 100) : 0
+      return { ...c, kind: k, fit, off }
+    })
+    .filter((r) => r.fit.size && r.fit.verdict !== "tight" && r.fit.verdict !== "loose" && (!only || r.kind === only))
+  console.log(`Checked ${data.checkedAt}. ${rows.length} pieces in a size that fits you.`)
+  for (const k of KINDS) {
+    const group = rows.filter((r) => r.kind === k).sort((a, b) => b.off - a.off || a.now - b.now)
+    if (!group.length) continue
+    console.log(`\n${k.toUpperCase()} (${group.length})`)
+    for (const r of group) {
+      const price = r.off ? `$${r.now} (-${r.off}% of $${r.regular})` : `$${r.now}`
+      const deltas = Object.entries(r.fit.deltas).map(([m, d]) => `${m} ${d > 0 ? "+" : ""}${d}`).join(" ")
+      console.log(`  ${r.brand} | ${r.name} | ${r.season ?? "?"} | ${price} | ${r.fit.size} (${r.fit.verdict}${deltas ? `: ${deltas}` : ""}) | ${r.path}`)
+      if (r.fit.note) console.log(`      ${r.fit.note}`)
+    }
+  }
+  console.log("\nAdd the ones you want to apps/rack/picks.json with the size and a note, then run: just pull")
+}
