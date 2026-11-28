@@ -1,42 +1,149 @@
-# micro
+# Rack
 
-Behavior, markup and style are three separate layers. To restyle an app, you swap one CSS import.
+Rack is your SSENSE wardrobe on one page. It reads your SSENSE orders into a catalog, finds your size in every piece from your measurements, and ranks this season's pieces for you.
 
-| Layer | Where | What it does |
-| --- | --- | --- |
-| Behavior | [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`) | Headless parts: Dialog, SegmentedControl, Field, Carousel. Keyboard, focus and ARIA. |
-| Markup | the apps | Plain semantic HTML and UI SDK parts, written to the contract in `docs/markup.md`. No classes, inline styles or CSS. |
-| Style | `packages/style-*` | Pure CSS packages. They style HTML elements, ARIA roles and UI SDK `data-slot` states only. |
+Rack has four views:
 
-| Path | What it is |
+| View | What it shows |
 | --- | --- |
-| `apps/rack` | Rack: picks with photos, price, fabric, origin, measurements and fit; your wardrobe catalog; brand scores. |
-| `packages/recommender` | The `rack` CLI: profile, Obsidian wardrobe catalog, fit engine, brand scorer, SSENSE readers. |
-| `apps/kit` | Kit: every pattern in the markup contract, with sample data. Use it to build or check a style without Rack. |
-| `packages/style-micrographics` | The default look: white on black, Departure Mono, 8 px cells, 1 px rules. From the Are.na board "2030 — Micrographics and New Wave". |
+| For you | This season's best pieces in your size, ranked. Each card opens SSENSE in a new tab. |
+| Picks | Your shortlist from `apps/rack/picks.json`, with photos, price, fabric, origin and fit. |
+| Wardrobe | Your catalog. Click a piece to see its details. Import and export are at the end of the filter row. |
+| Brands | SSENSE designers scored against your wardrobe. New to you by default. |
 
-## Run the rack
+Every command only reads SSENSE pages. Nothing clicks, adds to the bag or buys.
 
-1. Run `just install`.
-2. Run `just dev`.
-3. Open http://localhost:5178.
+## What you need
 
-Click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
+Rack runs on macOS and Linux. Windows is not tested.
 
-## Use it for yourself
+| Tool | Why | macOS | Arch Linux |
+| --- | --- | --- | --- |
+| git | Gets the code | `brew install git` | `sudo pacman -S git` |
+| Node 24 or newer | Runs the `rack` command | `brew install node` | `sudo pacman -S nodejs` |
+| Bun | Installs packages and runs the app | `brew install oven-sh/bun/bun` | `curl -fsSL https://bun.sh/install \| bash` |
+| just | Runs the commands in `justfile` | `brew install just` | `sudo pacman -S just` |
+| Chrome or Chromium | Reads SSENSE while you are signed in | Google Chrome | `sudo pacman -S chromium` |
+| An SSENSE account | Your orders and wishlist | | |
 
-The recommender (`packages/recommender`, the `rack` CLI) works for anyone. It needs Node 24, Chromium, and an SSENSE account.
+On macOS, install Homebrew first from https://brew.sh. Check the Node version with `node --version`.
 
-1. Copy `profile.example.json` to `profile.json`. Set `vault` to the folder for your catalog notes. Under `garment`, lay a piece of each kind that fits you flat and enter its measurements in cm, as SSENSE measures them. If you have none, fill in `body` instead. Under `sizes`, list the size labels you wear.
-2. Start Chromium with `chromium --remote-debugging-port=9223 --user-data-dir=$HOME/.cache/chromium-ssense https://www.ssense.com` and sign in. Every command only reads pages. None clicks, because the bag in that browser is live.
-3. Run `just rack orders`, then `just rack catalog import all`. Read the report, then run it again with `--write`. Each piece becomes one note in your vault, with a `Wardrobe.base` table view. Add pieces by hand as notes with the same fields. To stop the import from recreating a note you deleted, add its name to `.rackignore` in that folder.
-4. Run `just recommend`. It reads your wishlist, scores every SSENSE designer against your wardrobe, lists this season's pieces from your brands, and prints the best size of each for you.
-5. Put the pieces you want in `apps/rack/picks.json`, then run `just pull` and `just rack catalog build`. Rack shows them with your wardrobe and brand scores.
+## Set up Rack
 
-`profile.json`, the CLI's `data/` folder and Rack's `public/data/` hold your personal data. Git ignores all three.
+1. Get the code and install it:
+
+   ```sh
+   git clone https://github.com/sxndmxn/rack
+   cd rack
+   just install
+   ```
+
+2. Make your profile:
+
+   ```sh
+   cp profile.example.json profile.json
+   ```
+
+   Open `profile.json` in a text editor and fill it in. "Your profile" below explains each field.
+
+3. Open the SSENSE browser. Rack reads SSENSE through a separate Chrome window, on port 9223, with its own profile folder.
+
+   On macOS:
+
+   ```sh
+   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --remote-debugging-port=9223 --user-data-dir="$HOME/.cache/chrome-ssense" https://www.ssense.com
+   ```
+
+   On Linux:
+
+   ```sh
+   chromium --remote-debugging-port=9223 --user-data-dir="$HOME/.cache/chromium-ssense" https://www.ssense.com
+   ```
+
+   Sign in to SSENSE in that window. It remembers you next time. Keep the window open while you run the commands below. Use a second terminal for them.
+
+4. Read your orders and make your catalog:
+
+   ```sh
+   just rack orders
+   just rack catalog import orders
+   just rack catalog import orders --write
+   just rack catalog build
+   ```
+
+   The first import only prints what it would add. Read it, then run it again with `--write`. Each piece becomes one Markdown note in your `vault` folder. The folder also gets a `Wardrobe.base` table for Obsidian, but you do not need Obsidian. Pieces you returned get the status "returned" and do not show in the Wardrobe view.
+
+5. Score brands and rank this season for you:
+
+   ```sh
+   just recommend
+   ```
+
+   It reads your wishlist, scores every SSENSE designer against your wardrobe, lists this season's pieces from your brands, and finds your size in each. The first run reads every designer, so it takes a while. Each step prints its progress.
+
+6. Open Rack:
+
+   ```sh
+   just dev
+   ```
+
+   Open http://localhost:5178.
+
+7. Make your own picks. This step is optional. `apps/rack/picks.json` holds the picks of the person who made Rack. Replace its `items` with the SSENSE pieces you want: each `path` is the part of the product URL after `/product/`. Also change the two `refs` labels to the names of your own best-fitting pants and tee. Then run `just pull`.
+
+To refresh later, run `just rack orders`, `just rack catalog import orders --write`, `just rack catalog build` and `just recommend` again.
+
+## Your profile
+
+| Field | What to put there |
+| --- | --- |
+| `gender` | `"women"` to read SSENSE's women's department, or `"men"`. Listings, product pages, designers and recommendations all come from this department. |
+| `vault` | The folder for your catalog notes, for example `"~/wardrobe"`. Rack makes it. |
+| `seasons` | The seasons to scan, as the first three digits of SSENSE product codes: `"262"` is FW26 and `"271"` is SS27. |
+| `sizes` | The size labels you wear, per kind, written exactly as SSENSE shows them. Each entry is a pattern: `"^S$"` matches S, `"^FR 36$"` matches FR 36, and `"^(WAIST )?(US )?27$"` matches WAIST US 27. A list means "first one in stock wins". The kinds are `bottom`, `shoe`, `outer`, `knit`, `shirt` and `tee`. |
+| `garment` | Measurements in cm of your best-fitting pants (`bottom`) and tee (`tee`), laid flat. See "Measure your best fit" below. |
+| `body` | Your body measurements in cm. Rack uses them only for a kind with no `garment` entry. |
+| `brands` | SSENSE designer slugs to always scan (`include`) or never scan (`exclude`). The slug is the last part of the designer URL, for example `the-row` in `ssense.com/en-us/women/designers/the-row`. |
+| `skip` | Words in product names to ignore, such as bags and jewelry. |
+| `weights` | How brand scores mix your wardrobe (`attribute`) with SSENSE's own recommendations (`corec`). Leave the default. |
+
+### Measure your best fit
+
+The fastest way is SSENSE itself. Open your best-fitting pants on SSENSE, open the size chart, choose CM and choose your size. Copy waist, rise, inseam and leg opening into `garment.bottom`. Do the same for your best tee: chest, shoulder and length into `garment.tee`.
+
+If the piece is not on SSENSE, lay it flat and measure it in cm:
+
+| Measure | How |
+| --- | --- |
+| Waist | Straight across the top of the waistband. |
+| Rise | From the crotch seam up to the top of the waistband, at the front. |
+| Inseam | From the crotch seam down the inside of the leg to the hem. |
+| Leg opening | Straight across the hem. |
+| Chest | Straight across, from armpit to armpit. |
+| Shoulder | From one shoulder seam to the other. |
+| Length | From the top of the shoulder, next to the collar, down to the hem. |
+
+`tolerance` is how many cm away from your measurements still counts as a fit. The default is 2.
+
+## If something fails
+
+| Message | What to do |
+| --- | --- |
+| `No Chromium on port 9223` | The SSENSE window is closed. Start it again with the command in step 3. |
+| `No profile at ...` | Copy `profile.example.json` to `profile.json` (step 2). |
+| `The catalog is empty` | Run step 4 first. |
+| A command reads no orders or no wishlist | Your SSENSE sign-in in that window expired. Sign in again there. |
+| `The SSENSE tab closed or navigated during the run` | Do not use the `#rack` tab that Rack opens in that window. Run the command again. |
+
+## Your data stays on your computer
+
+`profile.json`, the CLI's `packages/recommender/data/` folder and Rack's `apps/rack/public/data/` hold your personal data. Git ignores all three, so they are never pushed. The SSENSE browser keeps your sign-in in its own profile folder.
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
+| `just rack help` | Lists every command. |
 | `just rack orders` | Reads your SSENSE orders and which ones you returned. |
 | `just rack catalog import <orders\|md\|old-app\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes. |
 | `just rack catalog build` | Copies the catalog (and local photos) to Rack. |
@@ -45,7 +152,15 @@ The recommender (`packages/recommender`, the `rack` CLI) works for anyone. It ne
 | `just rack brands` | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers. |
 | `just rack scan [brand ...]` | Lists this season's pieces from your brands and the top scored brands, with per-size measurements. |
 | `just rack rank [kind] [brand]` | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view. |
+| `just recommend` | Runs wishlist, brands, scan and rank in order. |
 | `just pull` | Refreshes Rack's picks. |
+| `just dev` | Runs Rack at http://localhost:5178. |
+
+In Rack, click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
+
+The URL keeps the view: `?view=picks&type=bottoms&sort=price&piece=<SKU>` opens that piece, and `?view=brands&show=owned` lists the brands you own.
+
+Add pieces you did not buy on SSENSE as notes in your `vault`, with the same fields as the other notes. To stop the import from recreating a note you deleted, add the note's name to `.rackignore` in that folder.
 
 To find labels SSENSE does not carry, ask an agent to use the `rack-discover` skill in `.claude/skills`. It writes leads with sources to `packages/recommender/data/leads.md` for you to review.
 
@@ -59,9 +174,26 @@ Each piece becomes features: kind, garment, color, fabric, cut words, price tier
 
 The season flag (FW26, SS27) comes from the first three SKU digits. That rule is an inference, not an SSENSE label.
 
+## How Rack is built
+
+Behavior, markup and style are three separate layers. To restyle an app, you swap one CSS import.
+
+| Layer | Where | What it does |
+| --- | --- | --- |
+| Behavior | [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`) | Headless parts: Dialog, SegmentedControl, Field, Carousel. Keyboard, focus and ARIA. |
+| Markup | the apps | Plain semantic HTML and UI SDK parts, written to the contract in `docs/markup.md`. No classes, inline styles or CSS. |
+| Style | `packages/style-*` | Pure CSS packages. They style HTML elements, ARIA roles and UI SDK `data-slot` states only. |
+
+| Path | What it is |
+| --- | --- |
+| `apps/rack` | Rack: picks with photos, price, fabric, origin, measurements and fit; your wardrobe catalog; brand scores. |
+| `packages/recommender` | The `rack` CLI: profile, wardrobe catalog, fit engine, brand scorer, SSENSE readers. |
+| `apps/kit` | Kit: every pattern in the markup contract, with sample data. Use it to build or check a style without Rack. |
+| `packages/style-micrographics` | The default look: white on black, Departure Mono, 8 px cells, 1 px rules. From the Are.na board "2030 — Micrographics and New Wave". |
+
 ## Change the look
 
-Rack imports one style package at the top of `apps/rack/src/main.tsx`. To restyle Rack, import another one there. A second style, Post (stamps and a library card from the FW26 board), proved the swap and was then removed. It is in commit `101bde7`. To make a new style, follow "Write a new style" in `docs/markup.md`.
+Rack imports one style package at the top of `apps/rack/src/main.tsx`. To restyle Rack, import another one there. A second style, Post (stamps and a library card from the FW26 board), proved the swap and was then removed. It is in commit `7736206`. To make a new style, follow "Write a new style" in `docs/markup.md`.
 
 Every style package follows these rules:
 
@@ -73,7 +205,3 @@ Every style package follows these rules:
 ## Check
 
 Run `just check`. It runs the typecheck, fails on any `useEffect`, checks every style against the contract, and fails if Rack holds any styling. TypeScript is strict, with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. Then look at the app in a browser at desktop and phone widths.
-
-Rack has four views, in the header: For you (the ranked scan; each card opens SSENSE), Picks (your shortlist from `apps/rack/picks.json`), Wardrobe (the catalog; each card opens its details) and Brands (new to you by default).
-
-The URL keeps the view: `?view=picks&type=bottoms&sort=price&piece=<SKU>` opens that piece, and `?view=brands&show=owned` lists the brands you own.
