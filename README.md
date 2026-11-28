@@ -107,7 +107,7 @@ Claude Code, Codex or any coding agent can do the setup for you. Open the agent 
 
 > Set up Rack for me. Follow "Set up Rack for someone" in AGENTS.md.
 
-The agent asks you six questions in one message and starts the SSENSE window. You sign in to SSENSE yourself. Then the agent runs `just rack setup` and `just rack refresh`. Rack itself uses no AI. The agent only spends tokens on reading the short summaries the commands print.
+The agent asks you six questions in one message and starts the SSENSE window. You sign in to SSENSE yourself. Then the agent runs `just rack setup` and `just rack refresh`. Rack itself uses no AI. The agent only spends tokens on reading the short summaries the commands print. In our test, a Sonnet agent did the whole setup in 9 commands and about 55,000 tokens, most of it while the 10-minute refresh ran.
 
 ## Your profile
 
