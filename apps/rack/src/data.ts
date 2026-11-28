@@ -17,7 +17,7 @@ export type BrandScore = {
   isNew: boolean
   reasons: string[]
 }
-export type BrandsFile = { builtAt: string; attributeOnly: boolean; brands: BrandScore[] }
+export type BrandsFile = { builtAt: string; gender?: "men" | "women"; attributeOnly: boolean; brands: BrandScore[] }
 
 async function getJson<T>(url: string): Promise<T | null> {
   try {

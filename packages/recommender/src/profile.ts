@@ -12,7 +12,11 @@ export { METRICS, type Measures, type Metric } from "./measures.ts"
 
 export type BodyMetric = "waist" | "hip" | "chest" | "shoulder" | "inseam" | "arm"
 
+export type Gender = "men" | "women"
+
 export type Profile = {
+  // Which SSENSE department to read: listings, product pages, designers and recommendations. Default "men".
+  gender: Gender
   vault: string
   seasons: string[]
   skip: string
@@ -52,5 +56,7 @@ export function loadProfile(): Profile {
       }
     }
   }
-  return { ...(p as Profile), vault: expand(p.vault as string) }
+  const gender = p.gender ?? "men"
+  if (gender !== "men" && gender !== "women") throw new Error(`profile.json gender: "${gender}". Use "men" or "women".`)
+  return { ...(p as Profile), gender, vault: expand(p.vault as string) }
 }

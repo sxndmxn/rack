@@ -57,7 +57,7 @@ function Brands() {
                   <tr key={b.slug}>
                     <th scope="row">{b.rank}</th>
                     <td>
-                      <a href={`https://www.ssense.com/en-us/men/designers/${b.slug}`} target="_blank" rel="noreferrer" translate="no">
+                      <a href={`https://www.ssense.com/en-us/${brands?.gender ?? "men"}/designers/${b.slug}`} target="_blank" rel="noreferrer" translate="no">
                         {b.name}
                       </a>
                       {b.isNew ? <mark>New</mark> : null}

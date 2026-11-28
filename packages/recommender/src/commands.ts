@@ -106,7 +106,7 @@ export async function brands() {
   const cache = load<Cache>(cacheFile) ?? { designers: {} }
   const firstRun = !Object.keys(cache.designers).length
 
-  const index = await inPage<{ status: number; designers: Designer[] }>(readDesigners)
+  const index = await inPage<{ status: number; designers: Designer[] }>(readDesigners, profile.gender)
   if (!index.designers.length) throw new Error(`The designers index had no designers (HTTP ${index.status}).`)
   const added: string[] = []
   for (const d of index.designers) {
@@ -121,7 +121,7 @@ export async function brands() {
     // In batches, saved as it goes: a stopped run resumes where it left off.
     for (let i = 0; i < stale.length; i += 40) {
       const batch = stale.slice(i, i + 40)
-      const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, { slugs: batch, seasons: [], skip: profile.skip, pages: 1 })
+      const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, { slugs: batch, seasons: [], skip: profile.skip, pages: 1, gender: profile.gender })
       for (const slug of batch) {
         const entry = cache.designers[slug]
         if (!entry) continue
@@ -147,7 +147,7 @@ export async function brands() {
   let corec: Map<string, number> | null = null
   if (ids.length) {
     console.error(`Reading SSENSE recommendations for ${ids.length} pieces you own…`)
-    const recs = await inPage<Record<string, Recommended[]>>(readRecommendations, ids.map((i) => i.id))
+    const recs = await inPage<Record<string, Recommended[]>>(readRecommendations, ids.map((i) => i.id), profile.gender)
     corec = new Map()
     for (const { id, brand } of ids) {
       for (const r of recs[id] ?? []) if (brandKey(r.brand) !== brand) corec.set(r.slug, (corec.get(r.slug) ?? 0) + 1)
@@ -155,7 +155,7 @@ export async function brands() {
     if (!corec.size) corec = null
   }
   const scores = scoreBrands({ wardrobe: v, brands: brandsIn, owned, corec, weights: profile.weights, newSince: daysAgo(30) })
-  const out = { builtAt: new Date().toISOString(), attributeOnly: corec === null, brands: scores.slice(0, 150) }
+  const out = { builtAt: new Date().toISOString(), gender: profile.gender, attributeOnly: corec === null, brands: scores.slice(0, 150) }
   save(resolve(DATA, "brands.json"), out)
   save(resolve(PUBLIC, "brands.json"), out)
   console.log(`Scored ${scores.length} designers → data/brands.json and Rack's Brands view.\n`)
@@ -191,6 +191,7 @@ export async function scan() {
       seasons: profile.seasons,
       skip: profile.skip,
       pages: 8,
+      gender: profile.gender,
     })
     Object.assign(perSlug, part.perSlug)
     items.push(...part.items)
@@ -201,7 +202,7 @@ export async function scan() {
   const facts: Record<string, Facts> = {}
   const paths = items.map((i) => pathOf(i.url))
   for (let i = 0; i < paths.length; i += 100) {
-    Object.assign(facts, await inPage<Record<string, Facts>>(readFacts, paths.slice(i, i + 100)))
+    Object.assign(facts, await inPage<Record<string, Facts>>(readFacts, paths.slice(i, i + 100), profile.gender))
     console.error(`  ${Math.min(i + 100, paths.length)}/${paths.length} pieces`)
   }
   const candidates: Candidate[] = items.map((item) => {

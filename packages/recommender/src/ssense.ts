@@ -45,7 +45,7 @@ export const season = (sku: string): string | null => {
 export const pathOf = (url: string): string => url.split("/product/")[1] ?? url
 
 // Facts from the server HTML of each product page: names, fabric, origin, images, per-size stock and measurements.
-export async function readFacts(paths: string[]): Promise<string> {
+export async function readFacts(paths: string[], gender: string): Promise<string> {
   const grab = (text: string, key: string): unknown => {
     const start = text.indexOf(key)
     if (start < 0) return null
@@ -83,7 +83,7 @@ export async function readFacts(paths: string[]): Promise<string> {
   }
 
   async function facts(path: string) {
-    const res = await fetch(`/en-us/men/product/${path}`, { credentials: "include" })
+    const res = await fetch(`/en-us/${gender}/product/${path}`, { credentials: "include" })
     if (!res.ok) return { path, error: `HTTP ${res.status}` }
     const h = (await res.text()).replace(/\\"/g, '"')
     const sku = str(h, /"productCode":"([^"]+)"/)
@@ -130,13 +130,13 @@ export async function readFacts(paths: string[]): Promise<string> {
 }
 
 // The price shown to this account. The sale price only appears after the page renders, so each page loads in a hidden frame.
-export async function readShownPrices(paths: string[]): Promise<string> {
+export async function readShownPrices(paths: string[], gender: string): Promise<string> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const byPath: Record<string, { now: number; regular: number } | null> = {}
   for (const path of paths) {
     const frame = document.createElement("iframe")
     frame.style.cssText = "width:1200px;height:900px;position:fixed;left:-5000px;top:0"
-    frame.src = `/en-us/men/product/${path}`
+    frame.src = `/en-us/${gender}/product/${path}`
     document.body.appendChild(frame)
     await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }))
     await sleep(4500)
@@ -152,9 +152,9 @@ export async function readShownPrices(paths: string[]): Promise<string> {
 }
 
 // Designer listings: 120 product cards per page in ld+json. A card's price is the current (sale) price.
-// A slug with no men's designer page redirects to /en-us/men, so a redirect counts as no page.
-export async function readListings(options: { slugs: string[]; seasons: string[]; skip: string; pages: number }): Promise<string> {
-  const { slugs, seasons, skip, pages } = options
+// A slug with no designer page in this department redirects to /en-us/<gender>, so a redirect counts as no page.
+export async function readListings(options: { slugs: string[]; seasons: string[]; skip: string; pages: number; gender: string }): Promise<string> {
+  const { slugs, seasons, skip, pages, gender } = options
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const skipRe = new RegExp(skip, "i")
   type Card = { name: string; sku?: string; brand?: { name?: string }; offers?: { url?: string; price?: string | number } }
@@ -173,7 +173,7 @@ export async function readListings(options: { slugs: string[]; seasons: string[]
   for (const slug of slugs) {
     perSlug[slug] = 0
     for (let page = 1; page <= pages; page++) {
-      const res = await fetch(`/en-us/men/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, { credentials: "include" })
+      const res = await fetch(`/en-us/${gender}/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, { credentials: "include" })
       if (!res.ok || !res.url.includes(`/designers/${slug}`)) {
         perSlug[slug] = res.ok ? "no designer page" : `HTTP ${res.status}`
         break
@@ -193,15 +193,15 @@ export async function readListings(options: { slugs: string[]; seasons: string[]
   return JSON.stringify({ perSlug, items: items.filter((i) => !seen.has(i.sku) && seen.add(i.sku)) })
 }
 
-// Every men's designer SSENSE lists, from the designers index.
-export async function readDesigners(): Promise<string> {
-  const res = await fetch("/en-us/men/designers", { credentials: "include" })
+// Every designer SSENSE lists in this department, from the designers index.
+export async function readDesigners(gender: string): Promise<string> {
+  const res = await fetch(`/en-us/${gender}/designers`, { credentials: "include" })
   const html = await res.text()
   const doc = new DOMParser().parseFromString(html, "text/html")
   const seen = new Set<string>()
   const designers: { name: string; slug: string }[] = []
-  for (const a of doc.querySelectorAll<HTMLAnchorElement>('a[href*="/men/designers/"]')) {
-    const slug = a.getAttribute("href")?.match(/\/men\/designers\/([a-z0-9-]+)\/?$/)?.[1]
+  for (const a of doc.querySelectorAll<HTMLAnchorElement>(`a[href*="/${gender}/designers/"]`)) {
+    const slug = a.getAttribute("href")?.match(new RegExp(`/${gender}/designers/([a-z0-9-]+)/?$`))?.[1]
     const name = a.textContent?.replace(/\s+/g, " ").trim()
     if (slug && name && !seen.has(slug)) {
       seen.add(slug)
@@ -285,13 +285,13 @@ export async function readOrders(): Promise<string> {
 
 // SSENSE's "You may also like" for each product id, from the API the product page itself calls.
 // It answers for older products too, whose pages no longer load.
-export async function readRecommendations(ids: string[]): Promise<string> {
+export async function readRecommendations(ids: string[], gender: string): Promise<string> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   type Product = { brandName?: string; brandSeoKeyword?: string; name?: string }
   const byId: Record<string, { brand: string; slug: string; name: string }[]> = {}
   for (const id of ids) {
     try {
-      const res = await fetch(`/api/product-widgets?type=you-may-also-like&productId=${id}&locale=en-us&gender=men`, { credentials: "include" })
+      const res = await fetch(`/api/product-widgets?type=you-may-also-like&productId=${id}&locale=en-us&gender=${gender}`, { credentials: "include" })
       const data = (await res.json()) as { products?: Product[] }
       byId[id] = (data.products ?? [])
         .filter((p) => p.brandSeoKeyword)

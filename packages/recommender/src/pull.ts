@@ -19,8 +19,8 @@ export async function pull() {
   const picks = JSON.parse(readFileSync(picksFile, "utf8")) as { refs: Record<string, Ref>; items: Pick[] }
   const paths = [...new Set([...picks.items.map((i) => i.path), ...Object.values(picks.refs).map((r) => r.path)])]
   console.error(`Reading ${paths.length} products. This takes about ${Math.ceil((paths.length * 5.2) / 60)} min.`)
-  const byPath = await inPage<Record<string, Facts & { shown?: { now: number; regular: number } | null }>>(readFacts, paths)
-  const shown = await inPage<Record<string, { now: number; regular: number } | null>>(readShownPrices, paths.filter((p) => !byPath[p]?.error))
+  const byPath = await inPage<Record<string, Facts & { shown?: { now: number; regular: number } | null }>>(readFacts, paths, profile.gender)
+  const shown = await inPage<Record<string, { now: number; regular: number } | null>>(readShownPrices, paths.filter((p) => !byPath[p]?.error), profile.gender)
   for (const [path, price] of Object.entries(shown)) {
     const facts = byPath[path]
     if (facts) facts.shown = price
@@ -48,7 +48,7 @@ export async function pull() {
     return [
       {
         ...facts,
-        url: `https://www.ssense.com/en-us/men/product/${p.path}`,
+        url: `https://www.ssense.com/en-us/${profile.gender}/product/${p.path}`,
         season: season(p.sku),
         price: price ?? { now: regular, regular, unchecked: true },
         ...pick,

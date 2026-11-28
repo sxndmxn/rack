@@ -4,8 +4,8 @@
 export const KINDS = ["bottom", "shoe", "outer", "knit", "shirt", "tee", "accessory"] as const
 export type Kind = (typeof KINDS)[number]
 
-const SHOE = /\bboots?\b|sneakers?|loafers?|derbys?|sandals?|slides?|\bshoes?\b|mules?|trainers?|runners?|geobasket|creepers?|sneaks|\bgats?\b|birkenstock|converse|xt-6/i
-const ACCESSORY = /\bbags?\b|tote|wallet|card holder|\bbelts?\b|\brings?\b|bracelets?|necklace|sunglasses|\bwatch\b|\bcap\b|beanie|\bhat\b|scarf|gloves?|\bsocks?\b/i
+const SHOE = /\bboots?\b|sneakers?|loafers?|derbys?|sandals?|slides?|\bshoes?\b|mules?|trainers?|runners?|geobasket|creepers?|sneaks|\bgats?\b|birkenstock|converse|xt-6|\bheels?\b|\bpumps?\b|\bflats\b|ballerinas?|mary janes?|clogs?|espadrilles?/i
+const ACCESSORY = /\bbags?\b|tote|wallet|card holder|\bbelts?\b|\brings?\b|bracelets?|necklace|sunglasses|\bwatch\b|\bcap\b|beanie|\bhat\b|scarf|gloves?|\bsocks?\b|earrings?|clutch|pouch/i
 const BOTTOM = /jeans|pants|trousers|shorts|cargo|joggers?|sweatpants|chinos?|belas|skirt|boxers?|double knees?|carpenters?/i
 const OUTER = /jacket|coat|bomber|blouson|parka|vest|gilet|overshirt|liner|anorak|windbreaker|cape|peacoat|trench|blazer/i
 const KNIT = /sweater|cardigan|knit|crewneck|turtleneck|pullover|hoodie|sweatshirt|zip-up/i
@@ -16,7 +16,7 @@ export function kind(name: string): Kind {
   if (BOTTOM.test(name) && !/jacket|shirt\b|vest/i.test(name)) return "bottom"
   if (OUTER.test(name) && !/t-shirt|tank/i.test(name)) return "outer"
   if (KNIT.test(name)) return "knit"
-  if (/\bshirt\b|henley|button/i.test(name) && !/t-shirt/i.test(name)) return "shirt"
+  if (/\bshirt\b|henley|button|blouse/i.test(name) && !/t-shirt/i.test(name)) return "shirt"
   return "tee"
 }
 
