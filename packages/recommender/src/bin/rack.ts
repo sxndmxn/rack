@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // rack: wardrobe catalog, fit and brand scorer for SSENSE. Run `rack help` for the commands.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, extname, resolve } from "node:path"
 import { fromExport, fromMarkdown, fromOldApp, fromOrders, ordersFromText } from "../catalog/importers.ts"
 import { mergeAll, same } from "../catalog/merge.ts"
 import { BASE, BASE_FILE } from "../catalog/base.ts"
 import { readCatalog, writeCatalog } from "../catalog/notes.ts"
-import type { Piece } from "../catalog/piece.ts"
-import { toCsv } from "../catalog/csv.ts"
+import { fileName, type Piece } from "../catalog/piece.ts"
+import { type CatalogFile, type CatalogPiece, toCsv, toJson } from "../catalog/exchange.ts"
 import { loadProfile, root } from "../profile.ts"
 import { pull } from "../pull.ts"
 import { inPage, readOrders } from "../ssense.ts"
@@ -87,10 +87,16 @@ async function catalogImport() {
   const incoming = await sourcePieces(source, profile)
   const report = mergeAll(incoming)
   const existing = readCatalog(profile.vault)
-  const plan = report.pieces.map((p) => {
-    const match = existing.find((e) => same(e.piece, p))
-    return match ? { file: match.file, piece: p } : { piece: p }
-  })
+  // Note names listed in .rackignore (one per line) are pieces you deleted on purpose: never create them again.
+  const ignoreFile = resolve(profile.vault, ".rackignore")
+  const ignored = new Set(existsSync(ignoreFile) ? readFileSync(ignoreFile, "utf8").split("\n").map((l) => l.trim().replace(/\.md$/, "")).filter((l) => l && !l.startsWith("#")) : [])
+  const plan = report.pieces
+    .map((p) => {
+      const match = existing.find((e) => same(e.piece, p))
+      return match ? { file: match.file, piece: p } : { piece: p }
+    })
+    .filter((step) => step.file || !ignored.has(fileName(step.piece)))
+  if (ignored.size) console.log(`Skipping ${ignored.size} pieces listed in .rackignore.`)
   const bySource = incoming.reduce<Record<string, number>>((acc, p) => {
     for (const s of p.sources) acc[s] = (acc[s] ?? 0) + 1
     return acc
@@ -122,16 +128,30 @@ async function catalogImport() {
   }
 }
 
+// Writes Rack's copy of the catalog. Local photo files are copied next to it, so the browser can load them.
 function catalogBuild() {
   const profile = loadProfile()
-  const pieces = readCatalog(profile.vault).map((e) => ({ id: e.file.replace(/\.md$/, ""), ...e.piece }))
-  save(resolve(PUBLIC, "wardrobe.json"), { builtAt: new Date().toISOString(), pieces })
-  console.log(`${pieces.length} pieces → apps/rack/public/data/wardrobe.json`)
+  const photos = resolve(PUBLIC, "photos")
+  mkdirSync(photos, { recursive: true })
+  const pieces = readCatalog(profile.vault).map((e) => {
+    const id = e.file.replace(/\.md$/, "")
+    const piece: CatalogPiece = { id, ...e.piece }
+    if (piece.photo && !/^https?:/.test(piece.photo)) {
+      if (existsSync(piece.photo)) {
+        const name = `${id.replace(/[^\w-]+/g, "-").toLowerCase()}${extname(piece.photo)}`
+        copyFileSync(piece.photo, resolve(photos, name))
+        piece.photo = `/data/photos/${name}`
+      } else delete piece.photo
+    }
+    return piece
+  })
+  save(resolve(PUBLIC, "wardrobe.json"), { builtAt: new Date().toISOString(), pieces } satisfies CatalogFile)
+  console.log(`${pieces.length} pieces → apps/rack/public/data/wardrobe.json (${pieces.filter((p) => p.photo).length} with photos)`)
 }
 
 function catalogExport() {
   const pieces = readCatalog(loadProfile().vault).map((e) => e.piece)
-  process.stdout.write(flag("--csv") ? toCsv(pieces) : `${JSON.stringify({ pieces }, null, 2)}\n`)
+  process.stdout.write(flag("--csv") ? toCsv(pieces) : toJson(pieces))
 }
 
 const commands: Record<string, () => Promise<void> | void> = {

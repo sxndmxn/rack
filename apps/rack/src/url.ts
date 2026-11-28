@@ -1,30 +1,20 @@
-// Type, sort and the open piece live in the URL, so a link or a reload brings back the same view.
+// View state lives in the URL, so a link or a reload brings back the same view.
 
-type UrlState<V extends string, O extends string> = { view: V; order: O }
+const DEFAULTS = new Set(["all", "pick", "picks"])
 
-const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
-  allowed.find((option) => option === value) ?? fallback
-
-export function readUrl<V extends string, O extends string>(views: readonly V[], orders: readonly O[]): UrlState<V, O> {
-  const params = new URLSearchParams(location.search)
-  const [firstView] = views
-  const [firstOrder] = orders
-  if (firstView === undefined || firstOrder === undefined) throw new Error("readUrl needs at least one view and one order")
-  return {
-    view: pick(params.get("type"), views, firstView),
-    order: pick(params.get("sort"), orders, firstOrder),
-  }
+export function readParam<T extends string>(key: string, allowed: readonly T[]): T {
+  const [first] = allowed
+  if (first === undefined) throw new Error(`readParam("${key}") needs at least one allowed value`)
+  const value = new URLSearchParams(location.search).get(key)
+  return allowed.find((option) => option === value) ?? first
 }
 
-export function writeUrl(state: { view?: string; order?: string; piece?: string | null }) {
+// Sets or clears parameters. A default value (all, pick, picks) or null removes the parameter.
+export function writeParams(values: Record<string, string | null | undefined>) {
   const params = new URLSearchParams(location.search)
-  for (const [key, value] of [
-    ["type", state.view],
-    ["sort", state.order],
-    ["piece", state.piece],
-  ] as const) {
+  for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue
-    if (value === null || value === "all" || value === "pick") params.delete(key)
+    if (value === null || DEFAULTS.has(value)) params.delete(key)
     else params.set(key, value)
   }
   const query = params.toString()

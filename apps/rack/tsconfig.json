@@ -3,7 +3,9 @@
   "compilerOptions": {
     "types": [
       "vite/client"
-    ]
+    ],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
   "include": [
     "src"

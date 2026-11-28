@@ -135,6 +135,23 @@ main > ul {
   gap: calc(var(--cell) * 6) calc(var(--cell) * 4);
 }
 
+main > ul > li > article {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A piece without a photo keeps the photo's square, so the grid's rows line up. */
+main > ul > li > article:not(:has(> img))::before {
+  content: "No photo";
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-bottom: var(--cell);
+  border: 1px dashed var(--mute);
+  color: var(--mute);
+  text-transform: uppercase;
+}
+
 main > ul > li > [data-slot="dialog-trigger"] {
   display: flex;
   flex-direction: column;
@@ -157,7 +174,7 @@ main > ul > li > [data-slot="dialog-trigger"]:focus-visible {
   outline: none;
 }
 
-main > ul > li > [data-slot="dialog-trigger"] > img {
+main > ul > li > :is([data-slot="dialog-trigger"], article) > img {
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -177,24 +194,24 @@ main > ul > li > [data-slot="dialog-trigger"]:focus-visible > img {
   outline-offset: 2px;
 }
 
-main > ul > li > [data-slot="dialog-trigger"] > b {
+main > ul > li > :is([data-slot="dialog-trigger"], article) > b {
   font-weight: normal;
   text-transform: uppercase;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-main > ul > li > [data-slot="dialog-trigger"] > span {
+main > ul > li > :is([data-slot="dialog-trigger"], article) > span {
   color: var(--mute);
   font-variant-numeric: tabular-nums;
   text-wrap: pretty;
 }
 
-main > ul > li > [data-slot="dialog-trigger"] > b + span {
+main > ul > li > :is([data-slot="dialog-trigger"], article) > b + span {
   color: var(--ink);
 }
 
-main > ul > li > [data-slot="dialog-trigger"] > span:has(> mark, > strong) {
+main > ul > li > :is([data-slot="dialog-trigger"], article) > span:has(> mark, > strong) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cell);
@@ -202,13 +219,37 @@ main > ul > li > [data-slot="dialog-trigger"] > span:has(> mark, > strong) {
   color: var(--ink);
 }
 
-main > ul > li > [data-slot="dialog-trigger"] strong {
+main > ul > li > :is([data-slot="dialog-trigger"], article) strong {
   padding: 0 calc(var(--cell) / 2);
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--paper);
   line-height: 16px;
   text-transform: uppercase;
+}
+
+/* Data table in main (brand scores): the last column is prose, so it wraps. */
+
+main > [role="region"]:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+main td:last-child {
+  min-width: 32ch;
+  white-space: normal;
+  text-align: left;
+}
+
+main td mark {
+  margin-left: var(--cell);
+}
+
+search > [role="alert"] {
+  flex-basis: 100%;
+  padding: 0 var(--cell);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* Sheet: Dialog */

@@ -1,7 +1,7 @@
 // One piece of clothing you own (or returned, or sold). The catalog is a folder of Obsidian notes, one per piece.
 
 import { colorFamily, kind as kindOf, type Kind, norm } from "../classify.ts"
-import type { Measures } from "../profile.ts"
+import type { Measures } from "../measures.ts"
 
 export type Status = "owned" | "returned" | "sold" | "check"
 

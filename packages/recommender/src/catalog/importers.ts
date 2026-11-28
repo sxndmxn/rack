@@ -5,8 +5,8 @@ import { homedir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { colorFamily, kind as kindOf, type Kind } from "../classify.ts"
 import type { Order } from "../ssense.ts"
-import { parseCsv } from "./csv.ts"
-import { FIELDS, piece, type Piece } from "./piece.ts"
+import { piecesFromText } from "./exchange.ts"
+import { piece, type Piece } from "./piece.ts"
 
 // SSENSE orders, as written by `rack orders` (data/orders.json). Returned SKUs become status "returned".
 export function fromOrders(file: string): Piece[] {
@@ -22,6 +22,8 @@ export function fromOrders(file: string): Piece[] {
         ...(color ? { color } : {}),
         size: item.size,
         sku: item.sku,
+        // SSENSE's image server keys photos by product code (the SKU without its two size digits); the file name is ignored.
+        photo: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${item.sku.slice(0, -2)}_1/photo.jpg`,
         ...(item.price !== null ? { price: item.price } : {}),
         ...(item.regular !== null ? { regular: item.regular } : {}),
         ...(order.date ? { acquired: new Date(`${order.date} 12:00`).toISOString().slice(0, 10) } : {}),
@@ -172,27 +174,7 @@ export async function fromOldApp(file: string): Promise<Piece[]> {
 }
 
 // A Rack export (JSON or CSV), for a round trip or another person's catalog.
-export function fromExport(file: string): Piece[] {
-  const text = readFileSync(file, "utf8")
-  if (file.endsWith(".json")) {
-    const data = JSON.parse(text) as { pieces?: Piece[] } | Piece[]
-    return (Array.isArray(data) ? data : (data.pieces ?? [])).map((p) => piece(p))
-  }
-  const [header, ...rows] = parseCsv(text)
-  if (!header) return []
-  return rows.map((row) => {
-    const get = (k: string) => row[header.indexOf(k)] ?? ""
-    const fields: Record<string, unknown> = {}
-    for (const k of [...FIELDS, "notes"]) {
-      const v = get(k)
-      if (!v) continue
-      if (k === "price" || k === "regular") fields[k] = Number(v)
-      else if (k === "tags" || k === "sources") fields[k] = v.split(";").map((s) => s.trim()).filter(Boolean)
-      else if (k === "measurements") fields[k] = JSON.parse(v)
-      else fields[k] = v
-    }
-    return piece(fields as Partial<Piece> & Pick<Piece, "brand" | "name">)
-  })
-}
+export const fromExport = (file: string): Piece[] =>
+  piecesFromText(readFileSync(file, "utf8"), file.endsWith(".json") ? "json" : "csv")
 
 export const expandHome = (path: string): string => (path.startsWith("~/") ? join(homedir(), path.slice(2)) : path)

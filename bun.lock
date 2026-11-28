@@ -28,6 +28,7 @@
     "apps/rack": {
       "name": "@micro/rack",
       "dependencies": {
+        "@micro/recommender": "workspace:*",
         "@micro/style-micrographics": "workspace:*",
         "@ui-sdk/core": "0.1.0-beta.19",
         "@ui-sdk/react": "0.1.0-beta.19",
