@@ -5,7 +5,7 @@ install:
 # The recommender CLI: just rack help. Positional arguments keep quoted values, such as --pants-size "WAIST US 27", whole.
 [positional-arguments]
 rack *args:
-    node packages/recommender/src/bin/rack.ts "$@"
+    @node packages/recommender/src/bin/rack.ts "$@"
 
 # The full refresh: wishlist, brand scores, this season's pieces, then your best sizes
 recommend:

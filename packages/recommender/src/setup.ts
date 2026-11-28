@@ -269,7 +269,7 @@ export async function pick(args: string[]) {
     const before = picks.items.length
     picks.items = picks.items.filter((p) => p.path !== path)
     save()
-    console.log(before === picks.items.length ? "That piece was not in your picks." : `Removed. ${picks.items.length} picks left. Run: just pull`)
+    console.log(before === picks.items.length ? "That piece was not in your picks." : `Removed. ${picks.items.length} left. Run: just pull`)
     return
   }
   const profile = loadProfile()
@@ -279,9 +279,17 @@ export async function pick(args: string[]) {
   if (!section) throw new Error(`"${facts.name}" is an accessory. Picks hold clothes and shoes.`)
   const rows: SizeRow[] = facts.sizes ?? []
   const fit = bestFit(rows, k, profile)
-  const chosen = size ? rows.find((r) => r.size.toLowerCase() === size.toLowerCase())?.size : fit.size
+  // When no measured size fits (SSENSE often measures only a few sizes), your usual size label is the better guess.
+  const wants = profile.sizes[k]
+  const usual = (wants === undefined ? [] : Array.isArray(wants) ? wants : [wants]).map((re) => new RegExp(re))
+  const byLabel = rows.find((r) => usual.some((re) => re.test(r.size)))?.size
+  const fits = fit.verdict === "fits" || fit.verdict === "no data"
+  const chosen = size ? rows.find((r) => r.size.toLowerCase() === size.toLowerCase())?.size : fits ? fit.size : (byLabel ?? fit.size)
+  const why = size ? "your choice" : fits || !byLabel ? fit.verdict : "your usual size; the measured sizes do not fit"
   if (!chosen) throw new Error(size ? `No size "${size}". Sizes: ${rows.map((r) => r.size).join(", ")}` : "No size fits you. Add the size you want: rack pick add <link> <size>")
-  picks.items = [...picks.items.filter((p) => p.path !== path), { path, section, size: chosen, ...(fit.note ? { note: fit.note } : {}) }]
+  const note = !size && chosen === fit.size ? fit.note : undefined
+  picks.items = [...picks.items.filter((p) => p.path !== path), { path, section, size: chosen, ...(note ? { note } : {}) }]
   save()
-  console.log(`Added ${facts.brand} ${facts.name}, ${chosen} (${size ? "your choice" : fit.verdict}). ${picks.items.length} picks. Run: just pull`)
+  const n = picks.items.length
+  console.log(`Added ${facts.brand} ${facts.name}, ${chosen} (${why}). ${n} ${n === 1 ? "pick" : "picks"}. Run: just pull`)
 }

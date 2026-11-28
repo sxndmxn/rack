@@ -62,25 +62,27 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
 
    It asks a few questions: women's or men's, where to keep your wardrobe notes, your sizes, and the designers you love. For your best fit, paste the SSENSE link of your best-fitting pants and of your best-fitting top, then choose the size you own. Rack reads their measurements from SSENSE's size chart. If a piece is not on SSENSE, type its measurements instead (see "Measure your best fit").
 
-4. Read your orders and make your catalog:
+4. Read your orders and rank this season for you:
 
    ```sh
-   just rack orders
-   just rack catalog import orders --write
-   just rack catalog build
+   just rack refresh
    ```
 
-   Each piece you bought becomes one Markdown note in your wardrobe folder. The folder also gets a `Wardrobe.base` table for Obsidian, but you do not need Obsidian. Pieces you returned get the status "returned" and do not show in the Wardrobe view. To see what the import will do before it writes, run it without `--write`.
+   It runs every step in order and prints one line for each:
 
-5. Score brands and rank this season for you:
+   1. It reads your SSENSE orders.
+   2. It writes one Markdown note per piece you bought into your wardrobe folder.
+   3. It copies your wardrobe to Rack.
+   4. It reads your wishlist.
+   5. It scores every SSENSE designer against your wardrobe.
+   6. It lists this season's pieces from your brands.
+   7. It finds your size in each.
 
-   ```sh
-   just recommend
-   ```
+   The first run reads every designer, so it can take more than 30 minutes. The full output goes to `packages/recommender/data/refresh.log`. If a step fails, `refresh` shows the last lines of that log and what to fix.
 
-   It reads your wishlist, scores every SSENSE designer against your wardrobe, lists this season's pieces from your brands, and finds your size in each. The first run reads every designer, so it takes a while. Each step prints its progress.
+   The wardrobe folder also gets a `Wardrobe.base` table for Obsidian, but you do not need Obsidian. Pieces you returned get the status "returned" and do not show in the Wardrobe view.
 
-6. Open Rack:
+5. Open Rack:
 
    ```sh
    just dev
@@ -88,7 +90,7 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
 
    Open http://localhost:5178.
 
-7. Add picks. This step is optional. Copy the link of an SSENSE piece you like, then:
+6. Add picks. This step is optional. Copy the link of an SSENSE piece you like, then:
 
    ```sh
    just rack pick add <SSENSE link>
@@ -97,7 +99,15 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
 
    Rack chooses your best size. To choose the size yourself, add it after the link, for example `just rack pick add <link> "FR 36"`. `just rack pick remove <link>` removes a piece, and `just rack pick clear` removes them all.
 
-To refresh later, run `just rack orders`, `just rack catalog import orders --write`, `just rack catalog build` and `just recommend` again. To change your answers, run `just rack setup` again.
+To refresh later, run `just rack refresh` again. It is faster after the first run. To change your answers, run `just rack setup --replace`.
+
+## Set up with an AI agent
+
+Claude Code, Codex or any coding agent can do the setup for you. Open the agent in the `rack` folder and paste:
+
+> Set up Rack for me. Follow "Set up Rack for someone" in AGENTS.md.
+
+The agent asks you six questions in one message and starts the SSENSE window. You sign in to SSENSE yourself. Then the agent runs `just rack setup` and `just rack refresh`. Rack itself uses no AI. The agent only spends tokens on reading the short summaries the commands print.
 
 ## Your profile
 
@@ -137,7 +147,7 @@ To refresh later, run `just rack orders`, `just rack catalog import orders --wri
 | --- | --- |
 | `No Chromium on port 9223` | The SSENSE window is closed. Start it again with the command in step 3. |
 | `No profile at ...` | Run `just rack setup` (step 3). |
-| `The catalog is empty` | Run step 4 first. |
+| `The catalog is empty` | Your SSENSE account has no orders yet, or step 4 did not finish. |
 | `is not an SSENSE product link` | Copy the link from the product page itself, not from a list of products. |
 | A command reads no orders or no wishlist | Your SSENSE sign-in in that window expired. Sign in again there. |
 | `The SSENSE tab closed or navigated during the run` | Do not use the `#rack` tab that Rack opens in that window. Run the command again. |
@@ -151,7 +161,8 @@ To refresh later, run `just rack orders`, `just rack catalog import orders --wri
 | Command | What it does |
 | --- | --- |
 | `just rack help` | Lists every command. |
-| `just rack setup` | Asks a few questions and writes your profile and fit references. |
+| `just rack setup` | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
+| `just rack refresh` | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank. |
 | `just rack pick add <link> [size]` | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out. |
 | `just rack orders` | Reads your SSENSE orders and which ones you returned. |
 | `just rack catalog import <orders\|md\|old-app\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes. |
