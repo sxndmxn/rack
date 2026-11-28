@@ -10,7 +10,8 @@ Behavior, markup and style are three separate layers. To restyle an app, you swa
 
 | Path | What it is |
 | --- | --- |
-| `apps/rack` | Rack: the pieces picked for my wardrobe, with photos, price, type, origin, fabric, measurements and a link to SSENSE. |
+| `apps/rack` | Rack: picks with photos, price, fabric, origin, measurements and fit; your wardrobe catalog; brand scores. |
+| `packages/recommender` | The `rack` CLI: profile, Obsidian wardrobe catalog, fit engine, brand scorer, SSENSE readers. |
 | `apps/kit` | Kit: every pattern in the markup contract, with sample data. Use it to build or check a style without Rack. |
 | `packages/style-micrographics` | The default look: black on white, Departure Mono, 8 px cells, 1 px rules. From the Are.na board "2030 — Micrographics and New Wave". |
 
@@ -22,17 +23,41 @@ Behavior, markup and style are three separate layers. To restyle an app, you swa
 
 Click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
 
-## Add or change a piece
+## Use it for yourself
 
-1. Edit `apps/rack/picks.json`. Each piece has the SSENSE product path, a section, your size, and a note or a fit warning.
-2. Start Chromium with `--remote-debugging-port=9223 --user-data-dir=$HOME/.cache/chromium-ssense` and open ssense.com in it.
-3. Run `just pull`. It reads each product page and writes `apps/rack/src/data/items.json`. It takes about 6 s for each piece.
+The recommender (`packages/recommender`, the `rack` CLI) works for anyone. It needs Node 24, Chromium, and an SSENSE account.
 
-The pull only reads pages. It never clicks, because the bag in that browser is live.
+1. Copy `profile.example.json` to `profile.json`. Set `vault` to the folder for your catalog notes. Under `garment`, lay a piece of each kind that fits you flat and enter its measurements in cm, as SSENSE measures them. If you have none, fill in `body` instead. Under `sizes`, list the size labels you wear.
+2. Start Chromium with `chromium --remote-debugging-port=9223 --user-data-dir=$HOME/.cache/chromium-ssense https://www.ssense.com` and sign in. Every command only reads pages. None clicks, because the bag in that browser is live.
+3. Run `just rack orders`, then `just rack catalog import all`. Read the report, then run it again with `--write`. Each piece becomes one note in your vault, with a `Wardrobe.base` table view. Add pieces by hand as notes with the same fields. To stop the import from recreating a note you deleted, add its name to `.rackignore` in that folder.
+4. Run `just recommend`. It reads your wishlist, scores every SSENSE designer against your wardrobe, lists this season's pieces from your brands, and prints the best size of each for you.
+5. Put the pieces you want in `apps/rack/picks.json`, then run `just pull` and `just rack catalog build`. Rack shows them with your wardrobe and brand scores.
 
-`refs` in `picks.json` are the pieces you own, as current SSENSE listings of the same model. The rack compares each pick with them. Shoes have no measurements on SSENSE.
+`profile.json`, the CLI's `data/` folder and Rack's `public/data/` hold your personal data. Git ignores all three.
 
-Jackets are compared with your tee, so their chest and length differences show how much room they leave over it. The season flag (FW26, SS27) is read from the first three SKU digits. That rule is an inference, not an SSENSE label.
+| Command | What it does |
+| --- | --- |
+| `just rack orders` | Reads your SSENSE orders and which ones you returned. |
+| `just rack catalog import <orders\|md\|old-app\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes. |
+| `just rack catalog build` | Copies the catalog (and local photos) to Rack. |
+| `just rack catalog export --json\|--csv` | Prints the catalog. Rack can import the file. |
+| `just rack wishlist` | Reads your wishlist and prints the kinds, colors, brands and sizes you save. |
+| `just rack brands` | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers. |
+| `just rack scan [brand ...]` | Lists this season's pieces from your brands and the top scored brands, with per-size measurements. |
+| `just rack rank [kind] [brand]` | Prints the best size of each piece for you, and what to check. |
+| `just pull` | Refreshes Rack's picks. |
+
+To find labels SSENSE does not carry, ask an agent to use the `rack-discover` skill in `.claude/skills`. It writes leads with sources to `packages/recommender/data/leads.md` for you to review.
+
+### How fit works
+
+Waist and rise choose the size of a bottom. Chest and shoulder choose the size of a top. Inseam, hem, length and sleeve are the cut: Rack reports them but never uses them to choose. A top without its own reference uses your tee plus room: shirts 2 cm, knits 3 cm, outerwear 5 cm, flat. A piece with an elastic or drawstring waist uses your size labels, because a relaxed elastic waist measures small.
+
+### How the brand score works
+
+Each piece becomes features: kind, garment, color, fabric, cut words, price tier and origin. Your wardrobe, plus your wishlist at half weight, becomes a share of each feature. So does each brand, from its SSENSE listings. Features that almost every brand has count less. The score is how close the two are (cosine similarity). The reasons are the features where a brand is above the average brand and you have them too. For now the score uses these attributes only. Blending in SSENSE's "You may also like" links needs a live check of where SSENSE serves them, and that check has not run yet.
+
+The season flag (FW26, SS27) comes from the first three SKU digits. That rule is an inference, not an SSENSE label.
 
 ## Change the look
 

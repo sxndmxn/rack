@@ -121,7 +121,7 @@ export async function brands() {
     .map(([slug, d]) => ({ name: d.name, slug, listings: d.listings, firstSeen: d.firstSeen }))
   const ownedKeys = new Set(pieces.map((p) => brandKey(p.brand)))
   const owned = new Set(brandsIn.filter((b) => ownedKeys.has(brandKey(b.name))).map((b) => b.slug))
-  // SSENSE's "You may also like" is not readable from the server HTML, so the score uses attributes only.
+  // Attributes only for now: where SSENSE serves "You may also like" still needs a live check.
   const scores = scoreBrands({ wardrobe: v, brands: brandsIn, owned, corec: null, weights: profile.weights, newSince: daysAgo(30) })
   const out = { builtAt: new Date().toISOString(), attributeOnly: true, brands: scores.slice(0, 150) }
   save(resolve(DATA, "brands.json"), out)

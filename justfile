@@ -6,6 +6,13 @@ install:
 rack *args:
     node packages/recommender/src/bin/rack.ts {{args}}
 
+# The full refresh: wishlist, brand scores, this season's pieces, then your best sizes
+recommend:
+    node packages/recommender/src/bin/rack.ts wishlist
+    node packages/recommender/src/bin/rack.ts brands
+    node packages/recommender/src/bin/rack.ts scan
+    node packages/recommender/src/bin/rack.ts rank
+
 # Refresh Rack's picks from SSENSE (needs the signed-in Chromium on port 9223)
 pull:
     node packages/recommender/src/bin/rack.ts pull
