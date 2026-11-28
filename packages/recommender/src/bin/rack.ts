@@ -12,12 +12,16 @@ import { type CatalogFile, type CatalogPiece, toCsv, toJson } from "../catalog/e
 import { loadProfile } from "../profile.ts"
 import { brands, DATA, PUBLIC, rank, save, scan, wishlist } from "../commands.ts"
 import { pull } from "../pull.ts"
+import { pick, setup } from "../setup.ts"
 import { inPage, readOrders } from "../ssense.ts"
 
 const OLD_APP = resolve(process.env.HOME ?? "", "code/wardrobe/src/data/wardrobe.ts")
 
 const HELP = `rack <command>
 
+  setup                         Answer a few questions; writes profile.json and your fit references
+  pick add <link> [size]        Add an SSENSE piece to Rack's picks (best size for you by default)
+  pick remove <link> | clear    Remove one pick, or all of them
   orders [--from <file>]        Read SSENSE orders and returns into data/orders.json
   catalog import <source> [--write] [--md <file>]
                                 source: orders | md | old-app | all | <export.json|.csv>
@@ -155,6 +159,8 @@ const commands: Record<string, () => Promise<void> | void> = {
   "catalog build": catalogBuild,
   "catalog export": catalogExport,
   pull,
+  setup,
+  pick: () => pick(args),
   wishlist,
   brands,
   scan,

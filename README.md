@@ -38,15 +38,7 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
    just install
    ```
 
-2. Make your profile:
-
-   ```sh
-   cp profile.example.json profile.json
-   ```
-
-   Open `profile.json` in a text editor and fill it in. "Your profile" below explains each field.
-
-3. Open the SSENSE browser. Rack reads SSENSE through a separate Chrome window, on port 9223, with its own profile folder.
+2. Open the SSENSE browser. Rack reads SSENSE through a separate Chrome window, on port 9223, with its own profile folder.
 
    On macOS:
 
@@ -60,18 +52,25 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
    chromium --remote-debugging-port=9223 --user-data-dir="$HOME/.cache/chromium-ssense" https://www.ssense.com
    ```
 
-   Sign in to SSENSE in that window. It remembers you next time. Keep the window open while you run the commands below. Use a second terminal for them.
+   Sign in to SSENSE in that window. It remembers you next time. Keep the window open while you use Rack. Run the commands below in a second terminal.
+
+3. Tell Rack about you:
+
+   ```sh
+   just rack setup
+   ```
+
+   It asks a few questions: women's or men's, where to keep your wardrobe notes, your sizes, and the designers you love. For your best fit, paste the SSENSE link of your best-fitting pants and of your best-fitting top, then choose the size you own. Rack reads their measurements from SSENSE's size chart. If a piece is not on SSENSE, type its measurements instead (see "Measure your best fit").
 
 4. Read your orders and make your catalog:
 
    ```sh
    just rack orders
-   just rack catalog import orders
    just rack catalog import orders --write
    just rack catalog build
    ```
 
-   The first import only prints what it would add. Read it, then run it again with `--write`. Each piece becomes one Markdown note in your `vault` folder. The folder also gets a `Wardrobe.base` table for Obsidian, but you do not need Obsidian. Pieces you returned get the status "returned" and do not show in the Wardrobe view.
+   Each piece you bought becomes one Markdown note in your wardrobe folder. The folder also gets a `Wardrobe.base` table for Obsidian, but you do not need Obsidian. Pieces you returned get the status "returned" and do not show in the Wardrobe view. To see what the import will do before it writes, run it without `--write`.
 
 5. Score brands and rank this season for you:
 
@@ -89,16 +88,25 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
 
    Open http://localhost:5178.
 
-7. Make your own picks. This step is optional. `apps/rack/picks.json` holds the picks of the person who made Rack. Replace its `items` with the SSENSE pieces you want: each `path` is the part of the product URL after `/product/`. Also change the two `refs` labels to the names of your own best-fitting pants and tee. Then run `just pull`.
+7. Add picks. This step is optional. Copy the link of an SSENSE piece you like, then:
 
-To refresh later, run `just rack orders`, `just rack catalog import orders --write`, `just rack catalog build` and `just recommend` again.
+   ```sh
+   just rack pick add <SSENSE link>
+   just pull
+   ```
+
+   Rack chooses your best size. To choose the size yourself, add it after the link, for example `just rack pick add <link> "FR 36"`. `just rack pick remove <link>` removes a piece, and `just rack pick clear` removes them all.
+
+To refresh later, run `just rack orders`, `just rack catalog import orders --write`, `just rack catalog build` and `just recommend` again. To change your answers, run `just rack setup` again.
 
 ## Your profile
 
-| Field | What to put there |
+`just rack setup` writes `profile.json` for you. You only need this table to fine-tune it by hand.
+
+| Field | What it holds |
 | --- | --- |
 | `gender` | `"women"` to read SSENSE's women's department, or `"men"`. Listings, product pages, designers and recommendations all come from this department. |
-| `vault` | The folder for your catalog notes, for example `"~/wardrobe"`. Rack makes it. |
+| `vault` | The folder for your wardrobe notes, for example `"~/rack-wardrobe"`. Rack makes it. |
 | `seasons` | The seasons to scan, as the first three digits of SSENSE product codes: `"262"` is FW26 and `"271"` is SS27. |
 | `sizes` | The size labels you wear, per kind, written exactly as SSENSE shows them. Each entry is a pattern: `"^S$"` matches S, `"^FR 36$"` matches FR 36, and `"^(WAIST )?(US )?27$"` matches WAIST US 27. A list means "first one in stock wins". The kinds are `bottom`, `shoe`, `outer`, `knit`, `shirt` and `tee`. |
 | `garment` | Measurements in cm of your best-fitting pants (`bottom`) and tee (`tee`), laid flat. See "Measure your best fit" below. |
@@ -109,9 +117,7 @@ To refresh later, run `just rack orders`, `just rack catalog import orders --wri
 
 ### Measure your best fit
 
-The fastest way is SSENSE itself. Open your best-fitting pants on SSENSE, open the size chart, choose CM and choose your size. Copy waist, rise, inseam and leg opening into `garment.bottom`. Do the same for your best tee: chest, shoulder and length into `garment.tee`.
-
-If the piece is not on SSENSE, lay it flat and measure it in cm:
+`just rack setup` reads these from SSENSE when you paste a link. If the piece is not on SSENSE, lay it flat and measure it in cm:
 
 | Measure | How |
 | --- | --- |
@@ -130,8 +136,9 @@ If the piece is not on SSENSE, lay it flat and measure it in cm:
 | Message | What to do |
 | --- | --- |
 | `No Chromium on port 9223` | The SSENSE window is closed. Start it again with the command in step 3. |
-| `No profile at ...` | Copy `profile.example.json` to `profile.json` (step 2). |
+| `No profile at ...` | Run `just rack setup` (step 3). |
 | `The catalog is empty` | Run step 4 first. |
+| `is not an SSENSE product link` | Copy the link from the product page itself, not from a list of products. |
 | A command reads no orders or no wishlist | Your SSENSE sign-in in that window expired. Sign in again there. |
 | `The SSENSE tab closed or navigated during the run` | Do not use the `#rack` tab that Rack opens in that window. Run the command again. |
 
@@ -144,6 +151,8 @@ If the piece is not on SSENSE, lay it flat and measure it in cm:
 | Command | What it does |
 | --- | --- |
 | `just rack help` | Lists every command. |
+| `just rack setup` | Asks a few questions and writes your profile and fit references. |
+| `just rack pick add <link> [size]` | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out. |
 | `just rack orders` | Reads your SSENSE orders and which ones you returned. |
 | `just rack catalog import <orders\|md\|old-app\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes. |
 | `just rack catalog build` | Copies the catalog (and local photos) to Rack. |
