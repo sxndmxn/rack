@@ -6,6 +6,7 @@ import { App } from "./app"
 // ?style=<name> loads another one for side-by-side tests.
 const styles = {
   micrographics: () => import("@micro/style-micrographics"),
+  post: () => import("@micro/style-post"),
 } as const
 
 const requested = new URLSearchParams(location.search).get("style")

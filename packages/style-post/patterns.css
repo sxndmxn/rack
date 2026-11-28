@@ -1,0 +1,488 @@
+/* The micro markup contract (docs/markup.md), styled as stamps and a library card. */
+
+/* Page */
+
+a[href="#content"] {
+  position: absolute;
+  top: var(--cell);
+  left: var(--cell);
+  z-index: 1;
+  padding: 0 var(--cell);
+  background: var(--ink);
+  color: var(--stamp);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+a[href="#content"]:focus-visible {
+  transform: none;
+}
+
+body {
+  padding: calc(var(--cell) * 4) calc(var(--cell) * 5) calc(var(--cell) * 10);
+}
+
+header:has(> h1) {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(var(--cell) * 4);
+  padding-bottom: calc(var(--cell) * 2);
+  border-bottom: 6px double var(--red);
+}
+
+header:has(> h1) > p {
+  color: var(--ink-2);
+  text-align: right;
+  text-transform: uppercase;
+}
+
+search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--cell) * 3);
+  padding: calc(var(--cell) * 2) 0;
+  border-bottom: 2px dotted var(--ink);
+}
+
+search > p {
+  flex: 1 1 320px;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+main {
+  padding-top: calc(var(--cell) * 5);
+}
+
+main:focus {
+  outline: none;
+}
+
+main > p {
+  padding: calc(var(--cell) * 4) 0;
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+
+/* Field + Segmented Control */
+
+[data-slot="field"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cell);
+}
+
+[data-slot="field-label"] {
+  color: var(--ink-2);
+  text-transform: uppercase;
+}
+
+[data-slot="segmented-control"] {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  isolation: isolate;
+  border: 2px solid var(--ink);
+}
+
+[data-slot="segmented-control-item"] {
+  display: inline-flex;
+  gap: var(--cell);
+  border: 0;
+  background: none;
+}
+
+[data-slot="segmented-control-item"]:hover:not([data-checked]) {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+[data-slot="segmented-control-item"][data-checked] {
+  color: var(--stamp);
+}
+
+[data-slot="segmented-control-item"] small {
+  color: inherit;
+}
+
+[data-slot="segmented-control-indicator"] {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: var(--segmented-control-indicator-width);
+  height: var(--segmented-control-indicator-height);
+  background: var(--ink);
+  transform: translate(var(--segmented-control-indicator-left), var(--segmented-control-indicator-top));
+  transition:
+    transform var(--step),
+    width var(--step);
+}
+
+[data-slot="segmented-control-indicator"]:not([data-visible]) {
+  display: none;
+}
+
+/* Card grid: each piece is a perforated stamp, its price the stamp value */
+
+main > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--column), 1fr));
+  gap: calc(var(--cell) * 5) calc(var(--cell) * 4);
+}
+
+main > ul > li > [data-slot="dialog-trigger"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  text-transform: none;
+}
+
+main > ul > li > [data-slot="dialog-trigger"]:focus-visible {
+  outline: none;
+}
+
+/* Perforations: holes in the stamp paper show the sheet behind it. */
+main > ul > li > [data-slot="dialog-trigger"] > img,
+[data-slot="dialog-content"] > article > figure {
+  padding: calc(var(--perf) * 3);
+  background:
+    radial-gradient(var(--perf), #0000 98%, var(--stamp)) round calc(var(--perf) * -1.5) calc(var(--perf) * -1.5) /
+      calc(var(--perf) * 3) calc(var(--perf) * 3),
+    linear-gradient(var(--stamp) 0 0) no-repeat 50% / calc(100% - var(--perf) * 3) calc(100% - var(--perf) * 3);
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: calc(var(--cell) * 1.5);
+  object-fit: contain;
+  transition: transform var(--step);
+}
+
+main > ul > li > [data-slot="dialog-trigger"]:hover > img {
+  transform: rotate(-1.5deg);
+}
+
+main > ul > li > [data-slot="dialog-trigger"]:focus-visible > img {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > span:nth-of-type(2) {
+  position: absolute;
+  top: calc(var(--perf) * 3 + 4px);
+  left: calc(var(--perf) * 3 + 4px);
+  padding: 0 4px;
+  background: var(--stamp);
+  color: var(--ink);
+  line-height: 22px;
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > span:nth-of-type(2) data {
+  font-size: 22px;
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > b {
+  font-weight: normal;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > span {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > b + span {
+  color: var(--ink);
+}
+
+main > ul > li > [data-slot="dialog-trigger"] > span:has(> mark, > strong) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cell);
+  padding-top: var(--cell);
+  color: var(--ink);
+}
+
+main > ul > li > [data-slot="dialog-trigger"] strong {
+  padding: 0 calc(var(--cell) / 2);
+  background: var(--ink);
+  color: var(--stamp);
+  line-height: 20px;
+  text-transform: uppercase;
+  transform: rotate(3deg);
+}
+
+/* Sheet: a library due-date card */
+
+[data-slot="dialog-backdrop"] {
+  position: fixed;
+  inset: 0;
+  background: var(--veil);
+  transition: opacity var(--step);
+}
+
+[data-slot="dialog-content"] {
+  position: fixed;
+  inset: calc(var(--cell) * 3);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 1440px;
+  margin: auto;
+  border: 2px solid var(--ink);
+  border-top: 10px solid var(--red);
+  background: var(--card);
+  color: var(--ink);
+  transition:
+    opacity var(--step),
+    transform var(--step);
+}
+
+[data-slot="dialog-content"]:focus-visible {
+  outline: none;
+}
+
+[data-slot="dialog-content"][data-starting-style],
+[data-slot="dialog-content"][data-ending-style] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-slot="dialog-backdrop"][data-starting-style],
+[data-slot="dialog-backdrop"][data-ending-style] {
+  opacity: 0;
+}
+
+[data-slot="dialog-content"] > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--cell) * 2);
+  padding: var(--cell) calc(var(--cell) * 2);
+  border-bottom: 2px solid var(--card-rule);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+nav:has(> output) {
+  display: flex;
+  align-items: center;
+  gap: var(--cell);
+}
+
+[data-slot="dialog-content"] > article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(440px, 520px);
+  gap: calc(var(--cell) * 3);
+  min-height: 0;
+  padding: calc(var(--cell) * 3);
+}
+
+[data-slot="dialog-content"] > article > figure {
+  min-height: 0;
+}
+
+/* Ruled like the card: one rule per 24 px line. */
+[data-slot="dialog-content"] > article > section {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 calc(var(--cell) * 2);
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--line) - 1px),
+    rgb(80 99 102 / 0.35) calc(var(--line) - 1px) var(--line)
+  );
+  background-attachment: local;
+}
+
+[data-slot="dialog-content"] small {
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  [data-slot="dialog-content"] {
+    inset: 0;
+  }
+
+  [data-slot="dialog-content"] > article {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  [data-slot="dialog-content"] > article > figure {
+    height: 70vh;
+  }
+
+  [data-slot="dialog-content"] > article > section {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-slot="dialog-content"] > header > p,
+  [data-slot="dialog-close"] kbd {
+    display: none;
+  }
+}
+
+/* Detail info */
+
+hgroup > p {
+  text-transform: uppercase;
+}
+
+hgroup > h2 {
+  font-size: 22px;
+}
+
+section > dl + aside,
+section > dl + p,
+section > aside + p {
+  margin-top: var(--line);
+}
+
+aside[role="note"] {
+  padding: 0 var(--cell);
+  outline: 2px dashed var(--ink);
+  outline-offset: -2px;
+  background: var(--card);
+}
+
+aside[role="note"]:has(> strong) {
+  outline-style: solid;
+  background: var(--ink);
+  color: var(--stamp);
+}
+
+section > p > a[target="_blank"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--line) * 2);
+  padding: 0 calc(var(--cell) * 2);
+  border-left: 8px solid var(--red);
+  background: var(--ink);
+  color: var(--stamp);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+section > p > a[target="_blank"]:hover {
+  border-left-width: 16px;
+}
+
+[role="region"]:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+tbody tr > * {
+  height: calc(var(--line) - 1px);
+  border-bottom: 1px solid var(--card-rule);
+}
+
+tbody tr:has(mark) {
+  background: var(--ink);
+  color: var(--stamp);
+}
+
+tbody th mark {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  line-height: inherit;
+  transform: none;
+}
+
+tfoot tr:first-child > * {
+  height: calc(var(--line) - 2px);
+  border-top: 2px dashed var(--ink);
+}
+
+section > ul > li::before {
+  content: "✉ ";
+}
+
+/* Gallery: Carousel */
+
+[data-slot="carousel"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+[data-slot="carousel-viewport"] {
+  height: 100%;
+  min-height: 0;
+  scrollbar-width: none;
+}
+
+[data-slot="carousel-content"] {
+  height: 100%;
+}
+
+[data-slot="carousel-item"] {
+  position: relative;
+  flex-basis: 100%;
+  height: 100%;
+}
+
+[data-slot="carousel-item"] img {
+  position: absolute;
+  inset: var(--cell);
+  width: calc(100% - var(--cell) * 2);
+  height: calc(100% - var(--cell) * 2);
+  object-fit: contain;
+  user-select: none;
+}
+
+[data-slot="carousel"] > nav {
+  justify-content: center;
+  gap: calc(var(--cell) * 2);
+  padding-top: var(--cell);
+}
+
+[data-slot="carousel"] > nav > button {
+  width: calc(var(--cell) * 4);
+  padding: 0;
+}
+
+/* Narrow screens */
+
+@media (max-width: 900px) {
+  search > p {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: calc(var(--cell) * 2);
+  }
+
+  header:has(> h1) {
+    flex-direction: column;
+    align-items: start;
+    gap: var(--cell);
+  }
+
+  header:has(> h1) > p {
+    text-align: left;
+  }
+}

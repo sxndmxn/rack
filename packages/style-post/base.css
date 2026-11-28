@@ -1,0 +1,209 @@
+/* Bare HTML elements on stamp-sheet paper. No classes. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--size) / var(--line) var(--font);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure,
+hgroup {
+  margin: 0;
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+hgroup {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1 {
+  color: var(--red);
+  font-size: var(--size-title);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  text-decoration-style: wavy;
+}
+
+a,
+button,
+[role="radio"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  height: var(--line);
+  padding: 0 var(--cell);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--stamp);
+  color: var(--ink);
+  font: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+button:hover:not([data-disabled], [aria-disabled="true"]) {
+  border-color: var(--red);
+}
+
+button[data-disabled],
+button[aria-disabled="true"] {
+  border-style: dotted;
+  color: var(--ink-2);
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* 11 + 2 + 11 = one 24 px line, so the card's rules stay on the grid. */
+hr {
+  height: 0;
+  margin: 11px 0;
+  border: 0;
+  border-top: 2px dotted var(--ink);
+}
+
+small {
+  color: var(--ink-2);
+  font-size: inherit;
+}
+
+s {
+  text-decoration-thickness: 1px;
+}
+
+kbd {
+  padding: 0 2px;
+  border: 1px solid currentColor;
+  font: inherit;
+}
+
+data,
+output,
+table,
+dl {
+  font-variant-numeric: tabular-nums;
+}
+
+mark {
+  display: inline-block;
+  padding: 0 calc(var(--cell) / 2);
+  border: 2px solid var(--red);
+  background: none;
+  color: var(--ink);
+  line-height: 18px;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+strong {
+  font-weight: inherit;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: calc(var(--cell) * 11) minmax(0, 1fr);
+  gap: var(--cell);
+}
+
+dt {
+  text-transform: uppercase;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: 0;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+th,
+td {
+  height: var(--line);
+  padding: 0 calc(var(--cell) / 2);
+  font-weight: normal;
+  text-align: right;
+  white-space: nowrap;
+}
+
+tr > :first-child {
+  text-align: left;
+}
+
+thead th {
+  height: calc(var(--line) - 2px);
+  border-bottom: 2px solid var(--ink);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s;
+  }
+}

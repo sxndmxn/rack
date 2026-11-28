@@ -5,6 +5,7 @@ import { Kit } from "./kit"
 // ?style=<name> picks the stylesheet to inspect. Every style package must render this page.
 const styles = {
   micrographics: () => import("@micro/style-micrographics"),
+  post: () => import("@micro/style-post"),
 } as const
 
 const requested = new URLSearchParams(location.search).get("style")

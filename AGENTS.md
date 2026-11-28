@@ -2,7 +2,7 @@
 
 Read these before you change any UI in this repo.
 
-1. The micrographics rules in `README.md`. They decide type, color, spacing, borders and motion. Departure Mono is the only typeface.
+1. `docs/markup.md`, the markup contract. Apps write semantic HTML and UI SDK parts only: no `className`, no `style`, no invented `data-*` attributes and no CSS files. All styling lives in `packages/style-*`, which target the contract only. Read "Change the look" in `README.md`.
 2. `docs/web-interface-guidelines.md`: Vercel's Web Interface Guidelines. Follow every MUST and NEVER.
 3. UI SDK: read `node_modules/@ui-sdk/react/docs/llms.txt`, then only the component pages you use. Import each component from its own entry. Never hand-write `role=` markup for a component UI SDK ships.
 

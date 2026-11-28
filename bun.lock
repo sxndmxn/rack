@@ -12,6 +12,7 @@
       "name": "@micro/kit",
       "dependencies": {
         "@micro/style-micrographics": "workspace:*",
+        "@micro/style-post": "workspace:*",
         "@ui-sdk/core": "0.1.0-beta.19",
         "@ui-sdk/react": "0.1.0-beta.19",
         "react": "^19.2.0",
@@ -29,6 +30,7 @@
       "name": "@micro/rack",
       "dependencies": {
         "@micro/style-micrographics": "workspace:*",
+        "@micro/style-post": "workspace:*",
         "@ui-sdk/core": "0.1.0-beta.19",
         "@ui-sdk/react": "0.1.0-beta.19",
         "react": "^19.2.0",
@@ -44,6 +46,9 @@
     },
     "packages/style-micrographics": {
       "name": "@micro/style-micrographics",
+    },
+    "packages/style-post": {
+      "name": "@micro/style-post",
     },
   },
   "packages": {
@@ -100,6 +105,8 @@
     "@micro/rack": ["@micro/rack@workspace:apps/rack"],
 
     "@micro/style-micrographics": ["@micro/style-micrographics@workspace:packages/style-micrographics"],
+
+    "@micro/style-post": ["@micro/style-post@workspace:packages/style-post"],
 
     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 
