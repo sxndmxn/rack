@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-11-27T22:48:46.578Z",
+  "checkedAt": "2026-11-28T20:16:36.192Z",
   "refs": {
     "bottoms": {
-      "label": "Geth jeans US 33",
-      "path": "rick-owens-drkshdw/black-tower-geth-jeans/19584101",
-      "size": "WAIST US 33",
-      "source": "Current listing of the same model. Your own pair is no longer on SSENSE.",
+      "label": "Carhartt WIP Double Knee 33x32",
+      "path": "carhartt-work-in-progress/double-knee-pant/18604411",
+      "size": "WAIST US 33x32",
+      "source": "Your measurements from profile.json, laid flat.",
       "sections": [
         "bottoms"
       ],
@@ -16,17 +16,17 @@
         "leg_opening"
       ],
       "m": {
-        "inseam": 88.01,
-        "leg_opening": 29.01,
-        "waist": 45.01,
-        "rise": 37.01
+        "waist": 46,
+        "rise": 35,
+        "inseam": 82,
+        "leg_opening": 22
       }
     },
     "tops": {
       "label": "Level T L",
       "path": "rick-owens-drkshdw/black-tower-level-t-shirt/19581701",
       "size": "L",
-      "source": "Current listing of the same model. Your own tee is no longer on SSENSE.",
+      "source": "Your measurements from profile.json, laid flat.",
       "sections": [
         "tops",
         "outerwear"
@@ -37,10 +37,9 @@
         "length"
       ],
       "m": {
-        "chest": 53.01,
-        "length": 80.01,
-        "shoulder": 40.01,
-        "sleeve_length": 24.99
+        "chest": 53,
+        "shoulder": 40,
+        "length": 80
       }
     }
   },
@@ -168,8 +167,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-geth-jeans/19523141",
       "season": "FW26",
       "price": {
-        "now": 738,
-        "regular": 1135
+        "now": 1135,
+        "regular": 1135,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 33",
@@ -305,8 +305,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens-drkshdw/black-temple-geth-jeans/19098681",
       "season": "SS26",
       "price": {
-        "now": 789,
-        "regular": 950
+        "now": 950,
+        "regular": 950,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 34",
@@ -420,8 +421,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-geth-leather-pants/19342401",
       "season": "FW26",
       "price": {
-        "now": 1983,
-        "regular": 3050
+        "now": 3050,
+        "regular": 3050,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 33",
@@ -543,8 +545,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-geth-trousers/19342351",
       "season": "FW26",
       "price": {
-        "now": 699,
-        "regular": 1075
+        "now": 1075,
+        "regular": 1075,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 34",
@@ -667,8 +670,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/taupe-tower-work-trousers/19341901",
       "season": "FW26",
       "price": {
-        "now": 572,
-        "regular": 880
+        "now": 880,
+        "regular": 880,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 33",
@@ -801,8 +805,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-bolan-bootcut-trousers/19523441",
       "season": "FW26",
       "price": {
-        "now": 757,
-        "regular": 1165
+        "now": 1165,
+        "regular": 1165,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 34",
@@ -914,8 +919,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-wide-bela-trousers/19342791",
       "season": "FW26",
       "price": {
-        "now": 679,
-        "regular": 1045
+        "now": 1045,
+        "regular": 1045,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "IT 50",
@@ -1056,8 +1062,9 @@
       "url": "https://www.ssense.com/en-us/men/product/vetements/black-baggy-jeans/19662331",
       "season": "FW26",
       "price": {
-        "now": 418,
-        "regular": 1045
+        "now": 1045,
+        "regular": 1045,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 33",
@@ -1184,8 +1191,9 @@
       "url": "https://www.ssense.com/en-us/men/product/mm6-maison-margiela/navy-wide-leg-jeans/19354431",
       "season": "FW26",
       "price": {
-        "now": 348,
-        "regular": 695
+        "now": 695,
+        "regular": 695,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 34",
@@ -1277,8 +1285,9 @@
       "url": "https://www.ssense.com/en-us/men/product/lemaire/black-oversized-workwear-jeans/19441451",
       "season": "FW26",
       "price": {
-        "now": 510,
-        "regular": 645
+        "now": 645,
+        "regular": 645,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "IT 50",
@@ -1542,8 +1551,9 @@
       "url": "https://www.ssense.com/en-us/men/product/acne-studios/beige-regular-fit-2021m-jeans/18514381",
       "season": "SS26",
       "price": {
-        "now": 536,
-        "regular": 850
+        "now": 850,
+        "regular": 850,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "WAIST US 34x32",
@@ -1553,7 +1563,7 @@
     {
       "path": "homme-plisse-issey-miyake/black-monthly-colors-november-trousers/19494761",
       "sku": "271729M191017",
-      "brand": "HOMME PLISS\u00c9 ISSEY MIYAKE",
+      "brand": "HOMME PLISSÉ ISSEY MIYAKE",
       "name": "Black Monthly Colors November Trousers",
       "category": "trousers",
       "origin": "Japan",
@@ -1613,7 +1623,8 @@
       "season": "SS27",
       "price": {
         "now": 515,
-        "regular": 515
+        "regular": 515,
+        "unchecked": true
       },
       "section": "bottoms",
       "size": "2",
@@ -1632,7 +1643,7 @@
         "Object-dyed",
         "Lace-up closure",
         "Leather lining",
-        "Treaded Vibram\u00ae rubber sole"
+        "Treaded Vibram® rubber sole"
       ],
       "color": "Black",
       "model": "Model is 5ft 11\" and wears size 44",
@@ -1697,7 +1708,8 @@
       "season": "FW26",
       "price": {
         "now": 1175,
-        "regular": 1175
+        "regular": 1175,
+        "unchecked": true
       },
       "section": "shoes",
       "size": "IT 44",
@@ -1716,7 +1728,7 @@
         "Object-dyed",
         "Lace-up closure",
         "Leather lining",
-        "Treaded Vibram\u00ae rubber sole"
+        "Treaded Vibram® rubber sole"
       ],
       "color": "Black",
       "model": "Model is 5ft 11\" and wears size 44",
@@ -1781,7 +1793,8 @@
       "season": "FW26",
       "price": {
         "now": 1035,
-        "regular": 1035
+        "regular": 1035,
+        "unchecked": true
       },
       "section": "shoes",
       "size": "IT 44",
@@ -1909,8 +1922,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-beatle-bogun-chelsea-boots/19331331",
       "season": "FW26",
       "price": {
-        "now": 1193,
-        "regular": 1835
+        "now": 1835,
+        "regular": 1835,
+        "unchecked": true
       },
       "section": "shoes",
       "size": "IT 44",
@@ -2049,8 +2063,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-low-sneaks-sneakers/19332291",
       "season": "FW26",
       "price": {
-        "now": 731,
-        "regular": 1125
+        "now": 1125,
+        "regular": 1125,
+        "unchecked": true
       },
       "section": "shoes",
       "size": "IT 45",
@@ -2066,12 +2081,12 @@
       "composition": "Upper: leather, rubber. Sole: rubber.",
       "summary": "Ankle-high buffed leather boots.",
       "features": [
-        "Cr\u00eape rubber trim at toe, sides, and heel",
+        "Crêpe rubber trim at toe, sides, and heel",
         "Lace-up closure",
         "Logo hardware at tongue",
         "Padded collar",
         "Buffed leather lining",
-        "Treaded Vibram\u00ae rubber sole"
+        "Treaded Vibram® rubber sole"
       ],
       "color": "Black Tensile Cattle Hide",
       "model": "Model is 5ft 12\" and wears size 43",
@@ -2159,8 +2174,9 @@
       "url": "https://www.ssense.com/en-us/men/product/our-legacy/black-quest-boots/19426921",
       "season": "FW26",
       "price": {
-        "now": 496,
-        "regular": 800
+        "now": 800,
+        "regular": 800,
+        "unchecked": true
       },
       "section": "shoes",
       "size": "IT 45",
@@ -2265,8 +2281,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-alice-leather-jacket/19345071",
       "season": "FW26",
       "price": {
-        "now": 2109,
-        "regular": 3245
+        "now": 3245,
+        "regular": 3245,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "IT 50",
@@ -2362,8 +2379,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens-drkshdw/black-tower-jumbo-worker-jacket/19584391",
       "season": "FW26",
       "price": {
-        "now": 1037,
-        "regular": 1330
+        "now": 1330,
+        "regular": 1330,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "L",
@@ -2456,8 +2474,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens-drkshdw/black-tower-stargroves-denim-jacket/19578781",
       "season": "FW26",
       "price": {
-        "now": 1199,
-        "regular": 1410
+        "now": 1410,
+        "regular": 1410,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "XL",
@@ -2526,8 +2545,9 @@
       "url": "https://www.ssense.com/en-us/men/product/julius/black-seamed-denim-riders-jacket/19635111",
       "season": "FW26",
       "price": {
-        "now": 892,
-        "regular": 1025
+        "now": 1025,
+        "regular": 1025,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "4",
@@ -2614,8 +2634,9 @@
       "url": "https://www.ssense.com/en-us/men/product/diesel/black-l-tad-wrd-leather-jacket/19360201",
       "season": "FW26",
       "price": {
-        "now": 690,
-        "regular": 1150
+        "now": 1150,
+        "regular": 1150,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "IT 50",
@@ -2694,8 +2715,9 @@
       "url": "https://www.ssense.com/en-us/men/product/vetements/black-boxy-moto-leather-jacket/19662801",
       "season": "FW26",
       "price": {
-        "now": 2785,
-        "regular": 4565
+        "now": 4565,
+        "regular": 4565,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "L",
@@ -2709,7 +2731,7 @@
       "category": "jackets",
       "origin": "Portugal",
       "composition": "Body: 100% lyocell. Lining: 51% viscose, 49% cotton.",
-      "summary": "Coated TENCEL\u2122 lyocell twill jacket.",
+      "summary": "Coated TENCEL™ lyocell twill jacket.",
       "features": [
         "Spread collar",
         "Two-way zip closure",
@@ -2796,8 +2818,9 @@
       "url": "https://www.ssense.com/en-us/men/product/our-legacy/black-mini-worker-jacket/19429211",
       "season": "FW26",
       "price": {
-        "now": 494,
-        "regular": 760
+        "now": 760,
+        "regular": 760,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "IT 52",
@@ -2806,7 +2829,7 @@
     {
       "path": "homme-plisse-issey-miyake/black-monthly-colors-november-blouson-jacket/19494781",
       "sku": "271729M180009",
-      "brand": "HOMME PLISS\u00c9 ISSEY MIYAKE",
+      "brand": "HOMME PLISSÉ ISSEY MIYAKE",
       "name": "Black Monthly Colors November Blouson Jacket",
       "category": "jackets",
       "origin": "Japan",
@@ -2861,7 +2884,8 @@
       "season": "SS27",
       "price": {
         "now": 995,
-        "regular": 995
+        "regular": 995,
+        "unchecked": true
       },
       "section": "outerwear",
       "size": "3",
@@ -2976,8 +3000,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-work-shirt/19344651",
       "season": "FW26",
       "price": {
-        "now": 700,
-        "regular": 1000
+        "now": 1000,
+        "regular": 1000,
+        "unchecked": true
       },
       "section": "tops",
       "size": "IT 50",
@@ -3071,8 +3096,9 @@
       "url": "https://www.ssense.com/en-us/men/product/rick-owens/black-tower-rl-hoodie/19341121",
       "season": "FW26",
       "price": {
-        "now": 471,
-        "regular": 725
+        "now": 725,
+        "regular": 725,
+        "unchecked": true
       },
       "section": "tops",
       "size": "L",
@@ -3170,7 +3196,8 @@
       "season": "SS27",
       "price": {
         "now": 480,
-        "regular": 480
+        "regular": 480,
+        "unchecked": true
       },
       "section": "tops",
       "size": "L",
