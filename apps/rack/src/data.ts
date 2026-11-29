@@ -40,6 +40,9 @@ type ForYouItem = {
   size: string
   verdict: "fits" | "no data" | "check"
   note: string | null
+  // Files written before origins and fabrics were scanned have neither.
+  origin?: string | null
+  composition?: string | null
   url: string
   image: string
 }

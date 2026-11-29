@@ -37,6 +37,26 @@ type Recommended = { brand: string; slug: string; name: string }
 type Order = { id: string; date: string | null; items: OrderItem[] }
 type Designer = { name: string; slug: string }
 
+// Designers for the slug or name a person types: the one with that slug or name, and the ones whose name contains it.
+function designerMatches(designers: Designer[], name: string): { exact: Designer | undefined; partial: Designer[] } {
+  const norm = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "")
+  return {
+    exact: designers.find((d) => d.slug === name || norm(d.name) === norm(name)),
+    partial: designers.filter((d) => norm(d.name).includes(norm(name))),
+  }
+}
+
+// The exact designer, else the first whose name contains the typed name ("Margiela").
+function findDesigner(designers: Designer[], name: string): Designer | undefined {
+  const { exact, partial } = designerMatches(designers, name)
+  return exact ?? partial[0]
+}
+
 // Readers must not close over module scope, so each one repeats the helpers it needs.
 async function inPage<T>(fn: (...args: never[]) => Promise<string>, ...args: unknown[]): Promise<T> {
   const value = await evaluate(`(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")})`)
@@ -375,6 +395,8 @@ export {
   type Recommended,
   type Order,
   type Designer,
+  designerMatches,
+  findDesigner,
   inPage,
   season,
   pathOf,

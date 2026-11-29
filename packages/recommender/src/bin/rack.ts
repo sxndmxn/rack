@@ -14,6 +14,7 @@ import { brands, DATA, PUBLIC, rank, save, scan, wishlist } from "../commands.ts
 import { pull } from "../pull.ts"
 import { refresh } from "../refresh.ts"
 import { pick, setup } from "../setup.ts"
+import { block } from "../block.ts"
 import { inPage, readOrders } from "../ssense.ts"
 import { print, printError } from "../out.ts"
 
@@ -28,6 +29,9 @@ const HELP = `rack <command>
   refresh                       Every step after setup: orders, wardrobe notes, Rack copy, wishlist, brands, scan, rank
   pick add <link> [size]        Add an SSENSE piece to Rack's picks (best size for you by default)
   pick remove <link> | clear    Remove one pick, or all of them
+  block                         The designers and countries of origin Rack never recommends
+  block add|remove <what> <name> ...
+                                what: designer, or origin (a country, spelled as on SSENSE)
   orders [--from <file>]        Read SSENSE orders and returns into data/orders.json
   catalog import <source> [--write] [--md <file>]
                                 source: orders | md | all | <export.json|.csv>
@@ -186,6 +190,7 @@ const commands: Record<string, () => Promise<void> | void> = {
   setup: () => setup(args),
   refresh,
   pick: () => pick(args),
+  block: () => block(args),
   wishlist,
   brands,
   scan,

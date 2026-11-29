@@ -54,6 +54,18 @@ function fabricFamily(text: string): string | null {
   return null
 }
 
+// The main cloth of a piece, as a person would name it. Leather and denim count wherever they show. Otherwise the largest
+// share of the first part (body, shell or upper) counts, so 3 % elastane or a polyester lining does not.
+// fabricFamily stays as it is: the brand scores use its first match.
+function mainFabric(composition: string | null | undefined, name = ""): string | null {
+  const text = composition ?? ""
+  const main = text.split(/\.\s/)[0] ?? ""
+  const look = fabricFamily(`${main} ${name}`)
+  if (look === "leather" || look === "denim") return look
+  const [largest] = [...main.matchAll(/(\d+)\s*%\s*([^,.]+)/g)].toSorted((a, b) => Number(b[1]) - Number(a[1]))
+  return fabricFamily(largest?.[2] ?? "") ?? fabricFamily(text) ?? look
+}
+
 const SILHOUETTES =
   /\b(wide|flared?|bootcut|baggy|loose|relaxed|oversized|boxy|cropped|long|slim|skinny|straight|tapered|cargo|double|drop|pleated|plisse|carpenter|work(?:wear)?|military|bomber|moto|biker|rib(?:bed)?|tank|distressed|coated|waxed|washed|raw)\b/gi
 
@@ -107,4 +119,4 @@ const norm = (s: string): string =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
 
-export { KINDS, type Kind, kind, colorFamily, fabricFamily, silhouettes, tier, garment, norm }
+export { KINDS, type Kind, kind, colorFamily, fabricFamily, mainFabric, silhouettes, tier, garment, norm }

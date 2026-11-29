@@ -11,6 +11,7 @@
     "typescript": "^5.9.0"
   },
   "exports": {
-    "./catalog": "./src/catalog/exchange.ts"
+    "./catalog": "./src/catalog/exchange.ts",
+    "./classify": "./src/classify.ts"
   }
 }

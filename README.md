@@ -11,6 +11,8 @@ Rack has four views:
 | Wardrobe | Your catalog. Click a piece to see its details. Import and export are at the end of the filter row. |
 | Brands   | SSENSE designers scored against your wardrobe. New to you by default.                               |
 
+For you, Picks and Wardrobe also filter by fabric: cotton, denim, leather, wool, linen, silk and viscose, or synthetic. Each piece counts as its main cloth, so a jean with 3 % elastane is denim and a cotton jacket with a polyester lining is cotton.
+
 Every command only reads SSENSE pages. Nothing clicks, adds to the bag or buys.
 
 ## What you need
@@ -101,13 +103,22 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
 
 To refresh later, run `just rack refresh` again. It is faster after the first run. To change your answers, run `just rack setup --replace`.
 
+To never see a designer or a country of origin again, block it:
+
+```sh
+just rack block add designer "<designer name>"
+just rack block add origin <country>
+```
+
+For you and Brands drop them at once, and the scan stops reading blocked designers. `just rack block` shows the list, and `just rack block remove designer <name>` or `remove origin <country>` takes a name off it. An unblocked designer comes back after the next `just rack refresh`. A piece with no origin listed stays in. `just rack setup --replace` keeps the list.
+
 ## Set up with an AI agent
 
 Claude Code, Codex or any coding agent can do the setup for you. Open the agent in the `rack` folder and paste:
 
 > Set up Rack for me. Follow "Set up Rack for someone" in AGENTS.md.
 
-The agent asks you six questions in one message and starts the SSENSE window. You sign in to SSENSE yourself. Then the agent runs `just rack setup` and `just rack refresh`. Rack itself uses no AI. The agent only spends tokens on reading the short summaries the commands print. In our test, a Sonnet agent did the whole setup in 9 commands and about 55,000 tokens, most of it while the 10-minute refresh ran.
+The agent asks you seven questions in one message and starts the SSENSE window. You sign in to SSENSE yourself. Then the agent runs `just rack setup` and `just rack refresh`. Rack itself uses no AI. The agent only spends tokens on reading the short summaries the commands print. In our test, a Sonnet agent did the whole setup in 9 commands and about 55,000 tokens, most of it while the 10-minute refresh ran.
 
 ## Your profile
 
@@ -121,7 +132,8 @@ The agent asks you six questions in one message and starts the SSENSE window. Yo
 | `sizes`   | The size labels you wear, per kind, written exactly as SSENSE shows them. Each entry is a pattern: `"^S$"` matches S, `"^FR 36$"` matches FR 36, and `"^(WAIST )?(US )?27$"` matches WAIST US 27. A list means "first one in stock wins". The kinds are `bottom`, `shoe`, `outer`, `knit`, `shirt` and `tee`. |
 | `garment` | Measurements in cm of your best-fitting pants (`bottom`) and tee (`tee`), laid flat. See "Measure your best fit" below.                                                                                                                                                                                       |
 | `body`    | Your body measurements in cm. Rack uses them only for a kind with no `garment` entry.                                                                                                                                                                                                                         |
-| `brands`  | SSENSE designer slugs to always scan (`include`) or never scan (`exclude`). The slug is the last part of the designer URL, for example `the-row` in `ssense.com/en-us/women/designers/the-row`.                                                                                                               |
+| `brands`  | SSENSE designer slugs to always scan (`include`). The slug is the last part of the designer URL, for example `the-row` in `ssense.com/en-us/women/designers/the-row`.                                                                                                                                         |
+| `block`   | What Rack never recommends: designer slugs (`designers`) and countries of origin as SSENSE names them (`origins`, spelled as on SSENSE product pages). Optional. Change it with `just rack block`.                                                                                                            |
 | `skip`    | Words in product names to ignore, such as bags and jewelry.                                                                                                                                                                                                                                                   |
 | `weights` | How brand scores mix your wardrobe (`attribute`) with SSENSE's own recommendations (`corec`). Leave the default.                                                                                                                                                                                              |
 
@@ -158,22 +170,23 @@ The agent asks you six questions in one message and starts the SSENSE window. Yo
 
 ## Commands
 
-| Command                                            | What it does                                                                                                            |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `just rack help`                                   | Lists every command.                                                                                                    |
-| `just rack setup`                                  | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
-| `just rack refresh`                                | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
-| `just rack pick add <link> [size]`                 | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
-| `just rack orders`                                 | Reads your SSENSE orders and which ones you returned.                                                                   |
-| `just rack catalog import <orders\|md\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
-| `just rack catalog build`                          | Copies the catalog (and local photos) to Rack.                                                                          |
-| `just rack catalog export --json\|--csv`           | Prints the catalog. Rack can import the file.                                                                           |
-| `just rack wishlist`                               | Reads your wishlist and prints the kinds, colors, brands and sizes you save.                                            |
-| `just rack brands`                                 | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers.                              |
-| `just rack scan [brand ...]`                       | Lists this season's pieces from your brands and the top scored brands, with per-size measurements.                      |
-| `just rack rank [kind] [brand]`                    | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view.       |
-| `just pull`                                        | Refreshes Rack's picks.                                                                                                 |
-| `just dev`                                         | Runs Rack at http://localhost:5178.                                                                                     |
+| Command                                                 | What it does                                                                                                            |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `just rack help`                                        | Lists every command.                                                                                                    |
+| `just rack setup`                                       | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
+| `just rack refresh`                                     | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
+| `just rack pick add <link> [size]`                      | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
+| `just rack block add\|remove <designer\|origin> <name>` | Blocks a designer or a country of origin, or unblocks it. `just rack block` shows the list.                             |
+| `just rack orders`                                      | Reads your SSENSE orders and which ones you returned.                                                                   |
+| `just rack catalog import <orders\|md\|all\|file>`      | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
+| `just rack catalog build`                               | Copies the catalog (and local photos) to Rack.                                                                          |
+| `just rack catalog export --json\|--csv`                | Prints the catalog. Rack can import the file.                                                                           |
+| `just rack wishlist`                                    | Reads your wishlist and prints the kinds, colors, brands and sizes you save.                                            |
+| `just rack brands`                                      | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers.                              |
+| `just rack scan [brand ...]`                            | Lists this season's pieces from your brands and the top scored brands, with per-size measurements.                      |
+| `just rack rank [kind] [brand]`                         | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view.       |
+| `just pull`                                             | Refreshes Rack's picks.                                                                                                 |
+| `just dev`                                              | Runs Rack at http://localhost:5178.                                                                                     |
 
 In Rack, click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
 

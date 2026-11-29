@@ -7,12 +7,11 @@ import { resolve } from "node:path"
 import { createInterface } from "node:readline"
 import { kind } from "./classify.ts"
 import { bestFit } from "./fit.ts"
-import { type Gender, loadProfile, METRICS, type Measures, root } from "./profile.ts"
+import { type Block, type Gender, loadProfile, METRICS, type Measures, PROFILE, root } from "./profile.ts"
 import { pull } from "./pull.ts"
-import { type Facts, inPage, pathOf, readDesigners, readFacts, type SizeRow } from "./ssense.ts"
+import { type Facts, findDesigner, inPage, pathOf, readDesigners, readFacts, type SizeRow } from "./ssense.ts"
 import { print } from "./out.ts"
 
-const PROFILE = process.env.RACK_PROFILE ?? resolve(root, "profile.json")
 const PICKS = resolve(root, "apps/rack/picks.json")
 
 type Ref = { label: string; path: string; size: string; source: string; sections: string[]; compare: string[] }
@@ -250,20 +249,17 @@ async function setup(args: string[] = []) {
     const include: string[] = []
     if (loved.length) {
       const { designers } = await inPage<{ designers: { name: string; slug: string }[] }>(readDesigners, department)
-      const norm = (s: string) =>
-        s
-          .normalize("NFD")
-          .replace(/[̀-ͯ]/g, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "")
       for (const name of loved) {
-        const hit =
-          designers.find((d) => norm(d.name) === norm(name)) ?? designers.find((d) => norm(d.name).includes(norm(name)))
+        const hit = findDesigner(designers, name)
         if (hit) include.push(hit.slug)
         else print(`SSENSE ${department}'s has no designer called "${name}". Skipped it.`)
       }
     }
 
+    // A new profile keeps the block list of the one it replaces: what you never want does not change with your sizes.
+    const kept = existsSync(PROFILE)
+      ? (JSON.parse(readFileSync(PROFILE, "utf8")) as { block?: Block }).block
+      : undefined
     const profile = {
       gender: department,
       vault,
@@ -271,7 +267,8 @@ async function setup(args: string[] = []) {
       skip: example.skip,
       sizes,
       garment,
-      brands: { include, exclude: [] },
+      brands: { include },
+      block: { designers: kept?.designers ?? [], origins: kept?.origins ?? [] },
       weights: example.weights,
     }
     writeFileSync(PROFILE, `${JSON.stringify(profile, null, 2)}\n`)

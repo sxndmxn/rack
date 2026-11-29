@@ -2,6 +2,7 @@ import { createDialogController, DialogTrigger } from "@ui-sdk/react/dialog"
 import { type KeyboardEvent, useMemo, useState } from "react"
 import { picks as data } from "../data"
 import { Detail } from "../detail"
+import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
 import { discount, headline, imageAt, pickRow, refFor, sizeLabel, stockLabel, typeLabel } from "../format"
 import { Price } from "../price"
@@ -29,6 +30,8 @@ const ORDERS: { value: Order; label: string }[] = [
   { value: "price", label: "Price" },
   { value: "discount", label: "Discount" },
 ]
+
+const clothOf = (item: Item) => fabricOf(item.composition, item.name)
 
 const sorters: Record<Order, (a: Item, b: Item) => number> = {
   pick: () => 0,
@@ -63,7 +66,14 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
         {sizeLabel(item.size)} · {stockLabel(row?.stock ?? 0)}
       </span>
       <span>
-        {[typeLabel(item.category), (item.origin ?? "--").toUpperCase(), item.season].filter(Boolean).join(" · ")}
+        {[
+          typeLabel(item.category),
+          fabricLabel(fabricOf(item.composition, item.name))?.toUpperCase(),
+          (item.origin ?? "--").toUpperCase(),
+          item.season,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </span>
       {fit ? <span>{fit}</span> : null}
       {item.saved || item.warn ? (
@@ -89,10 +99,15 @@ function Picks() {
       ORDERS.map((o) => o.value),
     ),
   )
+  const [fabric, setFabric] = useState<FabricChoice>(readFabric)
   const [sheet] = useState(() => createDialogController<Item>())
   const shown = useMemo(
-    () => data.items.filter((item) => type === "all" || item.section === type).toSorted(sorters[order]),
-    [type, order],
+    () =>
+      data.items
+        .filter((item) => type === "all" || item.section === type)
+        .filter((item) => fabric === "all" || clothOf(item) === fabric)
+        .toSorted(sorters[order]),
+    [type, fabric, order],
   )
   const options = TYPES.map((t) => ({
     ...t,
@@ -102,6 +117,11 @@ function Picks() {
   const chooseType = (next: Type) => {
     setType(next)
     writeParams({ type: next })
+  }
+
+  const chooseFabric = (next: FabricChoice) => {
+    setFabric(next)
+    writeParams({ fabric: next })
   }
 
   const chooseOrder = (next: Order) => {
@@ -132,6 +152,12 @@ function Picks() {
     <>
       <search>
         <Filter label="Type" options={options} value={type} onValueChange={chooseType} />
+        <Filter
+          label="Fabric"
+          options={fabricOptions(data.items.map(clothOf))}
+          value={fabric}
+          onValueChange={chooseFabric}
+        />
         <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
         <p>
           Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} or {data.refs.tops?.label ?? "--"}. +3 =

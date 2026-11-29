@@ -12,6 +12,8 @@ type BodyMetric = "waist" | "hip" | "chest" | "shoulder" | "inseam" | "arm"
 
 type Gender = "men" | "women"
 
+type Block = { designers: string[]; origins: string[] }
+
 type Profile = {
   // Which SSENSE department to read: listings, product pages, designers and recommendations. Default "men".
   gender: Gender
@@ -26,20 +28,24 @@ type Profile = {
   body?: Partial<Record<BodyMetric, number>>
   // Extra room (cm, circumference for waist and chest) a kind adds over the body. Defaults in fit.ts.
   ease?: Partial<Record<Kind, Measures>>
-  brands: { include: string[]; exclude: string[] }
+  // Designer slugs Rack always scans.
+  brands: { include: string[] }
+  // What Rack never recommends: designer slugs, and countries of origin spelled as on SSENSE product pages.
+  // Optional in the file. Edit it with: rack block
+  block: Block
   weights: { attribute: number; corec: number }
 }
 
 const root = resolve(import.meta.dirname, "../../..")
+const PROFILE = process.env.RACK_PROFILE ?? resolve(root, "profile.json")
 
 const expand = (path: string) => (path.startsWith("~/") ? resolve(homedir(), path.slice(2)) : resolve(root, path))
 
 function loadProfile(): Profile {
-  const file = process.env.RACK_PROFILE ?? resolve(root, "profile.json")
-  if (!existsSync(file)) {
-    throw new Error(`No profile at ${file}. Copy profile.example.json to profile.json and fill it in.`)
+  if (!existsSync(PROFILE)) {
+    throw new Error(`No profile at ${PROFILE}. Copy profile.example.json to profile.json and fill it in.`)
   }
-  const p = JSON.parse(readFileSync(file, "utf8")) as Partial<Profile>
+  const p = JSON.parse(readFileSync(PROFILE, "utf8")) as Partial<Profile>
   const missing = (["vault", "seasons", "skip", "sizes", "garment", "brands", "weights"] as const).filter(
     (k) => p[k] === undefined,
   )
@@ -58,8 +64,23 @@ function loadProfile(): Profile {
   }
   const gender = p.gender ?? "men"
   if (gender !== "men" && gender !== "women") throw new Error(`profile.json gender: "${gender}". Use "men" or "women".`)
-  return { ...(p as Profile), gender, vault: expand(p.vault as string) }
+  const block: Block = { designers: p.block?.designers ?? [], origins: p.block?.origins ?? [] }
+  for (const [k, names] of Object.entries(block)) {
+    if (!Array.isArray(names) || names.some((n) => typeof n !== "string"))
+      throw new Error(`profile.json block.${k} must be a list of names in quotes`)
+  }
+  return { ...(p as Profile), gender, block, vault: expand(p.vault as string) }
+}
+
+// The block list as tests: a designer by slug, a piece by its country of origin. A piece with no origin passes.
+function blocker(profile: Profile) {
+  const designers = new Set(profile.block.designers)
+  const origins = new Set(profile.block.origins.map((o) => o.toLowerCase()))
+  return {
+    designer: (slug: string) => designers.has(slug),
+    origin: (origin: string | null | undefined) => Boolean(origin && origins.has(origin.toLowerCase())),
+  }
 }
 
 export { METRICS, type Measures, type Metric } from "./measures.ts"
-export { type Gender, type Profile, root, loadProfile }
+export { type Block, type Gender, type Profile, root, PROFILE, loadProfile, blocker }

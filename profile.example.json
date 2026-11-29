@@ -40,8 +40,11 @@
     }
   },
   "brands": {
-    "include": ["our-legacy", "lemaire", "acne-studios"],
-    "exclude": []
+    "include": ["our-legacy", "lemaire", "acne-studios"]
+  },
+  "block": {
+    "designers": [],
+    "origins": []
   },
   "weights": {
     "attribute": 0.7,

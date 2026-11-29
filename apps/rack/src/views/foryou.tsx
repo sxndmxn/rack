@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { foryou, type ForYouItem } from "../data"
+import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
 import { sizeLabel, typo } from "../format"
 import { Price } from "../price"
@@ -57,7 +58,12 @@ function Card({ item, priority }: { item: ForYouItem; priority: boolean }) {
       <span>
         {sizeLabel(item.size)} · {VERDICT[item.verdict]}
       </span>
-      <span>{[KIND_LABEL[item.kind], item.season].filter(Boolean).join(" · ").toUpperCase()}</span>
+      <span>
+        {[KIND_LABEL[item.kind], fabricLabel(fabricOf(item.composition, item.name)), item.origin, item.season]
+          .filter(Boolean)
+          .join(" · ")
+          .toUpperCase()}
+      </span>
       {item.note ? <span>{typo(item.note)}</span> : null}
     </a>
   )
@@ -70,8 +76,10 @@ function ForYou() {
       KINDS.map((k) => k.value),
     ),
   )
+  const [fabric, setFabric] = useState<FabricChoice>(readFabric)
   const items = foryou?.items ?? []
-  const shown = items.filter((i) => kind === "all" || i.kind === kind)
+  const clothOf = (i: ForYouItem) => fabricOf(i.composition, i.name)
+  const shown = items.filter((i) => (kind === "all" || i.kind === kind) && (fabric === "all" || clothOf(i) === fabric))
   const options = KINDS.map((k) => ({
     ...k,
     count: k.value === "all" ? items.length : items.filter((i) => i.kind === k.value).length,
@@ -80,10 +88,20 @@ function ForYou() {
     setKind(next)
     writeParams({ kind: next })
   }
+  const chooseFabric = (next: FabricChoice) => {
+    setFabric(next)
+    writeParams({ fabric: next })
+  }
   return (
     <>
       <search>
         <Filter label="Kind" options={options} value={kind} onValueChange={chooseKind} />
+        <Filter
+          label="Fabric"
+          options={fabricOptions(items.map(clothOf))}
+          value={fabric}
+          onValueChange={chooseFabric}
+        />
         <p>
           Ranked by brand score (50 %), closeness to your wardrobe (30 %) and discount (20 %). Each card opens SSENSE in
           a new tab.

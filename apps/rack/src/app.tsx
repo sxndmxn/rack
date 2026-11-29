@@ -56,7 +56,15 @@ function App() {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     setPage(next)
-    writeParams({ view: next === "foryou" ? null : next, type: null, sort: null, kind: null, piece: null, show: null })
+    writeParams({
+      view: next === "foryou" ? null : next,
+      type: null,
+      sort: null,
+      kind: null,
+      fabric: null,
+      piece: null,
+      show: null,
+    })
   }
 
   return (

@@ -6,7 +6,7 @@ import { colorFamily, KINDS, kind } from "./classify.ts"
 import { readCatalog } from "./catalog/notes.ts"
 import { brandKey } from "./catalog/piece.ts"
 import { bestFit, ELASTIC } from "./fit.ts"
-import { loadProfile, root } from "./profile.ts"
+import { blocker, loadProfile, root } from "./profile.ts"
 import { type BrandInput, add, cosine, type FeatureSource, scoreBrands, vector } from "./score.ts"
 import {
   type Designer,
@@ -163,9 +163,9 @@ async function brands() {
     }
   }
 
-  const exclude = new Set(profile.brands.exclude)
+  const blocked = blocker(profile)
   const brandsIn: BrandInput[] = Object.entries(cache.designers)
-    .filter(([slug]) => !exclude.has(slug))
+    .filter(([slug]) => !blocked.designer(slug))
     .map(([slug, d]) => ({ name: d.name, slug, listings: d.listings, firstSeen: d.firstSeen }))
   const ownedKeys = new Set(pieces.map((p) => brandKey(p.brand)))
   const owned = new Set(brandsIn.filter((b) => ownedKeys.has(brandKey(b.name))).map((b) => b.slug))
@@ -219,6 +219,8 @@ type Candidate = Listing & {
   season: string | null
   regular: number
   category: string | null
+  origin?: string | null
+  composition?: string | null
   sizes: Facts["sizes"]
   summary?: string | null
   features?: string[]
@@ -227,12 +229,16 @@ type Candidate = Listing & {
 
 async function scan() {
   const profile = loadProfile()
+  const blocked = blocker(profile)
   const scored = load<{ brands: { slug: string; owned: boolean }[] }>(resolve(DATA, "brands.json"))
   const top = (scored?.brands ?? [])
-    .filter((b) => !b.owned)
+    .filter((b) => !b.owned && !blocked.designer(b.slug))
     .slice(0, 10)
     .map((b) => b.slug)
-  const slugs = process.argv.slice(3).length ? process.argv.slice(3) : [...new Set([...profile.brands.include, ...top])]
+  const asked = process.argv.slice(3)
+  const slugs = (asked.length ? asked : [...new Set([...profile.brands.include, ...top])]).filter(
+    (slug) => !blocked.designer(slug),
+  )
   printError(`Listing ${slugs.length} brands for seasons ${profile.seasons.join(", ")}…`)
   const perSlug: Record<string, number | string> = {}
   const items: (Listing & { slug: string })[] = []
@@ -267,6 +273,8 @@ async function scan() {
       season: season(item.sku),
       regular: f?.regular || item.now,
       category: f?.category ?? null,
+      origin: f?.origin ?? null,
+      composition: f?.composition ?? null,
       sizes: f?.sizes ?? [],
       summary: f?.summary ?? null,
       features: f?.features ?? [],
@@ -279,21 +287,19 @@ async function scan() {
 
 // Ranks the scan for you: only pieces in a size that fits (or matches your size label), ordered by how much you are
 // likely to want them: 50 % brand score, 30 % how close the piece is to your wardrobe, 20 % discount.
-function rank() {
+// Pieces you own and pieces the block list removes drop out first.
+function ranked(all: boolean) {
   const data = load<{ checkedAt: string; candidates: Candidate[] }>(resolve(DATA, "candidates.json"))
   if (!data) throw new Error("No data/candidates.json yet. Run: just rack scan")
-  const all = process.argv.includes("--all")
-  const [only, brand] = process.argv.slice(3).filter((a) => !a.startsWith("--"))
-  if (only && !KINDS.includes(only as (typeof KINDS)[number]))
-    throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
-  const brandRe = brand ? new RegExp(brand, "i") : null
   const { profile, pieces, v } = wardrobeVector()
-  // Pieces you own drop out. An order SKU is the 13-character product code plus two size digits.
+  const blocked = blocker(profile)
+  // An order SKU is the 13-character product code plus two size digits.
   const ownedCodes = new Set(pieces.flatMap((p) => (p.sku ? [p.sku.slice(0, 13)] : [])))
   const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
   const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
-  const rows = data.candidates
-    .filter((c) => !c.error && !ownedCodes.has(c.sku))
+  const open = data.candidates.filter((c) => !c.error && !ownedCodes.has(c.sku))
+  const kept = open.filter((c) => !blocked.designer(c.slug) && !blocked.origin(c.origin))
+  const rows = kept
     .map((c) => {
       const k = kind(c.name)
       const fit = bestFit(c.sizes ?? [], k, profile, {
@@ -310,8 +316,17 @@ function rank() {
       (r) =>
         r.fit.size && (r.fit.verdict === "fits" || r.fit.verdict === "no data" || (all && r.fit.verdict === "check")),
     )
+  return {
+    checkedAt: data.checkedAt,
+    profile,
+    rows,
+    removed: open.length - kept.length,
+    noOrigin: kept.filter((c) => !c.origin).length,
+  }
+}
 
-  // Rack's For you view: the top 12 per kind, whatever filters this run printed with.
+// Rack's For you view: the top 12 per kind, whatever filters a rank run prints with.
+function saveForYou(checkedAt: string, rows: ReturnType<typeof ranked>["rows"]): number {
   const sure = rows.filter((r) => r.fit.verdict !== "check")
   const forYou = KINDS.flatMap((k) =>
     sure
@@ -328,19 +343,33 @@ function rank() {
         size: r.fit.size,
         verdict: r.fit.verdict,
         note: r.fit.note ?? null,
+        origin: r.origin ?? null,
+        composition: r.composition ?? null,
         url: r.url,
         // SSENSE's image server keys photos by product code, which is the listing SKU.
         image: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${r.sku}_1/photo.jpg`,
       })),
   )
-  save(resolve(PUBLIC, "foryou.json"), { checkedAt: data.checkedAt, items: forYou })
+  save(resolve(PUBLIC, "foryou.json"), { checkedAt, items: forYou })
+  return forYou.length
+}
+
+function rank() {
+  const all = process.argv.includes("--all")
+  const [only, brand] = process.argv.slice(3).filter((a) => !a.startsWith("--"))
+  if (only && !KINDS.includes(only as (typeof KINDS)[number]))
+    throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
+  const brandRe = brand ? new RegExp(brand, "i") : null
+  const { checkedAt, profile, rows, removed, noOrigin } = ranked(all)
+  const written = saveForYou(checkedAt, rows)
 
   // The kind and brand arguments narrow what this run prints, never what For you shows.
   const shownRows = rows.filter((r) => (!only || r.kind === only) && (!brandRe || brandRe.test(r.brand ?? "")))
   print(
-    `Checked ${data.checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`,
+    `Checked ${checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`,
   )
-  print(`Wrote the top ${forYou.length} to Rack's For you view.`)
+  if (profile.block.designers.length || profile.block.origins.length) print(blockLine(profile.block, removed, noOrigin))
+  print(`Wrote the top ${written} to Rack's For you view.`)
   for (const k of KINDS) {
     const group = shownRows.filter((r) => r.kind === k).toSorted((a, b) => b.want - a.want)
     if (!group.length) continue
@@ -357,4 +386,10 @@ function rank() {
   )
 }
 
-export { DATA, PUBLIC, save, wishlist, brands, scan, rank }
+// One line on what the block list did. A piece with no origin listed is kept, so it is counted when origins are blocked.
+function blockLine(block: { designers: string[]; origins: string[] }, removed: number, noOrigin: number): string {
+  const unknown = block.origins.length && noOrigin ? ` ${noOrigin} pieces list no origin and stay in.` : ""
+  return `The block list removed ${removed} pieces.${unknown}`
+}
+
+export { DATA, PUBLIC, load, save, wishlist, brands, scan, ranked, saveForYou, blockLine, rank }
