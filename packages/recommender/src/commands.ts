@@ -36,8 +36,13 @@ const today = () => new Date().toISOString().slice(0, 10)
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
 
 const count = (values: string[]) =>
-  Object.entries(values.reduce<Record<string, number>>((acc, v) => ({ ...acc, [v]: (acc[v] ?? 0) + 1 }), {}))
-    .sort((a, b) => b[1] - a[1])
+  Object.entries(
+    values.reduce<Record<string, number>>((acc, v) => {
+      acc[v] = (acc[v] ?? 0) + 1
+      return acc
+    }, {}),
+  )
+    .toSorted((a, b) => b[1] - a[1])
     .map(([v, n]) => `${v} ${n}`)
     .join(", ")
 
@@ -311,7 +316,7 @@ function rank() {
   const forYou = KINDS.flatMap((k) =>
     sure
       .filter((r) => r.kind === k)
-      .sort((a, b) => b.want - a.want)
+      .toSorted((a, b) => b.want - a.want)
       .slice(0, 12)
       .map((r) => ({
         brand: r.brand,
@@ -337,7 +342,7 @@ function rank() {
   )
   print(`Wrote the top ${forYou.length} to Rack's For you view.`)
   for (const k of KINDS) {
-    const group = shownRows.filter((r) => r.kind === k).sort((a, b) => b.want - a.want)
+    const group = shownRows.filter((r) => r.kind === k).toSorted((a, b) => b.want - a.want)
     if (!group.length) continue
     const shown = all ? group : group.slice(0, 12)
     print(`\n${k.toUpperCase()} (${shown.length} of ${group.length})`)

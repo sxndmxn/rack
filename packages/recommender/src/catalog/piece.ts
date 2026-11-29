@@ -169,4 +169,4 @@ const sizeKey = (size: string | undefined): string | undefined =>
         .replace(/^(us|it|eu|fr|jp) /, "$1")
     : undefined
 
-export { type Status, type Piece, FIELDS, piece, fileName, brandKey, nameTokens, colorWords, colorMatch, sizeKey }
+export { type Status, type Piece, FIELDS, piece, fileName, brandKey, nameTokens, colorMatch, sizeKey }

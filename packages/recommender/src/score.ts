@@ -81,7 +81,7 @@ function reasons(wardrobe: Vector, brand: Vector, average: Vector, count = 3): s
   return [...brand.entries()]
     .map(([f, w]) => [f, (w - (average.get(f) ?? 0)) * (wardrobe.get(f) ?? 0)] as const)
     .filter(([, w]) => w > 0)
-    .sort((a, b) => b[1] - a[1])
+    .toSorted((a, b) => b[1] - a[1])
     .slice(0, count)
     .map(([f]) => label(f))
 }
@@ -146,20 +146,7 @@ function scoreBrands(options: {
         listings: b.listings.length,
       }
     })
-    .sort((a, b) => b.score - a.score)
+    .toSorted((a, b) => b.score - a.score)
 }
 
-export {
-  type FeatureSource,
-  type Vector,
-  features,
-  vector,
-  add,
-  cosine,
-  label,
-  reasons,
-  type BrandInput,
-  type BrandScore,
-  idf,
-  scoreBrands,
-}
+export { type FeatureSource, vector, add, cosine, type BrandInput, scoreBrands }

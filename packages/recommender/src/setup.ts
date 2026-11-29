@@ -59,14 +59,16 @@ function prompter(flags: Record<string, string>) {
   rl.on("line", (line) => (waiting.length ? waiting.shift()?.(line) : queue.push(line)))
   rl.on("close", () => {
     closed = true
-    for (const resolve of waiting.splice(0)) resolve(null)
+    for (const answer of waiting.splice(0)) answer(null)
   })
   const next = () =>
     queue.length
       ? Promise.resolve(queue.shift() ?? null)
       : closed
         ? Promise.resolve(null)
-        : new Promise<string | null>((resolve) => waiting.push(resolve))
+        : new Promise<string | null>((answer) => {
+            waiting.push(answer)
+          })
   // With --gender given, setup is in flag mode: it never waits for input, and a missing flag takes its default.
   const flagMode = flags.gender !== undefined
   const ask = async (question: string, fallback = "", flag?: string): Promise<string> => {
@@ -376,4 +378,4 @@ async function pick(args: string[]) {
   print(`Added ${facts.brand} ${facts.name}, ${chosen} (${why}). ${n} ${n === 1 ? "pick" : "picks"}. Run: just pull`)
 }
 
-export { seasonsFor, setup, pick }
+export { setup, pick }

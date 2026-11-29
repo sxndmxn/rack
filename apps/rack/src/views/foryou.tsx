@@ -99,7 +99,7 @@ function ForYou() {
             ))}
           </ul>
         ) : (
-          <p>{foryou ? "Nothing in this view." : "Nothing ranked yet. Run: just recommend"}</p>
+          <p>{foryou ? "Nothing in this view." : "Nothing ranked yet. Run: just rack refresh"}</p>
         )}
       </main>
     </>

@@ -110,7 +110,7 @@ const sizeNumber = (size: string) => Number.parseFloat(size.replace(/^[^\d]*/, "
 // SSENSE lists half sizes out of order (IT 42 before IT 41.5), so sort when every size is a number.
 const bySize = (sizes: SizeRow[]) =>
   sizes.every((row) => !Number.isNaN(sizeNumber(row.size)) && !row.size.includes("x"))
-    ? [...sizes].sort((a, b) => sizeNumber(a.size) - sizeNumber(b.size))
+    ? sizes.toSorted((a, b) => sizeNumber(a.size) - sizeNumber(b.size))
     : sizes
 
 export {
@@ -125,7 +125,6 @@ export {
   metricsOf,
   pickRow,
   refFor,
-  FIT_ROOM_CM,
   headline,
   checkedLabel,
   typeLabel,

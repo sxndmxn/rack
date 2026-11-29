@@ -4,6 +4,11 @@
   "rules": {
     "no-console": "error",
     "import/exports-last": "error",
-    "import/group-exports": "error"
+    "import/group-exports": "error",
+    "unicorn/no-array-sort": "error",
+    "oxc/no-accumulating-spread": "error",
+    "no-shadow": "error",
+    "unicorn/prefer-set-has": "error",
+    "no-promise-executor-return": "error"
   }
 }

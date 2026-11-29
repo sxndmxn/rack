@@ -158,23 +158,22 @@ The agent asks you six questions in one message and starts the SSENSE window. Yo
 
 ## Commands
 
-| Command                                                     | What it does                                                                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `just rack help`                                            | Lists every command.                                                                                                    |
-| `just rack setup`                                           | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
-| `just rack refresh`                                         | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
-| `just rack pick add <link> [size]`                          | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
-| `just rack orders`                                          | Reads your SSENSE orders and which ones you returned.                                                                   |
-| `just rack catalog import <orders\|md\|old-app\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
-| `just rack catalog build`                                   | Copies the catalog (and local photos) to Rack.                                                                          |
-| `just rack catalog export --json\|--csv`                    | Prints the catalog. Rack can import the file.                                                                           |
-| `just rack wishlist`                                        | Reads your wishlist and prints the kinds, colors, brands and sizes you save.                                            |
-| `just rack brands`                                          | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers.                              |
-| `just rack scan [brand ...]`                                | Lists this season's pieces from your brands and the top scored brands, with per-size measurements.                      |
-| `just rack rank [kind] [brand]`                             | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view.       |
-| `just recommend`                                            | Runs wishlist, brands, scan and rank in order.                                                                          |
-| `just pull`                                                 | Refreshes Rack's picks.                                                                                                 |
-| `just dev`                                                  | Runs Rack at http://localhost:5178.                                                                                     |
+| Command                                            | What it does                                                                                                            |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `just rack help`                                   | Lists every command.                                                                                                    |
+| `just rack setup`                                  | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
+| `just rack refresh`                                | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
+| `just rack pick add <link> [size]`                 | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
+| `just rack orders`                                 | Reads your SSENSE orders and which ones you returned.                                                                   |
+| `just rack catalog import <orders\|md\|all\|file>` | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
+| `just rack catalog build`                          | Copies the catalog (and local photos) to Rack.                                                                          |
+| `just rack catalog export --json\|--csv`           | Prints the catalog. Rack can import the file.                                                                           |
+| `just rack wishlist`                               | Reads your wishlist and prints the kinds, colors, brands and sizes you save.                                            |
+| `just rack brands`                                 | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers.                              |
+| `just rack scan [brand ...]`                       | Lists this season's pieces from your brands and the top scored brands, with per-size measurements.                      |
+| `just rack rank [kind] [brand]`                    | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view.       |
+| `just pull`                                        | Refreshes Rack's picks.                                                                                                 |
+| `just dev`                                         | Runs Rack at http://localhost:5178.                                                                                     |
 
 In Rack, click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
 

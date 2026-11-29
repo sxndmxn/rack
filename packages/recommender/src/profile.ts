@@ -62,4 +62,4 @@ function loadProfile(): Profile {
 }
 
 export { METRICS, type Measures, type Metric } from "./measures.ts"
-export { type BodyMetric, type Gender, type Profile, root, loadProfile }
+export { type Gender, type Profile, root, loadProfile }

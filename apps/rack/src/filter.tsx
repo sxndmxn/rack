@@ -35,4 +35,4 @@ function Filter<T extends string>({ label, options, value, onValueChange }: Filt
   )
 }
 
-export { Filter, type FilterOption }
+export { Filter }

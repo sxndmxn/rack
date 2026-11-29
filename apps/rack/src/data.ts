@@ -66,17 +66,4 @@ function readImport(): Imported | null {
 const saveImport = (value: Imported) => localStorage.setItem(IMPORT_KEY, JSON.stringify(value))
 const clearImport = () => localStorage.removeItem(IMPORT_KEY)
 
-export {
-  picks,
-  type BrandScore,
-  type BrandsFile,
-  type ForYouItem,
-  type ForYouFile,
-  catalog,
-  brands,
-  foryou,
-  type Imported,
-  readImport,
-  saveImport,
-  clearImport,
-}
+export { picks, type ForYouItem, catalog, brands, foryou, type Imported, readImport, saveImport, clearImport }

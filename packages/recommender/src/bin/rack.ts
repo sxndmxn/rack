@@ -3,7 +3,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { extname, resolve } from "node:path"
-import { fromExport, fromMarkdown, fromOldApp, fromOrders, ordersFromText } from "../catalog/importers.ts"
+import { fromExport, fromMarkdown, fromOrders, ordersFromText } from "../catalog/importers.ts"
 import { mergeAll, same } from "../catalog/merge.ts"
 import { BASE, BASE_FILE } from "../catalog/base.ts"
 import { readCatalog, writeCatalog } from "../catalog/notes.ts"
@@ -16,8 +16,6 @@ import { refresh } from "../refresh.ts"
 import { pick, setup } from "../setup.ts"
 import { inPage, readOrders } from "../ssense.ts"
 import { print, printError } from "../out.ts"
-
-const OLD_APP = resolve(process.env.HOME ?? "", "code/wardrobe/src/data/wardrobe.ts")
 
 const HELP = `rack <command>
 
@@ -32,7 +30,7 @@ const HELP = `rack <command>
   pick remove <link> | clear    Remove one pick, or all of them
   orders [--from <file>]        Read SSENSE orders and returns into data/orders.json
   catalog import <source> [--write] [--md <file>]
-                                source: orders | md | old-app | all | <export.json|.csv>
+                                source: orders | md | all | <export.json|.csv>
                                 Without --write it only prints what it would do.
   catalog build                 Write apps/rack/public/data/wardrobe.json for Rack
   catalog export --json|--csv   Print the catalog
@@ -64,7 +62,7 @@ async function orders() {
   if (from) print('Returns are unknown in this file: order items no other source lists get status "check".')
 }
 
-async function sourcePieces(source: string, profile: ReturnType<typeof loadProfile>): Promise<Piece[]> {
+function sourcePieces(source: string, profile: ReturnType<typeof loadProfile>): Piece[] {
   const md = option("--md") ?? resolve(profile.vault, "../wardrobe.md")
   const ordersFile = resolve(DATA, "orders.json")
   switch (source) {
@@ -73,25 +71,18 @@ async function sourcePieces(source: string, profile: ReturnType<typeof loadProfi
       return fromOrders(ordersFile)
     case "md":
       return fromMarkdown(md)
-    case "old-app":
-      return fromOldApp(OLD_APP)
     case "all":
-      return [
-        ...(existsSync(ordersFile) ? fromOrders(ordersFile) : []),
-        ...(existsSync(md) ? fromMarkdown(md) : []),
-        ...(existsSync(OLD_APP) ? await fromOldApp(OLD_APP) : []),
-      ]
+      return [...(existsSync(ordersFile) ? fromOrders(ordersFile) : []), ...(existsSync(md) ? fromMarkdown(md) : [])]
     default:
-      if (!existsSync(source))
-        throw new Error(`Unknown source "${source}". Use orders, md, old-app, all, or an export file.`)
+      if (!existsSync(source)) throw new Error(`Unknown source "${source}". Use orders, md, all, or an export file.`)
       return fromExport(source)
   }
 }
 
-async function catalogImport() {
+function catalogImport() {
   const profile = loadProfile()
   const source = args[1] ?? "all"
-  const incoming = await sourcePieces(source, profile)
+  const incoming = sourcePieces(source, profile)
   const report = mergeAll(incoming)
   const existing = readCatalog(profile.vault)
   // Note names listed in .rackignore (one per line) are pieces you deleted on purpose: never create them again.
@@ -115,10 +106,10 @@ async function catalogImport() {
     for (const s of p.sources) acc[s] = (acc[s] ?? 0) + 1
     return acc
   }, {})
-  const byKind = report.pieces.reduce<Record<string, number>>(
-    (acc, p) => ({ ...acc, [p.kind]: (acc[p.kind] ?? 0) + 1 }),
-    {},
-  )
+  const byKind = report.pieces.reduce<Record<string, number>>((acc, p) => {
+    acc[p.kind] = (acc[p.kind] ?? 0) + 1
+    return acc
+  }, {})
   print(
     `Read ${incoming.length} lines: ${Object.entries(bySource)
       .map(([s, n]) => `${s} ${n}`)

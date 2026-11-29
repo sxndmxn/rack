@@ -43,7 +43,7 @@ const FIT: Partial<Record<Kind, Metric[]>> = {
 }
 // Room (cm, flat) a top of each kind needs over your tee: a jacket goes over it.
 const OVER_TEE: Partial<Record<Kind, number>> = { shirt: 2, knit: 3, outer: 5 }
-const TOPS: Kind[] = ["shirt", "knit", "outer"]
+const TOPS = new Set<Kind>(["shirt", "knit", "outer"])
 
 type Target = { ref: Measures; tolerance: number; basis: Fit["basis"] }
 
@@ -51,7 +51,7 @@ function target(profile: Profile, kind: Kind): Target | null {
   const own = profile.garment[kind]
   if (own) return { ref: strip(own), tolerance: own.tolerance ?? 2, basis: "garment" }
   const tee = profile.garment.tee
-  if (tee?.chest && TOPS.includes(kind)) {
+  if (tee?.chest && TOPS.has(kind)) {
     return { ref: { chest: tee.chest + (OVER_TEE[kind] ?? 0) }, tolerance: (tee.tolerance ?? 2) + 1, basis: "tee" }
   }
   const body = profile.body
@@ -109,9 +109,9 @@ function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elas
       }
       return { s, deltas, score: weight ? sum / weight : Number.POSITIVE_INFINITY }
     })
-    const inStock = scored.filter((x) => x.s.stock > 0).sort((a, b) => a.score - b.score)
+    const inStock = scored.filter((x) => x.s.stock > 0).toSorted((a, b) => a.score - b.score)
     const best = inStock[0]
-    const overall = [...scored].sort((a, b) => a.score - b.score)[0]
+    const overall = scored.toSorted((a, b) => a.score - b.score)[0]
     if (best && Number.isFinite(best.score)) {
       const fitDeltas = (Object.entries(best.deltas) as [Metric, number][]).filter(([m]) => fitMetrics.includes(m))
       const off = fitDeltas.filter(([, d]) => Math.abs(d) > t.tolerance)
@@ -159,4 +159,4 @@ function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elas
   return { size: null, stock: 0, basis: "none", verdict: "no data", deltas: {} }
 }
 
-export { type Verdict, type Fit, target, ELASTIC, bestFit }
+export { ELASTIC, bestFit }

@@ -75,7 +75,7 @@ function fromNote(text: string): { fields: Record<string, unknown>; body: string
   return { fields, body: m[2] ?? "" }
 }
 
-const STATUSES: Status[] = ["owned", "returned", "sold", "check"]
+const STATUSES = new Set<string>(["owned", "returned", "sold", "check"])
 
 function pieceOf(fields: Record<string, unknown>, body: string): Piece | null {
   const str = (k: string) =>
@@ -92,7 +92,7 @@ function pieceOf(fields: Record<string, unknown>, body: string): Piece | null {
     name,
     kind: KINDS.includes(kind as Kind) ? (kind as Kind) : "tee",
     sources: list("sources") ?? [],
-    status: STATUSES.includes(status as Status) ? (status as Status) : "owned",
+    status: status && STATUSES.has(status) ? (status as Status) : "owned",
   }
   for (const k of ["color", "colorHex", "size", "fabric", "origin", "acquired", "sku", "url", "photo"] as const) {
     const v = str(k)
@@ -159,4 +159,4 @@ const dropEmpty = (p: Piece): Partial<Piece> =>
     ),
   )
 
-export { toNote, fromNote, pieceOf, type Entry, readCatalog, writeCatalog }
+export { readCatalog, writeCatalog }

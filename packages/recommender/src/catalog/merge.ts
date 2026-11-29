@@ -4,7 +4,7 @@ import { garment } from "../classify.ts"
 import { brandKey, colorMatch, nameTokens, type Piece, sizeKey } from "./piece.ts"
 
 // Earlier sources win a field: an order knows the exact name, SKU, size and price.
-const RANK = ["ssense-order", "old-app", "wardrobe.md"]
+const RANK = ["ssense-order", "wardrobe.md"]
 const rank = (p: Piece) => Math.min(...p.sources.map((s) => (RANK.includes(s) ? RANK.indexOf(s) : RANK.length)))
 
 const MODEL = /\b(\d{3}v?(?:_n)?|xt 6|1801gd|019|2023m|2021m)\b/i
@@ -39,7 +39,7 @@ function same(a: Piece, b: Piece): boolean {
 }
 
 function combine(group: Piece[]): Piece {
-  const sorted = [...group].sort((a, b) => rank(a) - rank(b))
+  const sorted = group.toSorted((a, b) => rank(a) - rank(b))
   const merged: Piece = { ...(sorted[0] as Piece) }
   for (const p of sorted.slice(1)) {
     for (const [k, v] of Object.entries(p) as [keyof Piece, Piece[keyof Piece]][]) {
@@ -59,54 +59,11 @@ type MergeReport = { pieces: Piece[]; merged: { into: string; from: string[] }[]
 
 function mergeAll(pieces: Piece[]): MergeReport {
   const groups: Piece[][] = []
-  for (const p of [...pieces].sort((a, b) => rank(a) - rank(b))) {
+  for (const p of pieces.toSorted((a, b) => rank(a) - rank(b))) {
     const group = groups.find((g) => g.some((q) => same(p, q) && !q.sources.every((s) => p.sources.includes(s))))
     if (group) group.push(p)
     else groups.push([p])
   }
-  // Second pass: the old app renamed pieces ("Basic tees" became "1801GD Garment Dye Tee"). Fold each piece only the
-  // old app lists into the closest group with the same brand, kind and color.
-  const oldOnly = (g: Piece[]) => g.every((p) => p.sources.every((s) => s === "old-app"))
-  for (const group of groups.filter(oldOnly)) {
-    const p = group[0] as Piece
-    const score = (g: Piece[]) => {
-      const q = g[0] as Piece
-      const shared = [...nameTokens(p)].filter((t) => nameTokens(q).has(t)).length
-      const digits = (p.name.match(/\d{2}/)?.[0] ?? "x") === (q.name.match(/\d{2}/)?.[0] ?? "y") ? 1 : 0
-      return shared + digits
-    }
-    const targets = groups
-      .filter((g) => g !== group && !g.some((q) => q.sources.includes("old-app")))
-      .filter((g) => g.some((q) => sameBrand(p, q) && sameKind(p, q) && q.color && colorMatch(p.color, q.color)))
-      .sort((a, b) => score(b) - score(a))
-    const target = targets[0]
-    if (target) {
-      // When both names are specific and different ("Temple" against "Porterville"), the old app guessed the model:
-      // keep its name as a tag and drop its link, photo and description, which describe that other model.
-      const theirs = nameTokens(target[0] as Piece)
-      const ours = nameTokens(p)
-      const squash = (x: Piece) => [...nameTokens(x)].join("")
-      const conflict =
-        theirs.size > 0 &&
-        ours.size > 0 &&
-        ![...ours].every((t) => theirs.has(t)) &&
-        ![...theirs].every((t) => ours.has(t)) &&
-        squash(p) !== squash(target[0] as Piece)
-      if (conflict) {
-        for (const q of group) {
-          delete q.url
-          delete q.photo
-          delete q.notes
-          q.tags = [...(q.tags ?? []), `old app: ${q.name}`]
-          q.name = (target[0] as Piece).name
-        }
-      }
-      for (const q of group) q.brand = (target[0] as Piece).brand
-      target.push(...group)
-      group.length = 0
-    }
-  }
-  for (let i = groups.length - 1; i >= 0; i--) if (!groups[i]?.length) groups.splice(i, 1)
   const merged = groups
     .filter((g) => g.length > 1)
     .map((g) => ({
@@ -114,8 +71,8 @@ function mergeAll(pieces: Piece[]): MergeReport {
       from: g.slice(1).map((p) => `${p.sources.join("+")}: ${p.brand} ${p.name}${p.color ? ` (${p.color})` : ""}`),
     }))
   const out = groups.map(combine)
-  // When other sources exist (wardrobe.md, the old app, an export), an order item none of them lists may have been
-  // returned: mark it for a check. With orders as the only source, SSENSE's own returns already settle it.
+  // When other sources exist (wardrobe.md, an export), an order item none of them lists may have been returned:
+  // mark it for a check. With orders as the only source, SSENSE's own returns already settle it.
   const otherSources = out.some((p) => p.sources.some((s) => s !== "ssense-order"))
   const unconfirmed = otherSources
     ? out.filter((p) => p.status === "owned" && p.sources.length === 1 && p.sources[0] === "ssense-order")
@@ -124,4 +81,4 @@ function mergeAll(pieces: Piece[]): MergeReport {
   return { pieces: out, merged, unconfirmed }
 }
 
-export { same, type MergeReport, mergeAll }
+export { same, mergeAll }

@@ -122,7 +122,7 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
       ),
       images: slug
         ? shots
-            .sort((a, b) => a - b)
+            .toSorted((a, b) => a - b)
             .map((n) => `https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/${sku}_${n}/${slug}.jpg`)
         : [],
       sizes: variants.map((v) => ({
@@ -149,14 +149,19 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
 
 // The price shown to this account. The sale price only appears after the page renders, so each page loads in a hidden frame.
 async function readShownPrices(paths: string[], gender: string): Promise<string> {
-  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const sleep = (ms: number) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, ms)
+    })
   const byPath: Record<string, { now: number; regular: number } | null> = {}
   for (const path of paths) {
     const frame = document.createElement("iframe")
     frame.style.cssText = "width:1200px;height:900px;position:fixed;left:-5000px;top:0"
     frame.src = `/en-us/${gender}/product/${path}`
     document.body.appendChild(frame)
-    await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }))
+    await new Promise((resolve) => {
+      frame.addEventListener("load", resolve, { once: true })
+    })
     await sleep(4500)
     const doc = frame.contentDocument
     const amount = (el: Element | null | undefined) =>
@@ -180,7 +185,10 @@ async function readListings(options: {
   gender: string
 }): Promise<string> {
   const { slugs, seasons, skip, pages, gender } = options
-  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const sleep = (ms: number) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, ms)
+    })
   const skipRe = new RegExp(skip, "i")
   type Card = {
     name: string
@@ -267,7 +275,10 @@ async function readWishlist(): Promise<string> {
 // Order history and returns, read through the pages' data-test attributes. Only product fields are kept:
 // order pages also show the address and phone number.
 async function readOrders(): Promise<string> {
-  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const sleep = (ms: number) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, ms)
+    })
   const page = async (url: string) => {
     const res = await fetch(url, { credentials: "include" })
     const html = await res.text()
@@ -333,7 +344,10 @@ async function readOrders(): Promise<string> {
 // SSENSE's "You may also like" for each product id, from the API the product page itself calls.
 // It answers for older products too, whose pages no longer load.
 async function readRecommendations(ids: string[], gender: string): Promise<string> {
-  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const sleep = (ms: number) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, ms)
+    })
   type Product = { brandName?: string; brandSeoKeyword?: string; name?: string }
   const byId: Record<string, { brand: string; slug: string; name: string }[]> = {}
   for (const id of ids) {
@@ -358,7 +372,6 @@ export {
   type SizeRow,
   type Facts,
   type Listing,
-  type OrderItem,
   type Recommended,
   type Order,
   type Designer,

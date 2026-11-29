@@ -1,8 +1,6 @@
-// Turns each source into pieces: SSENSE orders, the Obsidian wardrobe.md note, the old wardrobe app, and Rack exports.
+// Turns each source into pieces: SSENSE orders, the Obsidian wardrobe.md note, and Rack exports.
 
-import { existsSync, readFileSync } from "node:fs"
-import { homedir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { readFileSync } from "node:fs"
 import { colorFamily, kind as kindOf, type Kind } from "../classify.ts"
 import type { Order } from "../ssense.ts"
 import { piecesFromText } from "./exchange.ts"
@@ -208,48 +206,8 @@ function fromMarkdown(file: string): Piece[] {
   return pieces
 }
 
-// The old ~/code/wardrobe app's seed data. Official product photos are kept; drawn placeholders are not.
-async function fromOldApp(file: string): Promise<Piece[]> {
-  type Seed = {
-    brand: string
-    name: string
-    category: string
-    colorName: string
-    colorHex: string
-    asset: string
-    tags: string[]
-    description: string
-    modelNumber?: string
-    sourceUrl?: string
-  }
-  const { seedItems } = (await import(file)) as { seedItems: Seed[] }
-  const publicDir = resolve(dirname(file), "../../public")
-  const hint: Record<string, Kind> = { Bottoms: "bottom", Shoes: "shoe", Accessories: "accessory", Jackets: "outer" }
-  // "Tank top collection" with color "Details to add" are placeholders, not pieces.
-  return seedItems
-    .filter((s) => !/collection$/i.test(s.name) && !/details to add/i.test(s.colorName))
-    .map((s) => {
-      const photo = s.asset.startsWith("/assets/official/") ? join(publicDir, s.asset) : undefined
-      const k = kindOf(s.name)
-      return piece({
-        brand: s.brand,
-        name: s.name,
-        kind: k === "tee" && hint[s.category] ? (hint[s.category] as Kind) : k,
-        color: s.colorName,
-        colorHex: s.colorHex,
-        ...(photo && existsSync(photo) ? { photo } : {}),
-        ...(s.sourceUrl ? { url: s.sourceUrl } : {}),
-        tags: [...s.tags, ...(s.modelNumber ? [s.modelNumber] : [])],
-        ...(s.description ? { notes: s.description } : {}),
-        sources: ["old-app"],
-      })
-    })
-}
-
 // A Rack export (JSON or CSV), for a round trip or another person's catalog.
 const fromExport = (file: string): Piece[] =>
   piecesFromText(readFileSync(file, "utf8"), file.endsWith(".json") ? "json" : "csv")
 
-const expandHome = (path: string): string => (path.startsWith("~/") ? join(homedir(), path.slice(2)) : path)
-
-export { fromOrders, ordersFromText, fromMarkdown, fromOldApp, fromExport, expandHome }
+export { fromOrders, ordersFromText, fromMarkdown, fromExport }

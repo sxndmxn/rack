@@ -91,7 +91,7 @@ function Picks() {
   )
   const [sheet] = useState(() => createDialogController<Item>())
   const shown = useMemo(
-    () => data.items.filter((item) => type === "all" || item.section === type).sort(sorters[order]),
+    () => data.items.filter((item) => type === "all" || item.section === type).toSorted(sorters[order]),
     [type, order],
   )
   const options = TYPES.map((t) => ({

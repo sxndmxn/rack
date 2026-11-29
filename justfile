@@ -7,13 +7,6 @@ install:
 rack *args:
     @node packages/recommender/src/bin/rack.ts "$@"
 
-# The full refresh: wishlist, brand scores, this season's pieces, then your best sizes
-recommend:
-    node packages/recommender/src/bin/rack.ts wishlist
-    node packages/recommender/src/bin/rack.ts brands
-    node packages/recommender/src/bin/rack.ts scan
-    node packages/recommender/src/bin/rack.ts rank
-
 # Refresh Rack's picks from SSENSE (needs the signed-in Chromium on port 9223)
 pull:
     node packages/recommender/src/bin/rack.ts pull
@@ -43,7 +36,7 @@ fmt-check:
 
 # oxlint (.oxlintrc.json): no console calls, and every export at the bottom of its file
 lint:
-    bunx oxlint
+    bunx oxlint --deny-warnings
 
 # Fail on effects: derive values during render, and put side effects in event handlers or component callbacks
 no-effects:

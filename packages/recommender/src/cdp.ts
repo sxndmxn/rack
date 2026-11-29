@@ -11,7 +11,10 @@ type Reply = {
 }
 
 const MARK = "#rack"
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const sleep = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
 
 async function targets(): Promise<Tab[]> {
   try {
