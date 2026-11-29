@@ -22,11 +22,12 @@ import {
   readWishlist,
   season,
 } from "./ssense.ts"
+import { print, printError } from "./out.ts"
 
-export const DATA = resolve(root, "packages/recommender/data")
-export const PUBLIC = resolve(root, "apps/rack/public/data")
+const DATA = resolve(root, "packages/recommender/data")
+const PUBLIC = resolve(root, "apps/rack/public/data")
 
-export const save = (file: string, value: unknown) => {
+const save = (file: string, value: unknown) => {
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 }
@@ -42,13 +43,18 @@ const count = (values: string[]) =>
 
 type WishRow = { brand: string; name: string; size: string; prices: string[]; status: string }
 
-export async function wishlist() {
+async function wishlist() {
   const page = await inPage<{ status: number; url: string; text: string }>(readWishlist)
   if (page.status !== 200 || !page.url.includes("/account/wishlist")) {
-    throw new Error(`The wishlist did not load (HTTP ${page.status}, ${page.url}). Sign in to SSENSE in the debug Chromium.`)
+    throw new Error(
+      `The wishlist did not load (HTTP ${page.status}, ${page.url}). Sign in to SSENSE in the debug Chromium.`,
+    )
   }
   // Each saved item reads: brand, name, "Size X", then prices and a stock line.
-  const lines = page.text.split("\n").map((l) => l.trim()).filter(Boolean)
+  const lines = page.text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
   const seen = new Set<string>()
   const rows: WishRow[] = []
   lines.forEach((line, i) => {
@@ -70,18 +76,22 @@ export async function wishlist() {
     }
   })
   save(resolve(DATA, "wishlist.json"), rows)
-  const clothes = rows.filter((r) => kind(r.name) !== "accessory" && !/coffee|espresso|mug|cutlery|rug|towel|bath|serum/i.test(r.name))
-  console.log(`${rows.length} saved lines, ${clothes.length} clothing and shoes → data/wishlist.json`)
-  console.log(`Kinds: ${count(clothes.map((r) => kind(r.name)))}`)
-  console.log(`Colors: ${count(clothes.map((r) => colorFamily(r.name) ?? "other"))}`)
-  console.log(`Brands: ${count(clothes.map((r) => r.brand))}`)
+  const clothes = rows.filter(
+    (r) => kind(r.name) !== "accessory" && !/coffee|espresso|mug|cutlery|rug|towel|bath|serum/i.test(r.name),
+  )
+  print(`${rows.length} saved lines, ${clothes.length} clothing and shoes → data/wishlist.json`)
+  print(`Kinds: ${count(clothes.map((r) => kind(r.name)))}`)
+  print(`Colors: ${count(clothes.map((r) => colorFamily(r.name) ?? "other"))}`)
+  print(`Brands: ${count(clothes.map((r) => r.brand))}`)
   for (const k of KINDS) {
     const sizes = clothes.filter((r) => kind(r.name) === k).map((r) => r.size)
-    if (sizes.length) console.log(`Sizes, ${k}: ${count(sizes)}`)
+    if (sizes.length) print(`Sizes, ${k}: ${count(sizes)}`)
   }
 }
 
-type Cache = { designers: Record<string, { name: string; firstSeen: string; scannedAt?: string; listings: FeatureSource[] }> }
+type Cache = {
+  designers: Record<string, { name: string; firstSeen: string; scannedAt?: string; listings: FeatureSource[] }>
+}
 
 // Your wardrobe (and, at half weight, your wishlist) as feature shares.
 function wardrobeVector() {
@@ -89,7 +99,14 @@ function wardrobeVector() {
   const pieces = readCatalog(profile.vault)
     .map((e) => e.piece)
     .filter((p) => p.status !== "returned" && p.status !== "sold")
-  const owned = vector(pieces.map((p) => ({ name: `${p.color ?? ""} ${p.name}`, price: p.regular ?? p.price, fabric: p.fabric, origin: p.origin })))
+  const owned = vector(
+    pieces.map((p) => ({
+      name: `${p.color ?? ""} ${p.name}`,
+      price: p.regular ?? p.price,
+      fabric: p.fabric,
+      origin: p.origin,
+    })),
+  )
   const wish = load<WishRow[]>(resolve(DATA, "wishlist.json")) ?? []
   const saved = vector(
     wish.map((w) => ({ name: w.name, price: Number((w.prices[0] ?? "").replace(/[$,]/g, "")) || undefined })),
@@ -98,7 +115,7 @@ function wardrobeVector() {
   return { profile, pieces, v: wish.length ? add(owned, saved) : owned }
 }
 
-export async function brands() {
+async function brands() {
   const refresh = process.argv.includes("--refresh")
   const { profile, pieces, v } = wardrobeVector()
   if (!pieces.length) throw new Error("The catalog is empty. Run: just rack catalog import all --write")
@@ -115,13 +132,21 @@ export async function brands() {
     cache.designers[d.slug] = { name: d.name, firstSeen: firstRun ? "2000-01-01" : today(), listings: [] }
     if (!firstRun) added.push(d.name)
   }
-  const stale = index.designers.map((d) => d.slug).filter((slug) => refresh || (cache.designers[slug]?.scannedAt ?? "") < daysAgo(7))
+  const stale = index.designers
+    .map((d) => d.slug)
+    .filter((slug) => refresh || (cache.designers[slug]?.scannedAt ?? "") < daysAgo(7))
   if (stale.length) {
-    console.error(`Reading listings for ${stale.length} designers (about ${Math.ceil(stale.length * 0.8 / 60)} min)…`)
+    printError(`Reading listings for ${stale.length} designers (about ${Math.ceil((stale.length * 0.8) / 60)} min)…`)
     // In batches, saved as it goes: a stopped run resumes where it left off.
     for (let i = 0; i < stale.length; i += 40) {
       const batch = stale.slice(i, i + 40)
-      const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, { slugs: batch, seasons: [], skip: profile.skip, pages: 1, gender: profile.gender })
+      const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, {
+        slugs: batch,
+        seasons: [],
+        skip: profile.skip,
+        pages: 1,
+        gender: profile.gender,
+      })
       for (const slug of batch) {
         const entry = cache.designers[slug]
         if (!entry) continue
@@ -129,7 +154,7 @@ export async function brands() {
         entry.scannedAt = today()
       }
       save(cacheFile, cache)
-      console.error(`  ${Math.min(i + 40, stale.length)}/${stale.length} designers`)
+      printError(`  ${Math.min(i + 40, stale.length)}/${stale.length} designers`)
     }
   }
 
@@ -146,23 +171,41 @@ export async function brands() {
   })
   let corec: Map<string, number> | null = null
   if (ids.length) {
-    console.error(`Reading SSENSE recommendations for ${ids.length} pieces you own…`)
-    const recs = await inPage<Record<string, Recommended[]>>(readRecommendations, ids.map((i) => i.id), profile.gender)
+    printError(`Reading SSENSE recommendations for ${ids.length} pieces you own…`)
+    const recs = await inPage<Record<string, Recommended[]>>(
+      readRecommendations,
+      ids.map((i) => i.id),
+      profile.gender,
+    )
     corec = new Map()
     for (const { id, brand } of ids) {
       for (const r of recs[id] ?? []) if (brandKey(r.brand) !== brand) corec.set(r.slug, (corec.get(r.slug) ?? 0) + 1)
     }
     if (!corec.size) corec = null
   }
-  const scores = scoreBrands({ wardrobe: v, brands: brandsIn, owned, corec, weights: profile.weights, newSince: daysAgo(30) })
-  const out = { builtAt: new Date().toISOString(), gender: profile.gender, attributeOnly: corec === null, brands: scores.slice(0, 150) }
+  const scores = scoreBrands({
+    wardrobe: v,
+    brands: brandsIn,
+    owned,
+    corec,
+    weights: profile.weights,
+    newSince: daysAgo(30),
+  })
+  const out = {
+    builtAt: new Date().toISOString(),
+    gender: profile.gender,
+    attributeOnly: corec === null,
+    brands: scores.slice(0, 150),
+  }
   save(resolve(DATA, "brands.json"), out)
   save(resolve(PUBLIC, "brands.json"), out)
-  console.log(`Scored ${scores.length} designers → data/brands.json and Rack's Brands view.\n`)
+  print(`Scored ${scores.length} designers → data/brands.json and Rack's Brands view.\n`)
   for (const [i, s] of scores.slice(0, 30).entries()) {
-    console.log(`${String(i + 1).padStart(2)}. ${Math.round(s.score * 100)} ${s.owned ? "owned" : s.isNew ? "NEW  " : "     "} ${s.name} — ${s.reasons.join(" · ")}`)
+    print(
+      `${String(i + 1).padStart(2)}. ${Math.round(s.score * 100)} ${s.owned ? "owned" : s.isNew ? "NEW  " : "     "} ${s.name} — ${s.reasons.join(" · ")}`,
+    )
   }
-  if (added.length) console.log(`\nNew on SSENSE since the last run: ${added.join(", ")}`)
+  if (added.length) print(`\nNew on SSENSE since the last run: ${added.join(", ")}`)
 }
 
 type Candidate = Listing & {
@@ -177,33 +220,39 @@ type Candidate = Listing & {
   error?: string
 }
 
-export async function scan() {
+async function scan() {
   const profile = loadProfile()
   const scored = load<{ brands: { slug: string; owned: boolean }[] }>(resolve(DATA, "brands.json"))
-  const top = (scored?.brands ?? []).filter((b) => !b.owned).slice(0, 10).map((b) => b.slug)
+  const top = (scored?.brands ?? [])
+    .filter((b) => !b.owned)
+    .slice(0, 10)
+    .map((b) => b.slug)
   const slugs = process.argv.slice(3).length ? process.argv.slice(3) : [...new Set([...profile.brands.include, ...top])]
-  console.error(`Listing ${slugs.length} brands for seasons ${profile.seasons.join(", ")}…`)
+  printError(`Listing ${slugs.length} brands for seasons ${profile.seasons.join(", ")}…`)
   const perSlug: Record<string, number | string> = {}
   const items: (Listing & { slug: string })[] = []
   for (let i = 0; i < slugs.length; i += 10) {
-    const part = await inPage<{ perSlug: Record<string, number | string>; items: (Listing & { slug: string })[] }>(readListings, {
-      slugs: slugs.slice(i, i + 10),
-      seasons: profile.seasons,
-      skip: profile.skip,
-      pages: 8,
-      gender: profile.gender,
-    })
+    const part = await inPage<{ perSlug: Record<string, number | string>; items: (Listing & { slug: string })[] }>(
+      readListings,
+      {
+        slugs: slugs.slice(i, i + 10),
+        seasons: profile.seasons,
+        skip: profile.skip,
+        pages: 8,
+        gender: profile.gender,
+      },
+    )
     Object.assign(perSlug, part.perSlug)
     items.push(...part.items)
-    console.error(`  ${Math.min(i + 10, slugs.length)}/${slugs.length} brands`)
+    printError(`  ${Math.min(i + 10, slugs.length)}/${slugs.length} brands`)
   }
-  for (const [slug, n] of Object.entries(perSlug)) if (typeof n === "string" || n === 0) console.error(`  ${slug}: ${n}`)
-  console.error(`Reading sizes and measurements for ${items.length} pieces…`)
+  for (const [slug, n] of Object.entries(perSlug)) if (typeof n === "string" || n === 0) printError(`  ${slug}: ${n}`)
+  printError(`Reading sizes and measurements for ${items.length} pieces…`)
   const facts: Record<string, Facts> = {}
   const paths = items.map((i) => pathOf(i.url))
   for (let i = 0; i < paths.length; i += 100) {
     Object.assign(facts, await inPage<Record<string, Facts>>(readFacts, paths.slice(i, i + 100), profile.gender))
-    console.error(`  ${Math.min(i + 100, paths.length)}/${paths.length} pieces`)
+    printError(`  ${Math.min(i + 100, paths.length)}/${paths.length} pieces`)
   }
   const candidates: Candidate[] = items.map((item) => {
     const f = facts[pathOf(item.url)]
@@ -220,17 +269,18 @@ export async function scan() {
     }
   })
   save(resolve(DATA, "candidates.json"), { checkedAt: new Date().toISOString(), candidates })
-  console.error(`Wrote ${candidates.length} candidates to data/candidates.json. Next: just rack rank`)
+  printError(`Wrote ${candidates.length} candidates to data/candidates.json. Next: just rack rank`)
 }
 
 // Ranks the scan for you: only pieces in a size that fits (or matches your size label), ordered by how much you are
 // likely to want them: 50 % brand score, 30 % how close the piece is to your wardrobe, 20 % discount.
-export function rank() {
+function rank() {
   const data = load<{ checkedAt: string; candidates: Candidate[] }>(resolve(DATA, "candidates.json"))
   if (!data) throw new Error("No data/candidates.json yet. Run: just rack scan")
   const all = process.argv.includes("--all")
   const [only, brand] = process.argv.slice(3).filter((a) => !a.startsWith("--"))
-  if (only && !KINDS.includes(only as (typeof KINDS)[number])) throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
+  if (only && !KINDS.includes(only as (typeof KINDS)[number]))
+    throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
   const brandRe = brand ? new RegExp(brand, "i") : null
   const { profile, v } = wardrobeVector()
   const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
@@ -239,7 +289,9 @@ export function rank() {
     .filter((c) => !c.error)
     .map((c) => {
       const k = kind(c.name)
-      const fit = bestFit(c.sizes ?? [], k, profile, { elastic: ELASTIC.test(`${c.summary ?? ""} ${(c.features ?? []).join(" ")}`) })
+      const fit = bestFit(c.sizes ?? [], k, profile, {
+        elastic: ELASTIC.test(`${c.summary ?? ""} ${(c.features ?? []).join(" ")}`),
+      })
       const off = c.regular > c.now ? Math.round((1 - c.now / c.regular) * 100) : 0
       const likeYours = cosine(v, vector([{ name: c.name, price: c.regular }]))
       // A size matched only by its label is less certain than one matched by measurements.
@@ -247,7 +299,10 @@ export function rank() {
       const want = sure * (0.5 * (brandScore.get(c.slug) ?? 0.3) + 0.3 * likeYours + 0.2 * (off / 100))
       return { ...c, kind: k, fit, off, want }
     })
-    .filter((r) => r.fit.size && (r.fit.verdict === "fits" || r.fit.verdict === "no data" || (all && r.fit.verdict === "check")))
+    .filter(
+      (r) =>
+        r.fit.size && (r.fit.verdict === "fits" || r.fit.verdict === "no data" || (all && r.fit.verdict === "check")),
+    )
 
   // Rack's For you view: the top 12 per kind, whatever filters this run printed with.
   const sure = rows.filter((r) => r.fit.verdict !== "check")
@@ -275,18 +330,24 @@ export function rank() {
 
   // The kind and brand arguments narrow what this run prints, never what For you shows.
   const shownRows = rows.filter((r) => (!only || r.kind === only) && (!brandRe || brandRe.test(r.brand ?? "")))
-  console.log(`Checked ${data.checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`)
-  console.log(`Wrote the top ${forYou.length} to Rack's For you view.`)
+  print(
+    `Checked ${data.checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`,
+  )
+  print(`Wrote the top ${forYou.length} to Rack's For you view.`)
   for (const k of KINDS) {
     const group = shownRows.filter((r) => r.kind === k).sort((a, b) => b.want - a.want)
     if (!group.length) continue
     const shown = all ? group : group.slice(0, 12)
-    console.log(`\n${k.toUpperCase()} (${shown.length} of ${group.length})`)
+    print(`\n${k.toUpperCase()} (${shown.length} of ${group.length})`)
     for (const r of shown) {
       const price = r.off ? `$${r.now} (-${r.off}% of $${r.regular})` : `$${r.now}`
-      console.log(`  ${r.brand} | ${r.name} | ${r.season ?? "?"} | ${price} | ${r.fit.size} (${r.fit.verdict}) | ${r.path}`)
-      if (r.fit.note) console.log(`      ${r.fit.note}`)
+      print(`  ${r.brand} | ${r.name} | ${r.season ?? "?"} | ${price} | ${r.fit.size} (${r.fit.verdict}) | ${r.path}`)
+      if (r.fit.note) print(`      ${r.fit.note}`)
     }
   }
-  console.log(`\n${all ? "" : "Top 12 per kind; --all shows every piece, including ones to check. "}Add the ones you want to apps/rack/picks.json, then run: just pull`)
+  print(
+    `\n${all ? "" : "Top 12 per kind; --all shows every piece, including ones to check. "}Add the ones you want to apps/rack/picks.json, then run: just pull`,
+  )
 }
+
+export { DATA, PUBLIC, save, wishlist, brands, scan, rank }

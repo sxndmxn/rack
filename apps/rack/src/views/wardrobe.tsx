@@ -58,13 +58,25 @@ function Card({ piece }: { piece: CatalogPiece }) {
 }
 
 // The sheet for one catalog piece: everything the Obsidian note holds, without opening Obsidian.
-function PieceDetail({ piece, position, onStep }: { piece: CatalogPiece; position: { index: number; total: number }; onStep: (by: number) => void }) {
-  const measures = Object.entries(piece.measurements ?? {}).filter((entry): entry is [string, number] => entry[1] !== undefined)
+function PieceDetail({
+  piece,
+  position,
+  onStep,
+}: {
+  piece: CatalogPiece
+  position: { index: number; total: number }
+  onStep: (by: number) => void
+}) {
+  const measures = Object.entries(piece.measurements ?? {}).filter(
+    (entry): entry is [string, number] => entry[1] !== undefined,
+  )
   return (
     <>
       <SheetBar position={position} onStep={onStep} />
       <article>
-        <figure>{piece.photo ? <img src={piece.photo} alt={`${piece.brand} ${piece.name}`} draggable={false} /> : null}</figure>
+        <figure>
+          {piece.photo ? <img src={piece.photo} alt={`${piece.brand} ${piece.name}`} draggable={false} /> : null}
+        </figure>
         <section>
           <hgroup>
             <p translate="no">{piece.brand}</p>
@@ -75,7 +87,12 @@ function PieceDetail({ piece, position, onStep }: { piece: CatalogPiece; positio
             pairs={[
               ["Paid", piece.price ? <Price now={piece.price} regular={piece.regular ?? piece.price} /> : "--"],
               ["Size", piece.size ?? "--"],
-              ["Status", piece.status === "check" ? "Check: not confirmed by a later import" : `${piece.status.charAt(0).toUpperCase()}${piece.status.slice(1)}`],
+              [
+                "Status",
+                piece.status === "check"
+                  ? "Check: not confirmed by a later import"
+                  : `${piece.status.charAt(0).toUpperCase()}${piece.status.slice(1)}`,
+              ],
             ]}
           />
           {piece.notes ? (
@@ -123,11 +140,18 @@ function PieceDetail({ piece, position, onStep }: { piece: CatalogPiece; positio
 
 function Wardrobe() {
   const [imported, setImported] = useState<Imported | null>(readImport)
-  const [kind, setKind] = useState<Kind>(() => readParam("kind", KINDS.map((k) => k.value)))
+  const [kind, setKind] = useState<Kind>(() =>
+    readParam(
+      "kind",
+      KINDS.map((k) => k.value),
+    ),
+  )
   const [error, setError] = useState<string | null>(null)
   const [sheet] = useState(() => createDialogController<CatalogPiece>())
   // Returned and sold pieces stay in the catalog notes as history, but they are not in the wardrobe.
-  const pieces = (imported?.pieces ?? catalog?.pieces ?? []).filter((p) => p.status !== "returned" && p.status !== "sold")
+  const pieces = (imported?.pieces ?? catalog?.pieces ?? []).filter(
+    (p) => p.status !== "returned" && p.status !== "sold",
+  )
   const shown = pieces.filter((p) => kind === "all" || p.kind === kind)
   const options = KINDS.map((k) => ({
     ...k,
@@ -156,7 +180,10 @@ function Wardrobe() {
     if (!file) return
     try {
       const list = piecesFromText(await file.text(), file.name.toLowerCase().endsWith(".csv") ? "csv" : "json")
-      const value: Imported = { name: file.name, pieces: list.map((p, i) => ({ id: `${i}-${p.brand}-${p.name}`, ...p })) }
+      const value: Imported = {
+        name: file.name,
+        pieces: list.map((p, i) => ({ id: `${i}-${p.brand}-${p.name}`, ...p })),
+      }
       saveImport(value)
       setImported(value)
       setError(null)
@@ -225,7 +252,11 @@ function Wardrobe() {
       <Sheet<CatalogPiece> controller={sheet} onKeyDown={onKeyDown}>
         {(piece) =>
           piece ? (
-            <PieceDetail piece={piece} position={{ index: shown.findIndex((p) => p.id === piece.id), total: shown.length }} onStep={step} />
+            <PieceDetail
+              piece={piece}
+              position={{ index: shown.findIndex((p) => p.id === piece.id), total: shown.length }}
+              onStep={step}
+            />
           ) : null
         }
       </Sheet>

@@ -62,7 +62,9 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
       <span>
         {sizeLabel(item.size)} · {stockLabel(row?.stock ?? 0)}
       </span>
-      <span>{[typeLabel(item.category), (item.origin ?? "--").toUpperCase(), item.season].filter(Boolean).join(" · ")}</span>
+      <span>
+        {[typeLabel(item.category), (item.origin ?? "--").toUpperCase(), item.season].filter(Boolean).join(" · ")}
+      </span>
       {fit ? <span>{fit}</span> : null}
       {item.saved || item.warn ? (
         <span>
@@ -75,8 +77,18 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
 }
 
 function Picks() {
-  const [type, setType] = useState<Type>(() => readParam("type", TYPES.map((t) => t.value)))
-  const [order, setOrder] = useState<Order>(() => readParam("sort", ORDERS.map((o) => o.value)))
+  const [type, setType] = useState<Type>(() =>
+    readParam(
+      "type",
+      TYPES.map((t) => t.value),
+    ),
+  )
+  const [order, setOrder] = useState<Order>(() =>
+    readParam(
+      "sort",
+      ORDERS.map((o) => o.value),
+    ),
+  )
   const [sheet] = useState(() => createDialogController<Item>())
   const shown = useMemo(
     () => data.items.filter((item) => type === "all" || item.section === type).sort(sorters[order]),
@@ -122,8 +134,8 @@ function Picks() {
         <Filter label="Type" options={options} value={type} onValueChange={chooseType} />
         <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
         <p>
-          Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} or {data.refs.tops?.label ?? "--"}. +3 = cm larger.
-          Jackets should be larger.
+          Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} or {data.refs.tops?.label ?? "--"}. +3 =
+          cm larger. Jackets should be larger.
         </p>
       </search>
       <main id="content" tabIndex={-1}>

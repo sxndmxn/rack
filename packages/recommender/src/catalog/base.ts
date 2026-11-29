@@ -1,8 +1,8 @@
 // The Obsidian Base that shows the catalog as tables. It filters on its own folder, so it works in any vault.
 
-export const BASE_FILE = "Wardrobe.base"
+const BASE_FILE = "Wardrobe.base"
 
-export const BASE = `filters:
+const BASE = `filters:
   and:
     - file.inFolder(this.file.folder)
     - 'file.ext == "md"'
@@ -77,3 +77,5 @@ views:
       - size
       - sources
 `
+
+export { BASE_FILE, BASE }

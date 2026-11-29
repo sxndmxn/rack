@@ -2,7 +2,7 @@
 
 const DEFAULTS = new Set(["all", "pick"])
 
-export function readParam<T extends string>(key: string, allowed: readonly T[]): T {
+function readParam<T extends string>(key: string, allowed: readonly T[]): T {
   const [first] = allowed
   if (first === undefined) throw new Error(`readParam("${key}") needs at least one allowed value`)
   const value = new URLSearchParams(location.search).get(key)
@@ -10,7 +10,7 @@ export function readParam<T extends string>(key: string, allowed: readonly T[]):
 }
 
 // Sets or clears parameters. A default value (all, pick) or null removes the parameter.
-export function writeParams(values: Record<string, string | null | undefined>) {
+function writeParams(values: Record<string, string | null | undefined>) {
   const params = new URLSearchParams(location.search)
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue
@@ -20,3 +20,5 @@ export function writeParams(values: Record<string, string | null | undefined>) {
   const query = params.toString()
   history.replaceState(null, "", query ? `?${query}` : location.pathname)
 }
+
+export { readParam, writeParams }

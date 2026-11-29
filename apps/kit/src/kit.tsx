@@ -6,25 +6,55 @@ import {
   CarouselPrevious,
   CarouselViewport,
 } from "@ui-sdk/react/carousel"
-import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog"
-import { Field, FieldLabel } from "@ui-sdk/react/field"
 import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control"
+  createDialogController,
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog"
+import { Field, FieldLabel } from "@ui-sdk/react/field"
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control"
 import { useState } from "react"
 
 // Every pattern in docs/markup.md, with sample data. Kit imports nothing from Rack.
 
 // photos: a carousel by default, or one photo, or none (the "No photo" card and sheet).
-type Sample = { id: string; brand: string; name: string; now: number; regular: number; saved?: boolean; warn?: boolean; photos?: "one" | "none" }
+type Sample = {
+  id: string
+  brand: string
+  name: string
+  now: number
+  regular: number
+  saved?: boolean
+  warn?: boolean
+  photos?: "one" | "none"
+}
 
 const SAMPLES: Sample[] = [
   { id: "a", brand: "Brand One", name: "Straight Jeans", now: 420, regular: 600 },
-  { id: "b", brand: "Brand Two With A Long Name", name: "Leather Jacket", now: 1200, regular: 1200, saved: true, photos: "one" },
+  {
+    id: "b",
+    brand: "Brand Two With A Long Name",
+    name: "Leather Jacket",
+    now: 1200,
+    regular: 1200,
+    saved: true,
+    photos: "one",
+  },
   { id: "c", brand: "Brand Three", name: "Wide Trousers In A Long Product Name", now: 310, regular: 520, warn: true },
-  { id: "d", brand: "Brand Four", name: "Derby Shoes", now: 880, regular: 1100, saved: true, warn: true, photos: "none" },
+  {
+    id: "d",
+    brand: "Brand Four",
+    name: "Derby Shoes",
+    now: 880,
+    regular: 1100,
+    saved: true,
+    warn: true,
+    photos: "none",
+  },
 ]
 
 const photo = (label: string, tone: string) =>
@@ -50,7 +80,17 @@ function Price({ now, regular }: { now: number; regular: number }) {
   )
 }
 
-function Segments<T extends string>({ label, options, value, onChange }: { label: string; options: [T, string, number?][]; value: T; onChange: (v: T) => void }) {
+function Segments<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: [T, string, number?][]
+  value: T
+  onChange: (v: T) => void
+}) {
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
@@ -67,7 +107,17 @@ function Segments<T extends string>({ label, options, value, onChange }: { label
   )
 }
 
-function Detail({ sample, index, total, onStep }: { sample: Sample; index: number; total: number; onStep: (by: number) => void }) {
+function Detail({
+  sample,
+  index,
+  total,
+  onStep,
+}: {
+  sample: Sample
+  index: number
+  total: number
+  onStep: (by: number) => void
+}) {
   const [page, setPage] = useState(1)
   const photos = [photo("PHOTO 1", "#eeeeee"), photo("PHOTO 2", "#dddddd")]
   return (
@@ -96,24 +146,24 @@ function Detail({ sample, index, total, onStep }: { sample: Sample; index: numbe
           {sample.photos === "none" ? null : sample.photos === "one" ? (
             <img src={photos[0]} alt="Sample photo 1" />
           ) : (
-          <Carousel key={sample.id} aria-label="Photos" page={page} onPageChange={setPage}>
-            <CarouselViewport>
-              <CarouselContent>
-                {photos.map((src, i) => (
-                  <CarouselItem key={src} aria-label={`Photo ${i + 1}`}>
-                    <img src={src} alt={`Sample photo ${i + 1}`} />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </CarouselViewport>
-            <nav aria-label="Photos">
-              <CarouselPrevious aria-label="Previous photo">{"<"}</CarouselPrevious>
-              <output>
-                {pad(page)}/{pad(photos.length)}
-              </output>
-              <CarouselNext aria-label="Next photo">{">"}</CarouselNext>
-            </nav>
-          </Carousel>
+            <Carousel key={sample.id} aria-label="Photos" page={page} onPageChange={setPage}>
+              <CarouselViewport>
+                <CarouselContent>
+                  {photos.map((src, i) => (
+                    <CarouselItem key={src} aria-label={`Photo ${i + 1}`}>
+                      <img src={src} alt={`Sample photo ${i + 1}`} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </CarouselViewport>
+              <nav aria-label="Photos">
+                <CarouselPrevious aria-label="Previous photo">{"<"}</CarouselPrevious>
+                <output>
+                  {pad(page)}/{pad(photos.length)}
+                </output>
+                <CarouselNext aria-label="Next photo">{">"}</CarouselNext>
+              </nav>
+            </Carousel>
           )}
         </figure>
         <section>
@@ -142,7 +192,12 @@ function Detail({ sample, index, total, onStep }: { sample: Sample; index: numbe
             <aside role="note">A plain note.</aside>
           )}
           <p>
-            <a href="https://example.com/" target="_blank" rel="noreferrer" aria-label="Open the product page (opens in a new tab)">
+            <a
+              href="https://example.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open the product page (opens in a new tab)"
+            >
               Open the product page <span aria-hidden="true">↗</span>
             </a>
           </p>

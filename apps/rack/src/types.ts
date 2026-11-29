@@ -1,15 +1,15 @@
-export type Section = "bottoms" | "shoes" | "outerwear" | "tops"
+type Section = "bottoms" | "shoes" | "outerwear" | "tops"
 
-export type Measurements = Record<string, number>
+type Measurements = Record<string, number>
 
-export type SizeRow = {
+type SizeRow = {
   size: string
   conversion: string
   stock: number
   m: Measurements
 }
 
-export type Item = {
+type Item = {
   path: string
   url: string
   section: Section
@@ -33,7 +33,7 @@ export type Item = {
   sizes: SizeRow[]
 }
 
-export type Ref = {
+type Ref = {
   label: string
   path: string
   size: string
@@ -43,8 +43,10 @@ export type Ref = {
   m: Measurements
 }
 
-export type Data = {
+type Data = {
   checkedAt: string
   refs: Record<string, Ref>
   items: Item[]
 }
+
+export { type Section, type Measurements, type SizeRow, type Item, type Ref, type Data }

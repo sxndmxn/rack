@@ -5,8 +5,8 @@ import type { Kind } from "./classify.ts"
 import { METRICS, type Measures, type Metric, type Profile } from "./profile.ts"
 import type { SizeRow } from "./ssense.ts"
 
-export type Verdict = "fits" | "tight" | "loose" | "check" | "no data"
-export type Fit = {
+type Verdict = "fits" | "tight" | "loose" | "check" | "no data"
+type Fit = {
   size: string | null
   stock: number
   basis: "garment" | "tee" | "body" | "label" | "none"
@@ -26,7 +26,13 @@ const EASE: Record<Kind, Measures> = {
   accessory: {},
 }
 
-const PRIMARY: Partial<Record<Kind, Metric>> = { bottom: "waist", tee: "chest", shirt: "chest", knit: "chest", outer: "chest" }
+const PRIMARY: Partial<Record<Kind, Metric>> = {
+  bottom: "waist",
+  tee: "chest",
+  shirt: "chest",
+  knit: "chest",
+  outer: "chest",
+}
 // Fit metrics choose the size. The rest (inseam, hem, length, sleeve) are the cut: reported, never used to choose.
 const FIT: Partial<Record<Kind, Metric[]>> = {
   bottom: ["waist", "rise"],
@@ -41,7 +47,7 @@ const TOPS: Kind[] = ["shirt", "knit", "outer"]
 
 type Target = { ref: Measures; tolerance: number; basis: Fit["basis"] }
 
-export function target(profile: Profile, kind: Kind): Target | null {
+function target(profile: Profile, kind: Kind): Target | null {
   const own = profile.garment[kind]
   if (own) return { ref: strip(own), tolerance: own.tolerance ?? 2, basis: "garment" }
   const tee = profile.garment.tee
@@ -77,9 +83,9 @@ const labels = (profile: Profile, kind: Kind): RegExp[] => {
 }
 
 // An elastic or drawstring waist is measured relaxed, so its waist number says little about fit.
-export const ELASTIC = /elasticized|elasticated|drawstring|elastic waist/i
+const ELASTIC = /elasticized|elasticated|drawstring|elastic waist/i
 
-export function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elastic?: boolean } = {}): Fit {
+function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elastic?: boolean } = {}): Fit {
   const t = target(profile, kind)
   const fitMetrics = (FIT[kind] ?? []).filter((m) => !(options.elastic && m === "waist"))
   const measured = sizes.filter((s) => fitMetrics.some((m) => s.m[m] !== undefined))
@@ -117,23 +123,40 @@ export function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options:
           : p !== undefined && p > t.tolerance
             ? "loose"
             : "check"
-      const cut = (Object.entries(best.deltas) as [Metric, number][]).filter(([m, d]) => !fitMetrics.includes(m) && Math.abs(d) >= 5)
+      const cut = (Object.entries(best.deltas) as [Metric, number][]).filter(
+        ([m, d]) => !fitMetrics.includes(m) && Math.abs(d) >= 5,
+      )
       const notes = [
         verdict === "check" ? `check ${off.map(([m, d]) => `${m} ${signed(d)}`).join(", ")}` : null,
         cut.length ? `cut: ${cut.map(([m, d]) => `${m.replace("_", " ")} ${signed(d)}`).join(", ")}` : null,
-        overall && overall.s.size !== best.s.size && overall.s.stock === 0 ? `${overall.s.size} fits better but is sold out` : null,
+        overall && overall.s.size !== best.s.size && overall.s.stock === 0
+          ? `${overall.s.size} fits better but is sold out`
+          : null,
         t.basis === "tee" ? `compared with your tee plus ${OVER_TEE[kind] ?? 0} cm` : null,
         t.basis === "body" ? "from body measurements plus ease" : null,
       ].filter(Boolean)
       const patterns = labels(profile, kind)
-      if (patterns.length && !patterns.some((re) => re.test(clean(best.s.size)))) notes.unshift(`${best.s.size} is outside your usual sizes: this piece runs large or small`)
-      return { size: best.s.size, stock: best.s.stock, basis: t.basis, verdict, deltas: best.deltas, ...(notes.length ? { note: notes.join("; ") } : {}) }
+      if (patterns.length && !patterns.some((re) => re.test(clean(best.s.size))))
+        notes.unshift(`${best.s.size} is outside your usual sizes: this piece runs large or small`)
+      return {
+        size: best.s.size,
+        stock: best.s.stock,
+        basis: t.basis,
+        verdict,
+        deltas: best.deltas,
+        ...(notes.length ? { note: notes.join("; ") } : {}),
+      }
     }
   }
   for (const re of labels(profile, kind)) {
     const hit = sizes.find((s) => s.stock > 0 && re.test(clean(s.size)))
-    const why = options.elastic && kind === "bottom" ? "elastic waist: matched your size label" : "matched your size label; no measurements"
+    const why =
+      options.elastic && kind === "bottom"
+        ? "elastic waist: matched your size label"
+        : "matched your size label; no measurements"
     if (hit) return { size: hit.size, stock: hit.stock, basis: "label", verdict: "no data", deltas: {}, note: why }
   }
   return { size: null, stock: 0, basis: "none", verdict: "no data", deltas: {} }
 }
+
+export { type Verdict, type Fit, target, ELASTIC, bestFit }

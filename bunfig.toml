@@ -1,0 +1,6 @@
+# bun fmt settings. Run: just fmt
+[fmt]
+printWidth = 120
+semi = false
+# Files the CLI writes: rack pull, rack setup and rack pick rewrite them.
+ignorePatterns = ["apps/rack/picks.json", "apps/rack/src/data/items.json"]

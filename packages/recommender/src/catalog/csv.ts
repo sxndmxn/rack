@@ -5,14 +5,15 @@ import { FIELDS, type Piece } from "./piece.ts"
 const COLUMNS = [...FIELDS, "notes"] as const
 
 const cell = (v: unknown): string => {
-  const s = v === undefined ? "" : Array.isArray(v) ? v.join("; ") : typeof v === "object" ? JSON.stringify(v) : String(v)
+  const s =
+    v === undefined ? "" : Array.isArray(v) ? v.join("; ") : typeof v === "object" ? JSON.stringify(v) : String(v)
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-export const toCsv = (pieces: Piece[]): string =>
+const toCsv = (pieces: Piece[]): string =>
   [COLUMNS.join(","), ...pieces.map((p) => COLUMNS.map((c) => cell(p[c])).join(","))].join("\n") + "\n"
 
-export function parseCsv(text: string): string[][] {
+function parseCsv(text: string): string[][] {
   const rows: string[][] = []
   let row: string[] = []
   let field = ""
@@ -42,3 +43,5 @@ export function parseCsv(text: string): string[][] {
   }
   return rows
 }
+
+export { toCsv, parseCsv }

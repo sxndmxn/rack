@@ -18,7 +18,12 @@ const SHOWS: { value: Show; label: string; count: number }[] = [
 ]
 
 function Brands() {
-  const [show, setShow] = useState<Show>(() => readParam("show", SHOWS.map((s) => s.value)))
+  const [show, setShow] = useState<Show>(() =>
+    readParam(
+      "show",
+      SHOWS.map((s) => s.value),
+    ),
+  )
   const attributeOnly = brands?.attributeOnly ?? true
   const rows = ranked.filter((b) => show === "everything" || (show === "owned") === b.owned)
   const chooseShow = (next: Show) => {
@@ -57,7 +62,12 @@ function Brands() {
                   <tr key={b.slug}>
                     <th scope="row">{b.rank}</th>
                     <td>
-                      <a href={`https://www.ssense.com/en-us/${brands?.gender ?? "men"}/designers/${b.slug}`} target="_blank" rel="noreferrer" translate="no">
+                      <a
+                        href={`https://www.ssense.com/en-us/${brands?.gender ?? "men"}/designers/${b.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        translate="no"
+                      >
                         {b.name}
                       </a>
                       {b.isNew ? <mark>New</mark> : null}

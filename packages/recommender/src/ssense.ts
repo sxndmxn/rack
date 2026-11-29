@@ -3,9 +3,9 @@
 
 import { evaluate } from "./cdp.ts"
 
-export type SizeRow = { size: string; conversion: string; stock: number; m: Record<string, number> }
+type SizeRow = { size: string; conversion: string; stock: number; m: Record<string, number> }
 
-export type Facts = {
+type Facts = {
   path: string
   error?: string
   sku?: string
@@ -23,29 +23,37 @@ export type Facts = {
   sizes?: SizeRow[]
 }
 
-export type Listing = { brand: string | null; name: string; sku: string; url: string; now: number }
-export type OrderItem = { brand: string; name: string; size: string; sku: string; price: number | null; regular: number | null; url?: string }
-export type Recommended = { brand: string; slug: string; name: string }
-export type Order = { id: string; date: string | null; items: OrderItem[] }
-export type Designer = { name: string; slug: string }
+type Listing = { brand: string | null; name: string; sku: string; url: string; now: number }
+type OrderItem = {
+  brand: string
+  name: string
+  size: string
+  sku: string
+  price: number | null
+  regular: number | null
+  url?: string
+}
+type Recommended = { brand: string; slug: string; name: string }
+type Order = { id: string; date: string | null; items: OrderItem[] }
+type Designer = { name: string; slug: string }
 
 // Readers must not close over module scope, so each one repeats the helpers it needs.
-export async function inPage<T>(fn: (...args: never[]) => Promise<string>, ...args: unknown[]): Promise<T> {
+async function inPage<T>(fn: (...args: never[]) => Promise<string>, ...args: unknown[]): Promise<T> {
   const value = await evaluate(`(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(", ")})`)
   if (typeof value !== "string") throw new Error(`Reader ${fn.name} returned ${typeof value}, expected JSON text`)
   return JSON.parse(value) as T
 }
 
 // The first three SKU digits look like year + half (262 = FW26, 271 = SS27). An inference, not an SSENSE label.
-export const season = (sku: string): string | null => {
+const season = (sku: string): string | null => {
   const half = sku[2]
   return half === "1" ? `SS${sku.slice(0, 2)}` : half === "2" ? `FW${sku.slice(0, 2)}` : null
 }
 
-export const pathOf = (url: string): string => url.split("/product/")[1] ?? url
+const pathOf = (url: string): string => url.split("/product/")[1] ?? url
 
 // Facts from the server HTML of each product page: names, fabric, origin, images, per-size stock and measurements.
-export async function readFacts(paths: string[], gender: string): Promise<string> {
+async function readFacts(paths: string[], gender: string): Promise<string> {
   const grab = (text: string, key: string): unknown => {
     const start = text.indexOf(key)
     if (start < 0) return null
@@ -91,7 +99,10 @@ export async function readFacts(paths: string[], gender: string): Promise<string
     const slug = str(h, new RegExp(`${sku}_\\d+/([^"/]+)\\.jpg`))
     const shots = [...new Set([...h.matchAll(new RegExp(`${sku}_(\\d+)/`, "g"))].map((m) => Number(m[1])))]
     const description = str(h, /"descriptionByLanguage":\{"en":"((?:[^"\\]|\\.)*)"/) ?? ""
-    const lines = description.split("\n").map((l) => l.trim()).filter(Boolean)
+    const lines = description
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
     const variants = (grab(h, '"variants":') as Variant[] | null) ?? []
     return {
       path,
@@ -106,16 +117,22 @@ export async function readFacts(paths: string[], gender: string): Promise<string
       color: lines.find((l) => l.startsWith("Supplier color"))?.replace(/^Supplier color:\s*/, "") ?? null,
       model: str(h, /(Model is [^<"]+? and wears size [^<".]+)/),
       // The full price. The server's "fields.price" is sometimes already the sale price.
-      regular: Number(str(h, /"regularPrice":\{"full_price":\{"amount":(\d+)/) ?? str(h, /"fields":\{[^}]*?"price":(\d+)/)),
+      regular: Number(
+        str(h, /"regularPrice":\{"full_price":\{"amount":(\d+)/) ?? str(h, /"fields":\{[^}]*?"price":(\d+)/),
+      ),
       images: slug
-        ? shots.sort((a, b) => a - b).map((n) => `https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/${sku}_${n}/${slug}.jpg`)
+        ? shots
+            .sort((a, b) => a - b)
+            .map((n) => `https://img.ssensemedia.com/images/f_auto,c_limit,w_{w}/${sku}_${n}/${slug}.jpg`)
         : [],
       sizes: variants.map((v) => ({
         size: v.size?.name ?? "",
         conversion: v.size?.conversion ?? "",
         stock: v.stock ?? 0,
         // Women's tops say "bust" where men's say "chest": the same flat width, so both are chest.
-        m: Object.fromEntries((v.measurements ?? []).map((q) => [q.metricName.replace(/\s+/g, "_").replace(/^bust$/, "chest"), q.cm])),
+        m: Object.fromEntries(
+          (v.measurements ?? []).map((q) => [q.metricName.replace(/\s+/g, "_").replace(/^bust$/, "chest"), q.cm]),
+        ),
       })),
     }
   }
@@ -131,7 +148,7 @@ export async function readFacts(paths: string[], gender: string): Promise<string
 }
 
 // The price shown to this account. The sale price only appears after the page renders, so each page loads in a hidden frame.
-export async function readShownPrices(paths: string[], gender: string): Promise<string> {
+async function readShownPrices(paths: string[], gender: string): Promise<string> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const byPath: Record<string, { now: number; regular: number } | null> = {}
   for (const path of paths) {
@@ -142,7 +159,8 @@ export async function readShownPrices(paths: string[], gender: string): Promise<
     await new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }))
     await sleep(4500)
     const doc = frame.contentDocument
-    const amount = (el: Element | null | undefined) => (el?.textContent ? Number(el.textContent.replace(/[^\d]/g, "")) : null)
+    const amount = (el: Element | null | undefined) =>
+      el?.textContent ? Number(el.textContent.replace(/[^\d]/g, "")) : null
     const now = amount(doc?.querySelector(".product-price__price:not(.product-price__sale)"))
     const regular = amount(doc?.querySelector(".product-price__sale-line"))
     frame.remove()
@@ -154,13 +172,28 @@ export async function readShownPrices(paths: string[], gender: string): Promise<
 
 // Designer listings: 120 product cards per page in ld+json. A card's price is the current (sale) price.
 // A slug with no designer page in this department redirects to /en-us/<gender>, so a redirect counts as no page.
-export async function readListings(options: { slugs: string[]; seasons: string[]; skip: string; pages: number; gender: string }): Promise<string> {
+async function readListings(options: {
+  slugs: string[]
+  seasons: string[]
+  skip: string
+  pages: number
+  gender: string
+}): Promise<string> {
   const { slugs, seasons, skip, pages, gender } = options
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const skipRe = new RegExp(skip, "i")
-  type Card = { name: string; sku?: string; brand?: { name?: string }; offers?: { url?: string; price?: string | number } }
+  type Card = {
+    name: string
+    sku?: string
+    brand?: { name?: string }
+    offers?: { url?: string; price?: string | number }
+  }
   const cards = (html: string): Card[] =>
-    [...html.matchAll(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"Product".*?)<\/script>/g)]
+    [
+      ...html.matchAll(
+        /<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"Product".*?)<\/script>/g,
+      ),
+    ]
       .map((m) => {
         try {
           return JSON.parse(m[1] ?? "") as Card
@@ -174,7 +207,9 @@ export async function readListings(options: { slugs: string[]; seasons: string[]
   for (const slug of slugs) {
     perSlug[slug] = 0
     for (let page = 1; page <= pages; page++) {
-      const res = await fetch(`/en-us/${gender}/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, { credentials: "include" })
+      const res = await fetch(`/en-us/${gender}/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, {
+        credentials: "include",
+      })
       if (!res.ok || !res.url.includes(`/designers/${slug}`)) {
         perSlug[slug] = res.ok ? "no designer page" : `HTTP ${res.status}`
         break
@@ -183,7 +218,14 @@ export async function readListings(options: { slugs: string[]; seasons: string[]
       const hits = seasons.length ? all.filter((p) => seasons.some((s) => (p.sku ?? "").startsWith(s))) : all
       for (const p of hits) {
         if (skipRe.test(p.name) || !p.sku || !p.offers?.url) continue
-        items.push({ brand: p.brand?.name ?? null, name: p.name, sku: p.sku, url: p.offers.url, now: Number(p.offers.price), slug })
+        items.push({
+          brand: p.brand?.name ?? null,
+          name: p.name,
+          sku: p.sku,
+          url: p.offers.url,
+          now: Number(p.offers.price),
+          slug,
+        })
         perSlug[slug] = (perSlug[slug] as number) + 1
       }
       await sleep(300)
@@ -195,7 +237,7 @@ export async function readListings(options: { slugs: string[]; seasons: string[]
 }
 
 // Every designer SSENSE lists in this department, from the designers index.
-export async function readDesigners(gender: string): Promise<string> {
+async function readDesigners(gender: string): Promise<string> {
   const res = await fetch(`/en-us/${gender}/designers`, { credentials: "include" })
   const html = await res.text()
   const doc = new DOMParser().parseFromString(html, "text/html")
@@ -213,7 +255,7 @@ export async function readDesigners(gender: string): Promise<string> {
 }
 
 // The wishlist page as text, one line per visible text block.
-export async function readWishlist(): Promise<string> {
+async function readWishlist(): Promise<string> {
   const res = await fetch("/en-us/account/wishlist", { credentials: "include" })
   const doc = new DOMParser().parseFromString(await res.text(), "text/html")
   doc.querySelectorAll("script,style,noscript,header,footer,nav").forEach((e) => e.remove())
@@ -224,7 +266,7 @@ export async function readWishlist(): Promise<string> {
 
 // Order history and returns, read through the pages' data-test attributes. Only product fields are kept:
 // order pages also show the address and phone number.
-export async function readOrders(): Promise<string> {
+async function readOrders(): Promise<string> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const page = async (url: string) => {
     const res = await fetch(url, { credentials: "include" })
@@ -241,7 +283,9 @@ export async function readOrders(): Promise<string> {
   for (let n = 1; n <= 50; n++) {
     const list = await page(`/en-us/account/order-history${n > 1 ? `?page=${n}` : ""}`)
     if (!list.url.includes("/account/")) return JSON.stringify({ error: `Not signed in (${list.url})` })
-    const fresh = [...new Set([...list.html.matchAll(/orderConfirmationIdValue(\d{8,})/g)].map((m) => m[1] ?? ""))].filter((id) => id && !ids.includes(id))
+    const fresh = [
+      ...new Set([...list.html.matchAll(/orderConfirmationIdValue(\d{8,})/g)].map((m) => m[1] ?? "")),
+    ].filter((id) => id && !ids.includes(id))
     if (!fresh.length) break
     ids.push(...fresh)
     await sleep(250)
@@ -271,7 +315,9 @@ export async function readOrders(): Promise<string> {
   const ras: string[] = []
   for (let n = 1; n <= 50; n++) {
     const returns = await page(`/en-us/account/order-history?tab=returns${n > 1 ? `&page=${n}` : ""}`)
-    const fresh = [...new Set([...returns.html.matchAll(/RA\d{6,}/g)].map((m) => m[0]))].filter((ra) => !ras.includes(ra))
+    const fresh = [...new Set([...returns.html.matchAll(/RA\d{6,}/g)].map((m) => m[0]))].filter(
+      (ra) => !ras.includes(ra),
+    )
     if (!fresh.length) break
     ras.push(...fresh)
   }
@@ -286,13 +332,16 @@ export async function readOrders(): Promise<string> {
 
 // SSENSE's "You may also like" for each product id, from the API the product page itself calls.
 // It answers for older products too, whose pages no longer load.
-export async function readRecommendations(ids: string[], gender: string): Promise<string> {
+async function readRecommendations(ids: string[], gender: string): Promise<string> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   type Product = { brandName?: string; brandSeoKeyword?: string; name?: string }
   const byId: Record<string, { brand: string; slug: string; name: string }[]> = {}
   for (const id of ids) {
     try {
-      const res = await fetch(`/api/product-widgets?type=you-may-also-like&productId=${id}&locale=en-us&gender=${gender}`, { credentials: "include" })
+      const res = await fetch(
+        `/api/product-widgets?type=you-may-also-like&productId=${id}&locale=en-us&gender=${gender}`,
+        { credentials: "include" },
+      )
       const data = (await res.json()) as { products?: Product[] }
       byId[id] = (data.products ?? [])
         .filter((p) => p.brandSeoKeyword)
@@ -303,4 +352,24 @@ export async function readRecommendations(ids: string[], gender: string): Promis
     await sleep(200)
   }
   return JSON.stringify(byId)
+}
+
+export {
+  type SizeRow,
+  type Facts,
+  type Listing,
+  type OrderItem,
+  type Recommended,
+  type Order,
+  type Designer,
+  inPage,
+  season,
+  pathOf,
+  readFacts,
+  readShownPrices,
+  readListings,
+  readDesigners,
+  readWishlist,
+  readOrders,
+  readRecommendations,
 }

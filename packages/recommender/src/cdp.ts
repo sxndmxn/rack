@@ -27,7 +27,9 @@ async function targets(): Promise<Tab[]> {
 async function ssenseTab(): Promise<Tab> {
   const own = (await targets()).find((t) => t.type === "page" && t.url.includes("ssense.com") && t.url.endsWith(MARK))
   if (own) return own
-  await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(`https://www.ssense.com/en-us/men${MARK}`)}`, { method: "PUT" })
+  await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(`https://www.ssense.com/en-us/men${MARK}`)}`, {
+    method: "PUT",
+  })
   for (let i = 0; i < 40; i++) {
     await sleep(500)
     const tab = (await targets()).find((t) => t.type === "page" && t.url.endsWith(MARK))
@@ -38,7 +40,7 @@ async function ssenseTab(): Promise<Tab> {
   }
   throw new Error("Could not open the recommender's SSENSE tab.")
 }
-export async function evaluate(expression: string): Promise<unknown> {
+async function evaluate(expression: string): Promise<unknown> {
   const tab = await ssenseTab()
   const ws = new WebSocket(tab.webSocketDebuggerUrl)
   await new Promise((resolve, reject) => {
@@ -47,7 +49,9 @@ export async function evaluate(expression: string): Promise<unknown> {
   })
   try {
     return await new Promise((resolve, reject) => {
-      ws.addEventListener("close", () => reject(new Error("The SSENSE tab closed or navigated during the run. Run the command again.")))
+      ws.addEventListener("close", () =>
+        reject(new Error("The SSENSE tab closed or navigated during the run. Run the command again.")),
+      )
       ws.addEventListener("message", (event) => {
         const msg = JSON.parse(String(event.data)) as Reply
         if (msg.id !== 1) return
@@ -68,3 +72,5 @@ export async function evaluate(expression: string): Promise<unknown> {
     ws.close()
   }
 }
+
+export { evaluate }

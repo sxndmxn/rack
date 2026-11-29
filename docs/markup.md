@@ -40,7 +40,9 @@ Apps write semantic HTML and UI SDK parts. Style packages (`packages/style-*`) s
   <p role="alert">An error, on its own line</p>
 </search>
 <main id="content" tabindex="-1">
-  <ul>…cards…</ul>
+  <ul>
+    …cards…
+  </ul>
   <!-- or, when nothing matches -->
   <p>Nothing in this view.</p>
 </main>
@@ -91,29 +93,57 @@ A link card opens another site in a new tab:
     <button data-slot="dialog-close">Close <kbd>Esc</kbd></button>
   </header>
   <article>
-    <figure><!-- Carousel: carousel > carousel-viewport > carousel-content > carousel-item > img,
+    <figure>
+      <!-- Carousel: carousel > carousel-viewport > carousel-content > carousel-item > img,
                  then nav > carousel-previous + output + carousel-next.
-                 Or one <img>, or nothing for "No photo" --></figure>
+                 Or one <img>, or nothing for "No photo" -->
+    </figure>
     <section>
-      <hgroup><p translate="no">Brand</p><h2 data-slot="dialog-title">Name</h2></hgroup>
+      <hgroup>
+        <p translate="no">Brand</p>
+        <h2 data-slot="dialog-title">Name</h2>
+      </hgroup>
       <hr />
-      <dl><div><dt>Price</dt><dd>…</dd></div></dl>
+      <dl>
+        <div>
+          <dt>Price</dt>
+          <dd>…</dd>
+        </div>
+      </dl>
       <aside role="note">A note</aside>
       <aside role="note"><strong>! A warning</strong></aside>
-      <p><a href="…" target="_blank">Open on SSENSE <span aria-hidden="true">↗</span></a></p>
+      <p>
+        <a href="…" target="_blank">Open on SSENSE <span aria-hidden="true">↗</span></a>
+      </p>
       <div role="region" aria-label="Sizes" tabindex="0">
         <table>
-          <caption>…</caption>
-          <thead>…</thead>
+          <caption>
+            …
+          </caption>
+          <thead>
+            …
+          </thead>
           <tbody>
-            <tr><th scope="row"><mark>US 33</mark></th>…</tr>   <!-- your size -->
-            <tr><th scope="row"><s>US 28</s></th>…</tr>         <!-- sold out -->
+            <tr>
+              <th scope="row"><mark>US 33</mark></th>
+              …
+            </tr>
+            <!-- your size -->
+            <tr>
+              <th scope="row"><s>US 28</s></th>
+              …
+            </tr>
+            <!-- sold out -->
           </tbody>
-          <tfoot>…comparison rows…</tfoot>
+          <tfoot>
+            …comparison rows…
+          </tfoot>
         </table>
       </div>
       <p><small>A side note</small></p>
-      <ul><li>A feature</li></ul>
+      <ul>
+        <li>A feature</li>
+      </ul>
     </section>
   </article>
 </div>

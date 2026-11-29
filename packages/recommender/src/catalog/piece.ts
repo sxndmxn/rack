@@ -3,9 +3,9 @@
 import { colorFamily, kind as kindOf, type Kind, norm } from "../classify.ts"
 import type { Measures } from "../measures.ts"
 
-export type Status = "owned" | "returned" | "sold" | "check"
+type Status = "owned" | "returned" | "sold" | "check"
 
-export type Piece = {
+type Piece = {
   brand: string
   name: string
   kind: Kind
@@ -28,7 +28,7 @@ export type Piece = {
 }
 
 // Field order in the note frontmatter and in CSV exports.
-export const FIELDS = [
+const FIELDS = [
   "brand",
   "name",
   "kind",
@@ -49,7 +49,7 @@ export const FIELDS = [
   "status",
 ] as const satisfies readonly (keyof Piece)[]
 
-export const piece = (fields: Partial<Piece> & Pick<Piece, "brand" | "name">): Piece => ({
+const piece = (fields: Partial<Piece> & Pick<Piece, "brand" | "name">): Piece => ({
   kind: kindOf(fields.name),
   sources: [],
   status: "owned",
@@ -57,7 +57,7 @@ export const piece = (fields: Partial<Piece> & Pick<Piece, "brand" | "name">): P
 })
 
 // Note file name: brand, name, color and size, with characters that file systems and Obsidian reject replaced.
-export const fileName = (p: Piece): string =>
+const fileName = (p: Piece): string =>
   [p.brand, p.name, p.color, p.size]
     .filter(Boolean)
     .join(" - ")
@@ -71,7 +71,7 @@ const BRAND_ALIASES: [RegExp, string][] = [
   [/^(rick owens )?drkshdw$/, "rick owens drkshdw"],
 ]
 
-export const brandKey = (brand: string): string => {
+const brandKey = (brand: string): string => {
   const b = norm(brand)
   for (const [re, canonical] of BRAND_ALIASES) if (re.test(b)) return canonical
   return b
@@ -81,11 +81,36 @@ const STOP = new Set(["the", "and", "with", "of", "a", "in", "fit", "mens", "men
 
 // Words every garment of a kind shares. They say nothing about which model a piece is.
 const GENERIC = new Set([
-  "t", "shirt", "tee", "tshirt", "top", "tank", "long", "sleeve", "short", "ss", "ls", "jean", "pant", "trouser", "short",
-  "boot", "sneaker", "shoe", "jacket", "sweater", "hoodie", "denim", "cotton", "leather", "basic", "classic", "unisex",
+  "t",
+  "shirt",
+  "tee",
+  "tshirt",
+  "top",
+  "tank",
+  "long",
+  "sleeve",
+  "short",
+  "ss",
+  "ls",
+  "jean",
+  "pant",
+  "trouser",
+  "short",
+  "boot",
+  "sneaker",
+  "shoe",
+  "jacket",
+  "sweater",
+  "hoodie",
+  "denim",
+  "cotton",
+  "leather",
+  "basic",
+  "classic",
+  "unisex",
 ])
 
-export const nameTokens = (p: Pick<Piece, "name" | "brand">): Set<string> => {
+const nameTokens = (p: Pick<Piece, "name" | "brand">): Set<string> => {
   const brandWords = new Set(norm(p.brand).split(" "))
   return new Set(
     norm(p.name)
@@ -96,10 +121,16 @@ export const nameTokens = (p: Pick<Piece, "name" | "brand">): Set<string> => {
   )
 }
 
-const COLOR_SYNONYMS: Record<string, string> = { cream: "offwhite", ecru: "offwhite", ivory: "offwhite", bone: "offwhite", washed: "wash" }
+const COLOR_SYNONYMS: Record<string, string> = {
+  cream: "offwhite",
+  ecru: "offwhite",
+  ivory: "offwhite",
+  bone: "offwhite",
+  washed: "wash",
+}
 
 // Color words, so "chocolate brown" matches "brown" but "khaki" does not match "brown".
-export const colorWords = (color: string | undefined): Set<string> =>
+const colorWords = (color: string | undefined): Set<string> =>
   new Set(
     norm(color ?? "")
       .replace(/\boff white\b/g, "offwhite")
@@ -109,7 +140,7 @@ export const colorWords = (color: string | undefined): Set<string> =>
   )
 
 // Same color: the same family where both have one, and at least half the words of the shorter name shared.
-export function colorMatch(a: string | undefined, b: string | undefined): boolean {
+function colorMatch(a: string | undefined, b: string | undefined): boolean {
   if (!a || !b) return true
   const fa = colorFamily(a)
   const fb = colorFamily(b)
@@ -121,11 +152,21 @@ export function colorMatch(a: string | undefined, b: string | undefined): boolea
   // "gold acid wash" against "acid washed brass": each side names a different metal or color.
   const onlyA = [...wa].filter((w) => !wb.has(w) && isColorWord(w))
   const onlyB = [...wb].filter((w) => !wa.has(w) && isColorWord(w))
-  return !onlyA.length || !onlyB.length || onlyA.some((x) => onlyB.some((y) => colorFamily(x) && colorFamily(x) === colorFamily(y)))
+  return (
+    !onlyA.length ||
+    !onlyB.length ||
+    onlyA.some((x) => onlyB.some((y) => colorFamily(x) && colorFamily(x) === colorFamily(y)))
+  )
 }
 
 const METALS = new Set(["gold", "brass", "silver", "copper", "bronze", "steel", "onyx", "offwhite"])
 const isColorWord = (w: string) => METALS.has(w) || colorFamily(w) !== null
 
-export const sizeKey = (size: string | undefined): string | undefined =>
-  size ? norm(size).replace(/^waist /, "").replace(/^(us|it|eu|fr|jp) /, "$1") : undefined
+const sizeKey = (size: string | undefined): string | undefined =>
+  size
+    ? norm(size)
+        .replace(/^waist /, "")
+        .replace(/^(us|it|eu|fr|jp) /, "$1")
+    : undefined
+
+export { type Status, type Piece, FIELDS, piece, fileName, brandKey, nameTokens, colorWords, colorMatch, sizeKey }

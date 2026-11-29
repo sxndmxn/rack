@@ -5,6 +5,7 @@ import { spawn } from "node:child_process"
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { DATA, PUBLIC } from "./commands.ts"
+import { print } from "./out.ts"
 
 const RACK = resolve(import.meta.dirname, "bin/rack.ts")
 const LOG = resolve(DATA, "refresh.log")
@@ -33,10 +34,10 @@ const count = (file: string, key: string): number | null => {
   return Array.isArray(value) ? value.length : null
 }
 
-export async function refresh() {
+async function refresh() {
   mkdirSync(DATA, { recursive: true })
   writeFileSync(LOG, `rack refresh ${new Date().toISOString()}\n`)
-  console.log(`Refreshing Rack. The first run takes a while. Full output: ${LOG}`)
+  print(`Refreshing Rack. The first run takes a while. Full output: ${LOG}`)
   for (const [i, step] of STEPS.entries()) {
     const start = Date.now()
     appendFileSync(LOG, `\n== rack ${step.args.join(" ")}\n`)
@@ -44,14 +45,20 @@ export async function refresh() {
     const secs = Math.round((Date.now() - start) / 1000)
     if (code !== 0) {
       const tail = readFileSync(LOG, "utf8").trimEnd().split("\n").slice(-15).join("\n")
-      console.log(`${i + 1}/${STEPS.length} ${step.what}: failed after ${secs} s.\n\n${tail}\n\nFix the problem above, then run: just rack refresh`)
+      print(
+        `${i + 1}/${STEPS.length} ${step.what}: failed after ${secs} s.\n\n${tail}\n\nFix the problem above, then run: just rack refresh`,
+      )
       process.exitCode = 1
       return
     }
-    console.log(`${i + 1}/${STEPS.length} ${step.what}: done in ${secs} s.`)
+    print(`${i + 1}/${STEPS.length} ${step.what}: done in ${secs} s.`)
   }
   const pieces = count(resolve(PUBLIC, "wardrobe.json"), "pieces")
   const ranked = count(resolve(PUBLIC, "foryou.json"), "items")
   const scored = count(resolve(PUBLIC, "brands.json"), "brands")
-  console.log(`Rack is ready: ${pieces ?? 0} pieces in your wardrobe, ${scored ?? 0} brands scored, ${ranked ?? 0} pieces in For you. Run: just dev`)
+  print(
+    `Rack is ready: ${pieces ?? 0} pieces in your wardrobe, ${scored ?? 0} brands scored, ${ranked ?? 0} pieces in For you. Run: just dev`,
+  )
 }
+
+export { refresh }

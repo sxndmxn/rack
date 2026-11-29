@@ -4,10 +4,15 @@
 
 import { colorFamily, fabricFamily, garment, kind, silhouettes, tier } from "./classify.ts"
 
-export type FeatureSource = { name: string; price?: number | undefined; fabric?: string | null | undefined; origin?: string | null | undefined }
-export type Vector = Map<string, number>
+type FeatureSource = {
+  name: string
+  price?: number | undefined
+  fabric?: string | null | undefined
+  origin?: string | null | undefined
+}
+type Vector = Map<string, number>
 
-export function features(p: FeatureSource): string[] {
+function features(p: FeatureSource): string[] {
   const k = kind(p.name)
   const out = [`kind:${k}`]
   const g = garment(p.name)
@@ -24,20 +29,20 @@ export function features(p: FeatureSource): string[] {
 }
 
 // Shares: each feature's count divided by the number of pieces, so brands with 10 or 120 listings compare fairly.
-export function vector(sources: FeatureSource[], weight = 1): Vector {
+function vector(sources: FeatureSource[], weight = 1): Vector {
   const v: Vector = new Map()
   if (!sources.length) return v
   for (const s of sources) for (const f of features(s)) v.set(f, (v.get(f) ?? 0) + weight / sources.length)
   return v
 }
 
-export function add(a: Vector, b: Vector): Vector {
+function add(a: Vector, b: Vector): Vector {
   const out = new Map(a)
   for (const [f, w] of b) out.set(f, (out.get(f) ?? 0) + w)
   return out
 }
 
-export function cosine(a: Vector, b: Vector): number {
+function cosine(a: Vector, b: Vector): number {
   let dot = 0
   let na = 0
   let nb = 0
@@ -63,7 +68,7 @@ const LABELS: Record<string, string> = {
   "tier:over-1500": "over $1,500",
 }
 
-export const label = (feature: string): string => {
+const label = (feature: string): string => {
   if (LABELS[feature]) return LABELS[feature]
   const [group, value] = feature.split(":")
   if (group === "cut") return `${value} cut`
@@ -72,7 +77,7 @@ export const label = (feature: string): string => {
 }
 
 // The features that set this brand apart in your direction: above the average brand, and present in your wardrobe.
-export function reasons(wardrobe: Vector, brand: Vector, average: Vector, count = 3): string[] {
+function reasons(wardrobe: Vector, brand: Vector, average: Vector, count = 3): string[] {
   return [...brand.entries()]
     .map(([f, w]) => [f, (w - (average.get(f) ?? 0)) * (wardrobe.get(f) ?? 0)] as const)
     .filter(([, w]) => w > 0)
@@ -81,8 +86,8 @@ export function reasons(wardrobe: Vector, brand: Vector, average: Vector, count 
     .map(([f]) => label(f))
 }
 
-export type BrandInput = { name: string; slug: string; listings: FeatureSource[]; firstSeen: string }
-export type BrandScore = {
+type BrandInput = { name: string; slug: string; listings: FeatureSource[]; firstSeen: string }
+type BrandScore = {
   name: string
   slug: string
   score: number
@@ -95,7 +100,7 @@ export type BrandScore = {
 }
 
 // Inverse brand frequency: a feature most brands share (black, $300–700) says little about fit to your taste.
-export function idf(brands: Vector[]): Map<string, number> {
+function idf(brands: Vector[]): Map<string, number> {
   const df = new Map<string, number>()
   for (const v of brands) for (const f of v.keys()) df.set(f, (df.get(f) ?? 0) + 1)
   return new Map([...df].map(([f, n]) => [f, Math.log((1 + brands.length) / (1 + n)) + 1]))
@@ -103,7 +108,7 @@ export function idf(brands: Vector[]): Map<string, number> {
 
 const weigh = (v: Vector, w: Map<string, number>): Vector => new Map([...v].map(([f, x]) => [f, x * (w.get(f) ?? 1)]))
 
-export function scoreBrands(options: {
+function scoreBrands(options: {
   wardrobe: Vector
   brands: BrandInput[]
   owned: Set<string>
@@ -121,7 +126,8 @@ export function scoreBrands(options: {
   const weights_ = idf(eligible.map((e) => e.v))
   const mine = weigh(wardrobe, weights_)
   const average: Vector = new Map()
-  for (const { v } of eligible) for (const [f, x] of weigh(v, weights_)) average.set(f, (average.get(f) ?? 0) + x / eligible.length)
+  for (const { v } of eligible)
+    for (const [f, x] of weigh(v, weights_)) average.set(f, (average.get(f) ?? 0) + x / eligible.length)
   return eligible
     .map(({ b, v: raw }) => {
       const v = weigh(raw, weights_)
@@ -141,4 +147,19 @@ export function scoreBrands(options: {
       }
     })
     .sort((a, b) => b.score - a.score)
+}
+
+export {
+  type FeatureSource,
+  type Vector,
+  features,
+  vector,
+  add,
+  cosine,
+  label,
+  reasons,
+  type BrandInput,
+  type BrandScore,
+  idf,
+  scoreBrands,
 }

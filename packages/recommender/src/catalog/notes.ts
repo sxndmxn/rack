@@ -8,7 +8,7 @@ import { FIELDS, fileName, type Piece, type Status } from "./piece.ts"
 
 const scalar = (v: string | number): string => (typeof v === "number" ? String(v) : JSON.stringify(v))
 
-export function toNote(p: Piece, body: string): string {
+function toNote(p: Piece, body: string): string {
   const lines = ["---"]
   for (const key of FIELDS) {
     const value = p[key]
@@ -35,7 +35,7 @@ const parseScalar = (raw: string): string | number => {
   return v
 }
 
-export function fromNote(text: string): { fields: Record<string, unknown>; body: string } {
+function fromNote(text: string): { fields: Record<string, unknown>; body: string } {
   const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
   if (!m) return { fields: {}, body: text }
   const fields: Record<string, unknown> = {}
@@ -65,7 +65,9 @@ export function fromNote(text: string): { fields: Record<string, unknown>; body:
     }
     const nested = line.match(/^\s+([\w-]+):\s*(.+)$/)
     if (nested) {
-      const map = (fields[current] && typeof fields[current] === "object" && !Array.isArray(fields[current]) ? fields[current] : {}) as Record<string, unknown>
+      const map = (
+        fields[current] && typeof fields[current] === "object" && !Array.isArray(fields[current]) ? fields[current] : {}
+      ) as Record<string, unknown>
       map[nested[1] ?? ""] = parseScalar(nested[2] ?? "")
       fields[current] = map
     }
@@ -75,8 +77,9 @@ export function fromNote(text: string): { fields: Record<string, unknown>; body:
 
 const STATUSES: Status[] = ["owned", "returned", "sold", "check"]
 
-export function pieceOf(fields: Record<string, unknown>, body: string): Piece | null {
-  const str = (k: string) => (typeof fields[k] === "string" || typeof fields[k] === "number" ? String(fields[k]) : undefined)
+function pieceOf(fields: Record<string, unknown>, body: string): Piece | null {
+  const str = (k: string) =>
+    typeof fields[k] === "string" || typeof fields[k] === "number" ? String(fields[k]) : undefined
   const num = (k: string) => (typeof fields[k] === "number" ? (fields[k] as number) : undefined)
   const list = (k: string) => (Array.isArray(fields[k]) ? (fields[k] as unknown[]).map(String) : undefined)
   const brand = str("brand")
@@ -101,14 +104,15 @@ export function pieceOf(fields: Record<string, unknown>, body: string): Piece | 
   }
   const tags = list("tags")
   if (tags?.length) p.tags = tags
-  if (fields.measurements && typeof fields.measurements === "object") p.measurements = fields.measurements as NonNullable<Piece["measurements"]>
+  if (fields.measurements && typeof fields.measurements === "object")
+    p.measurements = fields.measurements as NonNullable<Piece["measurements"]>
   if (body.trim()) p.notes = body.trim()
   return p
 }
 
-export type Entry = { file: string; piece: Piece; body: string }
+type Entry = { file: string; piece: Piece; body: string }
 
-export function readCatalog(dir: string): Entry[] {
+function readCatalog(dir: string): Entry[] {
   if (!existsSync(dir)) return []
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
@@ -121,7 +125,10 @@ export function readCatalog(dir: string): Entry[] {
 
 // Writes each piece to its note. A note that exists keeps its body and every field it already has;
 // missing fields and new sources are added.
-export function writeCatalog(dir: string, pieces: { file?: string; piece: Piece }[]): { created: string[]; updated: string[] } {
+function writeCatalog(
+  dir: string,
+  pieces: { file?: string; piece: Piece }[],
+): { created: string[]; updated: string[] } {
   mkdirSync(dir, { recursive: true })
   const existing = new Map(readCatalog(dir).map((e) => [e.file, e]))
   const created: string[] = []
@@ -146,4 +153,10 @@ export function writeCatalog(dir: string, pieces: { file?: string; piece: Piece 
 }
 
 const dropEmpty = (p: Piece): Partial<Piece> =>
-  Object.fromEntries(Object.entries(p).filter(([k, v]) => k !== "notes" && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)))
+  Object.fromEntries(
+    Object.entries(p).filter(
+      ([k, v]) => k !== "notes" && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length),
+    ),
+  )
+
+export { toNote, fromNote, pieceOf, type Entry, readCatalog, writeCatalog }

@@ -8,13 +8,11 @@ import { KINDS, type Kind } from "./classify.ts"
 
 import type { Measures } from "./measures.ts"
 
-export { METRICS, type Measures, type Metric } from "./measures.ts"
+type BodyMetric = "waist" | "hip" | "chest" | "shoulder" | "inseam" | "arm"
 
-export type BodyMetric = "waist" | "hip" | "chest" | "shoulder" | "inseam" | "arm"
+type Gender = "men" | "women"
 
-export type Gender = "men" | "women"
-
-export type Profile = {
+type Profile = {
   // Which SSENSE department to read: listings, product pages, designers and recommendations. Default "men".
   gender: Gender
   vault: string
@@ -32,17 +30,19 @@ export type Profile = {
   weights: { attribute: number; corec: number }
 }
 
-export const root = resolve(import.meta.dirname, "../../..")
+const root = resolve(import.meta.dirname, "../../..")
 
 const expand = (path: string) => (path.startsWith("~/") ? resolve(homedir(), path.slice(2)) : resolve(root, path))
 
-export function loadProfile(): Profile {
+function loadProfile(): Profile {
   const file = process.env.RACK_PROFILE ?? resolve(root, "profile.json")
   if (!existsSync(file)) {
     throw new Error(`No profile at ${file}. Copy profile.example.json to profile.json and fill it in.`)
   }
   const p = JSON.parse(readFileSync(file, "utf8")) as Partial<Profile>
-  const missing = (["vault", "seasons", "skip", "sizes", "garment", "brands", "weights"] as const).filter((k) => p[k] === undefined)
+  const missing = (["vault", "seasons", "skip", "sizes", "garment", "brands", "weights"] as const).filter(
+    (k) => p[k] === undefined,
+  )
   if (missing.length) throw new Error(`profile.json is missing: ${missing.join(", ")}`)
   for (const k of Object.keys(p.sizes ?? {})) {
     if (!KINDS.includes(k as Kind)) throw new Error(`profile.json sizes: unknown kind "${k}". Use: ${KINDS.join(", ")}`)
@@ -60,3 +60,6 @@ export function loadProfile(): Profile {
   if (gender !== "men" && gender !== "women") throw new Error(`profile.json gender: "${gender}". Use "men" or "women".`)
   return { ...(p as Profile), gender, vault: expand(p.vault as string) }
 }
+
+export { METRICS, type Measures, type Metric } from "./measures.ts"
+export { type BodyMetric, type Gender, type Profile, root, loadProfile }

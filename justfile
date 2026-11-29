@@ -33,6 +33,18 @@ kit:
 typecheck:
     bun run typecheck
 
+# Format every file with bun fmt (settings in bunfig.toml)
+fmt:
+    bun fmt
+
+# Fail when a file is not formatted
+fmt-check:
+    bun fmt --check
+
+# oxlint (.oxlintrc.json): no console calls, and every export at the bottom of its file
+lint:
+    bunx oxlint
+
 # Fail on effects: derive values during render, and put side effects in event handlers or component callbacks
 no-effects:
     ! rg -n 'use(Layout|Insertion)?Effect\b' apps packages --glob '!**/node_modules/**'
@@ -47,4 +59,4 @@ rack-clean:
     ! fd -e css . apps/rack/src | rg .
 
 # Everything an agent or a person runs before a commit
-check: typecheck no-effects contract rack-clean
+check: typecheck lint fmt-check no-effects contract rack-clean

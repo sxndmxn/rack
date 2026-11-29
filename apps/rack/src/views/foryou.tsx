@@ -18,7 +18,11 @@ const KINDS: { value: Kind; label: string }[] = [
 ]
 
 // "fits" = chosen by measurement; "no data" = SSENSE lists no measurements, so the size matches your usual label.
-const VERDICT: Record<ForYouItem["verdict"], string> = { fits: "FITS YOU", "no data": "YOUR USUAL SIZE", check: "CHECK FIT" }
+const VERDICT: Record<ForYouItem["verdict"], string> = {
+  fits: "FITS YOU",
+  "no data": "YOUR USUAL SIZE",
+  check: "CHECK FIT",
+}
 
 const KIND_LABEL: Record<ForYouItem["kind"], string> = {
   bottom: "Bottom",
@@ -32,8 +36,19 @@ const KIND_LABEL: Record<ForYouItem["kind"], string> = {
 // Card contract, link card: the whole card opens the SSENSE page in a new tab.
 function Card({ item, priority }: { item: ForYouItem; priority: boolean }) {
   return (
-    <a href={item.url} target="_blank" rel="noreferrer" aria-label={`${item.brand} ${item.name}, size ${item.size} (opens SSENSE in a new tab)`}>
-      <img src={item.image} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} draggable={false} />
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${item.brand} ${item.name}, size ${item.size} (opens SSENSE in a new tab)`}
+    >
+      <img
+        src={item.image}
+        alt=""
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        draggable={false}
+      />
       <b translate="no">{item.brand}</b>
       <span translate="no">{item.name}</span>
       <span>
@@ -49,12 +64,18 @@ function Card({ item, priority }: { item: ForYouItem; priority: boolean }) {
 }
 
 function ForYou() {
-  const [kind, setKind] = useState<Kind>(() => readParam("kind", KINDS.map((k) => k.value)))
+  const [kind, setKind] = useState<Kind>(() =>
+    readParam(
+      "kind",
+      KINDS.map((k) => k.value),
+    ),
+  )
   const items = foryou?.items ?? []
   const shown = items.filter((i) => kind === "all" || i.kind === kind)
-  const options = KINDS.map((k) => ({ ...k, count: k.value === "all" ? items.length : items.filter((i) => i.kind === k.value).length })).filter(
-    (k) => k.value === "all" || k.count,
-  )
+  const options = KINDS.map((k) => ({
+    ...k,
+    count: k.value === "all" ? items.length : items.filter((i) => i.kind === k.value).length,
+  })).filter((k) => k.value === "all" || k.count)
   const chooseKind = (next: Kind) => {
     setKind(next)
     writeParams({ kind: next })
@@ -63,7 +84,10 @@ function ForYou() {
     <>
       <search>
         <Filter label="Kind" options={options} value={kind} onValueChange={chooseKind} />
-        <p>Ranked by brand score (50 %), closeness to your wardrobe (30 %) and discount (20 %). Each card opens SSENSE in a new tab.</p>
+        <p>
+          Ranked by brand score (50 %), closeness to your wardrobe (30 %) and discount (20 %). Each card opens SSENSE in
+          a new tab.
+        </p>
       </search>
       <main id="content" tabIndex={-1}>
         {shown.length ? (

@@ -21,10 +21,16 @@ const PAGES: { value: Page; label: string; count: number | null }[] = [
 const many = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`
 
 const META: Record<Page, string> = {
-  foryou: foryou ? `${many(foryou.items.length, "piece")} in your size · checked ${checkedLabel(foryou.checkedAt)} · USD` : "not ranked yet",
+  foryou: foryou
+    ? `${many(foryou.items.length, "piece")} in your size · checked ${checkedLabel(foryou.checkedAt)} · USD`
+    : "not ranked yet",
   picks: `${many(picks.items.length, "piece")} · checked ${checkedLabel(picks.checkedAt)} · USD`,
-  wardrobe: catalog?.builtAt ? `${many(owned.length, "piece")} · built ${checkedLabel(catalog.builtAt)}` : "no catalog yet",
-  brands: brands ? `${many(brands.brands.length, "designer")} · scored ${checkedLabel(brands.builtAt)}` : "not scored yet",
+  wardrobe: catalog?.builtAt
+    ? `${many(owned.length, "piece")} · built ${checkedLabel(catalog.builtAt)}`
+    : "no catalog yet",
+  brands: brands
+    ? `${many(brands.brands.length, "designer")} · scored ${checkedLabel(brands.builtAt)}`
+    : "not scored yet",
 }
 
 const HOME = location.pathname
@@ -34,7 +40,12 @@ const hrefFor = (page: Page) => (page === "foryou" ? HOME : `${HOME}?view=${page
 const firstPage = (): Page => {
   const params = new URLSearchParams(location.search)
   const oldPicksLink = !params.has("view") && ["piece", "type", "sort"].some((key) => params.has(key))
-  return oldPicksLink ? "picks" : readParam("view", PAGES.map((p) => p.value))
+  return oldPicksLink
+    ? "picks"
+    : readParam(
+        "view",
+        PAGES.map((p) => p.value),
+      )
 }
 
 function App() {
@@ -55,7 +66,12 @@ function App() {
         <h1>Rack</h1>
         <nav aria-label="Views">
           {PAGES.map((p) => (
-            <a key={p.value} href={hrefFor(p.value)} aria-current={p.value === page ? "page" : undefined} onClick={go(p.value)}>
+            <a
+              key={p.value}
+              href={hrefFor(p.value)}
+              aria-current={p.value === page ? "page" : undefined}
+              onClick={go(p.value)}
+            >
               {p.label}
               {p.count === null ? null : <small>{pad2(p.count)}</small>}
             </a>

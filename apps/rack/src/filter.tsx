@@ -2,11 +2,7 @@
 
 import { pad2 } from "./format"
 import { Field, FieldLabel } from "@ui-sdk/react/field"
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control"
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control"
 
 type FilterOption<T extends string> = { value: T; label: string; count?: number }
 
@@ -39,5 +35,4 @@ function Filter<T extends string>({ label, options, value, onValueChange }: Filt
   )
 }
 
-export { Filter }
-export type { FilterOption }
+export { Filter, type FilterOption }

@@ -38,22 +38,22 @@ for (const pkg of packages) {
     for (const prelude of preludes(readFileSync(file, "utf8"))) {
       const withoutStrings = prelude.replace(/"[^"]*"|'[^']*'/g, '""')
       if (/(^|[\s,>+~(])\.[a-zA-Z_-]/.test(withoutStrings)) {
-        console.error(`${pkg}: class selector in ${file.replace(root, "")}: ${prelude}`)
+        process.stderr.write(`${pkg}: class selector in ${file.replace(root, "")}: ${prelude}\n`)
         failures++
       }
       for (const [, slot] of prelude.matchAll(/data-slot="([a-z-]+)"/g)) {
         if (!known.has(slot)) {
-          console.error(`${pkg}: unknown slot "${slot}" in ${file.replace(root, "")}`)
+          process.stderr.write(`${pkg}: unknown slot "${slot}" in ${file.replace(root, "")}\n`)
           failures++
         }
         styled.add(slot)
       }
     }
   }
-  console.log(`${pkg}: ${styled.size} UI SDK slots styled`)
+  process.stdout.write(`${pkg}: ${styled.size} UI SDK slots styled\n`)
 }
 if (!packages.length) {
-  console.error("No style packages found in packages/style-*")
+  process.stderr.write("No style packages found in packages/style-*\n")
   failures++
 }
 process.exitCode = failures ? 1 : 0
