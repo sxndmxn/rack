@@ -282,11 +282,13 @@ function rank() {
   if (only && !KINDS.includes(only as (typeof KINDS)[number]))
     throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
   const brandRe = brand ? new RegExp(brand, "i") : null
-  const { profile, v } = wardrobeVector()
+  const { profile, pieces, v } = wardrobeVector()
+  // Pieces you own drop out. An order SKU is the 13-character product code plus two size digits.
+  const ownedCodes = new Set(pieces.flatMap((p) => (p.sku ? [p.sku.slice(0, 13)] : [])))
   const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
   const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
   const rows = data.candidates
-    .filter((c) => !c.error)
+    .filter((c) => !c.error && !ownedCodes.has(c.sku))
     .map((c) => {
       const k = kind(c.name)
       const fit = bestFit(c.sizes ?? [], k, profile, {
