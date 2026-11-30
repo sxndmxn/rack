@@ -55,6 +55,17 @@ function loadProfile(): Profile {
     (k) => p[k] === undefined,
   )
   if (missing.length) throw new Error(`profile.json is missing: ${missing.join(", ")}`)
+  if (typeof p.skip !== "string") throw new Error("profile.json skip must be a regular expression.")
+  try {
+    new RegExp(p.skip, "i")
+  } catch {
+    throw new Error("Use a valid regular expression for profile.json skip.")
+  }
+  if (
+    !p.weights ||
+    [p.weights.attribute, p.weights.corec, p.weights.story ?? 0].some((n) => !Number.isFinite(n) || n < 0)
+  )
+    throw new Error("Use finite, nonnegative numbers for the brand weights.")
   for (const k of Object.keys(p.sizes ?? {})) {
     if (!KINDS.includes(k as Kind)) throw new Error(`profile.json sizes: unknown kind "${k}". Use: ${KINDS.join(", ")}`)
   }

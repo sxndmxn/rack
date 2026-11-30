@@ -5,9 +5,8 @@ import { FIELDS, type Piece } from "./piece.ts"
 const COLUMNS = [...FIELDS, "notes"] as const
 
 const cell = (v: unknown): string => {
-  const s =
-    v === undefined ? "" : Array.isArray(v) ? v.join("; ") : typeof v === "object" ? JSON.stringify(v) : String(v)
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  const s = v == null ? "" : Array.isArray(v) ? v.join("; ") : typeof v === "object" ? JSON.stringify(v) : String(v)
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 const toCsv = (pieces: Piece[]): string =>
@@ -18,7 +17,7 @@ function parseCsv(text: string): string[][] {
   let row: string[] = []
   let field = ""
   let quoted = false
-  for (let i = 0; i < text.length; i++) {
+  for (let i = text.startsWith("\uFEFF") ? 1 : 0; i < text.length; i++) {
     const c = text[i]
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') {

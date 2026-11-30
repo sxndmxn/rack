@@ -44,7 +44,7 @@ Read these before you change any UI in this repo.
 
 1. `docs/markup.md`, the markup contract. Apps write semantic HTML and UI SDK parts only: no `className`, no `style`, no invented `data-*` attributes and no CSS files. All styling lives in `packages/style-*`, which target the contract only. Read "Change the look" in `README.md`.
 2. `docs/web-interface-guidelines.md`: Vercel's Web Interface Guidelines. Follow every MUST and NEVER.
-3. UI SDK: read `node_modules/@ui-sdk/react/docs/llms.txt`, then only the component pages you use. Import each component from its own entry. Never hand-write `role=` markup for a component UI SDK ships.
+3. UI SDK: read `apps/rack/node_modules/@ui-sdk/react/docs/llms.txt`, then only the component pages you use. Import each component from its own entry. Never hand-write `role=` markup for a component UI SDK ships.
 
 No `useEffect`, `useLayoutEffect` or `useInsertionEffect`. Derive values during render. Put side effects in event handlers or in component callbacks such as `onOpenChange`. Run one-time setup at module level. `just no-effects` fails when an effect appears. This follows Vercel's React rules `rerender-derived-state-no-effect` and `rerender-move-effect-to-event`.
 

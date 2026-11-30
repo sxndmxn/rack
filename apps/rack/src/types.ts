@@ -1,4 +1,4 @@
-type Section = "bottoms" | "shoes" | "outerwear" | "tops"
+type Section = "bottoms" | "shoes" | "outerwear" | "tops" | "one-pieces"
 
 type Measurements = Record<string, number>
 
@@ -29,14 +29,14 @@ type Item = {
   features: string[]
   model: string | null
   images: string[]
-  price: { now: number; regular: number; unchecked?: boolean }
+  price: { now: number | null; regular: number | null; unchecked?: boolean }
   sizes: SizeRow[]
 }
 
 type Ref = {
   label: string
-  path: string
-  size: string
+  path?: string
+  size?: string
   source: string
   sections: Section[]
   compare: string[]

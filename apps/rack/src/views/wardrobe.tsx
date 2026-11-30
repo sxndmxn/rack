@@ -1,9 +1,9 @@
 import type { CatalogPiece } from "@micro/recommender/catalog"
-import { piecesFromText, toCsv, toJson } from "@micro/recommender/catalog"
+import { webUrl, toCsv, toJson } from "@micro/recommender/catalog"
 import { createDialogController, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog"
 import { FileInput, FileInputTrigger } from "@ui-sdk/react/file-input"
-import { Fragment, type KeyboardEvent, useState } from "react"
-import { catalog, clearImport, type Imported, readImport, saveImport } from "../data"
+import { Fragment, type KeyboardEvent, useMemo, useState } from "react"
+import { catalog, clearImport, type Imported, importedFile, saveImport } from "../data"
 import { Pairs, SheetBar } from "../detail"
 import { badgeFor } from "../badge"
 import { colorOf, colorOptions, readColor } from "../color"
@@ -24,6 +24,9 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: "knit", label: "Knits" },
   { value: "outer", label: "Outerwear" },
   { value: "shoe", label: "Shoes" },
+  { value: "dress", label: "Dresses" },
+  { value: "jumpsuit", label: "Jumpsuits" },
+  { value: "bodysuit", label: "Bodysuits" },
   { value: "accessory", label: "Accessories" },
 ]
 
@@ -34,6 +37,9 @@ const LABEL: Record<CatalogPiece["kind"], string> = {
   knit: "Knit",
   outer: "Outerwear",
   shoe: "Shoes",
+  dress: "Dress",
+  jumpsuit: "Jumpsuit",
+  bodysuit: "Bodysuit",
   accessory: "Accessory",
 }
 
@@ -43,18 +49,27 @@ const clothOf = (piece: CatalogPiece) => fabricOf(piece.fabric, piece.name)
 const hueOf = (piece: CatalogPiece) => colorOf(piece.color, piece.name)
 
 // Card contract: a dialog trigger holding an optional image and one span per line (a button allows phrasing content only).
-function Card({ piece }: { piece: CatalogPiece }) {
+function Card({ piece, priority }: { piece: CatalogPiece; priority: boolean }) {
+  const photo = webUrl(piece.photo, true)
   const badge = badgeFor({ name: piece.name, color: piece.color ?? null, composition: piece.fabric ?? null })
   return (
     <>
-      {piece.photo ? <img src={piece.photo} alt="" loading="lazy" draggable={false} /> : null}
+      {photo ? (
+        <img
+          src={photo}
+          alt=""
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          draggable={false}
+        />
+      ) : null}
       <b translate="no">{piece.brand}</b>
       <span translate="no">{piece.name}</span>
       <span>{[piece.color, piece.size].filter(Boolean).join(" · ") || "--"}</span>
       <span>
         {[LABEL[piece.kind], fabricLabel(clothOf(piece)), piece.acquired].filter(Boolean).join(" · ").toUpperCase()}
       </span>
-      {piece.price ? (
+      {piece.price !== undefined ? (
         <span>
           <Price now={piece.price} regular={piece.regular ?? piece.price} />
         </span>
@@ -77,6 +92,8 @@ function PieceDetail({
   position: { index: number; total: number }
   onStep: (by: number) => void
 }) {
+  const url = webUrl(piece.url)
+  const photo = webUrl(piece.photo, true)
   const measures = Object.entries(piece.measurements ?? {}).filter(
     (entry): entry is [string, number] => entry[1] !== undefined,
   )
@@ -84,9 +101,7 @@ function PieceDetail({
     <>
       <SheetBar position={position} onStep={onStep} />
       <article>
-        <figure>
-          {piece.photo ? <img src={piece.photo} alt={`${piece.brand} ${piece.name}`} draggable={false} /> : null}
-        </figure>
+        <figure>{photo ? <img src={photo} alt={`${piece.brand} ${piece.name}`} draggable={false} /> : null}</figure>
         <section>
           <hgroup>
             <p translate="no">{piece.brand}</p>
@@ -95,7 +110,10 @@ function PieceDetail({
           <hr />
           <Pairs
             pairs={[
-              ["Paid", piece.price ? <Price now={piece.price} regular={piece.regular ?? piece.price} /> : "--"],
+              [
+                "Paid",
+                piece.price !== undefined ? <Price now={piece.price} regular={piece.regular ?? piece.price} /> : "--",
+              ],
               ["Size", piece.size ?? "--"],
               [
                 "Status",
@@ -116,9 +134,9 @@ function PieceDetail({
               ))}
             </aside>
           ) : null}
-          {piece.url ? (
+          {url ? (
             <p>
-              <a href={piece.url} target="_blank" rel="noreferrer" aria-label="Open product page (opens in a new tab)">
+              <a href={url} target="_blank" rel="noreferrer" aria-label="Open product page (opens in a new tab)">
                 Open product page <span aria-hidden="true">↗</span>
               </a>
             </p>
@@ -148,21 +166,29 @@ function PieceDetail({
   )
 }
 
-function Wardrobe() {
-  const [imported, setImported] = useState<Imported | null>(readImport)
-  const [kind, setKind] = useState<Kind>(() =>
-    readParam(
-      "kind",
-      KINDS.map((k) => k.value),
-    ),
+function Wardrobe({
+  imported,
+  pieces,
+  onImport,
+}: {
+  imported: Imported | null
+  pieces: CatalogPiece[]
+  onImport: (value: Imported | null) => void
+}) {
+  const kind = readParam(
+    "kind",
+    KINDS.map((k) => k.value),
   )
-  const [fabric, setFabric] = useState<FabricChoice>(readFabric)
-  const [color, setColor] = useState<string>(readColor)
+  const fabric = readFabric()
+  const color = readColor()
   const [error, setError] = useState<string | null>(null)
   const [sheet] = useState(() => createDialogController<CatalogPiece>())
-  // Returned and sold pieces stay in the catalog notes as history, but they are not in the wardrobe.
-  const pieces = (imported?.pieces ?? catalog?.pieces ?? []).filter(
-    (p) => p.status !== "returned" && p.status !== "sold",
+  const exports = useMemo(
+    () => ({
+      json: download("application/json", toJson(pieces)),
+      csv: download("text/csv", toCsv(pieces)),
+    }),
+    [pieces],
   )
   const shown = pieces.filter(
     (p) =>
@@ -176,17 +202,14 @@ function Wardrobe() {
   })).filter((k) => k.value === "all" || k.count)
 
   const chooseKind = (next: Kind) => {
-    setKind(next)
     writeParams({ kind: next })
   }
 
   const chooseColor = (next: string) => {
-    setColor(next)
     writeParams({ color: next })
   }
 
   const chooseFabric = (next: FabricChoice) => {
-    setFabric(next)
     writeParams({ fabric: next })
   }
 
@@ -206,13 +229,14 @@ function Wardrobe() {
   const importFile = async (file: File | undefined) => {
     if (!file) return
     try {
-      const list = piecesFromText(await file.text(), file.name.toLowerCase().endsWith(".csv") ? "csv" : "json")
-      const value: Imported = {
-        name: file.name,
-        pieces: list.map((p, i) => ({ id: `${i}-${p.brand}-${p.name}`, ...p })),
-      }
+      const value = importedFile(
+        file.name,
+        await file.text(),
+        file.name.toLowerCase().endsWith(".csv") ? "csv" : "json",
+      )
       saveImport(value)
-      setImported(value)
+      onImport(value)
+      writeParams({ kind: null, color: null, fabric: null }, true)
       setError(null)
     } catch (e) {
       setError(`Could not read ${file.name}: ${e instanceof Error ? e.message : String(e)}`)
@@ -221,7 +245,9 @@ function Wardrobe() {
 
   const showCatalog = () => {
     clearImport()
-    setImported(null)
+    onImport(null)
+    writeParams({ kind: null, color: null, fabric: null }, true)
+    setError(null)
   }
 
   return (
@@ -242,12 +268,12 @@ function Wardrobe() {
             </FileInput>
           </li>
           <li>
-            <a href={download("application/json", toJson(pieces))} download="wardrobe.json">
+            <a href={exports.json} download="wardrobe.json">
               Export JSON
             </a>
           </li>
           <li>
-            <a href={download("text/csv", toCsv(pieces))} download="wardrobe.csv">
+            <a href={exports.csv} download="wardrobe.csv">
               Export CSV
             </a>
           </li>
@@ -271,10 +297,10 @@ function Wardrobe() {
       <main id="content" tabIndex={-1}>
         {shown.length ? (
           <ul>
-            {shown.map((piece) => (
+            {shown.map((piece, index) => (
               <li key={piece.id}>
                 <DialogTrigger controller={sheet} payload={piece}>
-                  <Card piece={piece} />
+                  <Card piece={piece} priority={index < 10} />
                 </DialogTrigger>
               </li>
             ))}

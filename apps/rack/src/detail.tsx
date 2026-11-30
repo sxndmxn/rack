@@ -32,13 +32,13 @@ function SheetBar({ position, onStep }: { position: { index: number; total: numb
   return (
     <header>
       <nav aria-label="Pieces">
-        <button type="button" onClick={() => onStep(-1)} aria-label="Previous piece">
+        <button type="button" disabled={position.total < 2} onClick={() => onStep(-1)} aria-label="Previous piece">
           {"<"}
         </button>
         <output>
           {pad2(position.index + 1)}/{pad2(position.total)}
         </output>
-        <button type="button" onClick={() => onStep(1)} aria-label="Next piece">
+        <button type="button" disabled={position.total < 2} onClick={() => onStep(1)} aria-label="Next piece">
           {">"}
         </button>
       </nav>

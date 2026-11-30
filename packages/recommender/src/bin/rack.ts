@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // rack: wardrobe catalog, fit and brand scorer for SSENSE. Run `rack help` for the commands.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { extname, resolve } from "node:path"
 import { fromExport, fromMarkdown, fromOrders, ordersFromText } from "../catalog/importers.ts"
 import { mergeAll, same } from "../catalog/merge.ts"
 import { BASE, BASE_FILE } from "../catalog/base.ts"
 import { readCatalog, writeCatalog } from "../catalog/notes.ts"
 import { fileName, type Piece } from "../catalog/piece.ts"
-import { type CatalogFile, type CatalogPiece, toCsv, toJson } from "../catalog/exchange.ts"
+import { type CatalogFile, type CatalogPiece, toCsv, toJson, webUrl } from "../catalog/exchange.ts"
 import { loadProfile } from "../profile.ts"
 import { brands, DATA, PUBLIC, rank, save, scan, wishlist } from "../commands.ts"
 import { pull } from "../pull.ts"
@@ -160,23 +160,31 @@ function catalogImport() {
   }
 }
 
-// Writes Rack's copy of the catalog. Local photo files are copied next to it, so the browser can load them.
-function catalogBuild() {
-  const profile = loadProfile()
+// Exports use the same photo URLs as Rack. Only a build copies local images.
+function catalogPieces(copyPhotos: boolean): CatalogPiece[] {
   const photos = resolve(PUBLIC, "photos")
-  mkdirSync(photos, { recursive: true })
-  const pieces = readCatalog(profile.vault).map((e) => {
-    const id = e.file.replace(/\.md$/, "")
-    const piece: CatalogPiece = { id, ...e.piece }
-    if (piece.photo && !/^https?:/.test(piece.photo)) {
-      if (existsSync(piece.photo)) {
-        const name = `${id.replace(/[^\w-]+/g, "-").toLowerCase()}${extname(piece.photo)}`
-        copyFileSync(piece.photo, resolve(photos, name))
-        piece.photo = `/data/photos/${name}`
-      } else delete piece.photo
+  if (copyPhotos) mkdirSync(photos, { recursive: true })
+  return readCatalog(loadProfile().vault).map((entry) => {
+    const id = entry.file.replace(/\.md$/, "")
+    const p: CatalogPiece = { ...entry.piece, id }
+    if (p.url) {
+      const url = webUrl(p.url)
+      if (url) p.url = url
+      else delete p.url
     }
-    return piece
+    if (p.photo && !webUrl(p.photo, true)) {
+      if (!URL.canParse(p.photo) && existsSync(p.photo) && statSync(p.photo, { throwIfNoEntry: false })?.isFile()) {
+        const name = `${id.replace(/[^\w-]+/g, "-").toLowerCase()}${extname(p.photo)}`
+        if (copyPhotos) copyFileSync(p.photo, resolve(photos, name))
+        p.photo = `/data/photos/${encodeURIComponent(name)}`
+      } else delete p.photo
+    }
+    return p
   })
+}
+
+function catalogBuild() {
+  const pieces = catalogPieces(true)
   save(resolve(PUBLIC, "wardrobe.json"), { builtAt: new Date().toISOString(), pieces } satisfies CatalogFile)
   print(
     `${pieces.length} pieces → apps/rack/public/data/wardrobe.json (${pieces.filter((p) => p.photo).length} with photos)`,
@@ -184,7 +192,7 @@ function catalogBuild() {
 }
 
 function catalogExport() {
-  const pieces = readCatalog(loadProfile().vault).map((e) => e.piece)
+  const pieces = catalogPieces(false).map(({ id: _id, ...p }) => p)
   process.stdout.write(flag("--csv") ? toCsv(pieces) : toJson(pieces))
 }
 

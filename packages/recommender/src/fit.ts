@@ -16,18 +16,19 @@ type Fit = {
 }
 
 // Circumference ease (cm) each kind adds over the body, and shoulder room. Override in profile.ease.
-const EASE: Record<Kind, Measures> = {
+const EASE: Partial<Record<Kind, Measures>> = {
   bottom: { waist: 2 },
   tee: { chest: 12, shoulder: 2 },
   shirt: { chest: 14, shoulder: 2 },
   knit: { chest: 16, shoulder: 2 },
   outer: { chest: 22, shoulder: 4 },
-  shoe: {},
-  accessory: {},
 }
 
 const PRIMARY: Partial<Record<Kind, Metric>> = {
   bottom: "waist",
+  dress: "chest",
+  jumpsuit: "chest",
+  bodysuit: "chest",
   tee: "chest",
   shirt: "chest",
   knit: "chest",
@@ -36,6 +37,9 @@ const PRIMARY: Partial<Record<Kind, Metric>> = {
 // Fit metrics choose the size. The rest (inseam, hem, length, sleeve) are the cut: reported, never used to choose.
 const FIT: Partial<Record<Kind, Metric[]>> = {
   bottom: ["waist", "rise"],
+  dress: ["chest", "shoulder"],
+  jumpsuit: ["chest", "shoulder"],
+  bodysuit: ["chest", "shoulder"],
   tee: ["chest", "shoulder"],
   shirt: ["chest", "shoulder"],
   knit: ["chest", "shoulder"],
@@ -43,7 +47,6 @@ const FIT: Partial<Record<Kind, Metric[]>> = {
 }
 // Room (cm, flat) a top of each kind needs over your tee: a jacket goes over it.
 const OVER_TEE: Partial<Record<Kind, number>> = { shirt: 2, knit: 3, outer: 5 }
-const TOPS = new Set<Kind>(["shirt", "knit", "outer"])
 
 type Target = { ref: Measures; tolerance: number; basis: Fit["basis"] }
 
@@ -51,11 +54,19 @@ function target(profile: Profile, kind: Kind): Target | null {
   const own = profile.garment[kind]
   if (own) return { ref: strip(own), tolerance: own.tolerance ?? 2, basis: "garment" }
   const tee = profile.garment.tee
-  if (tee?.chest && TOPS.has(kind)) {
-    return { ref: { chest: tee.chest + (OVER_TEE[kind] ?? 0) }, tolerance: (tee.tolerance ?? 2) + 1, basis: "tee" }
+  const chestRoom = OVER_TEE[kind]
+  if (tee && chestRoom !== undefined && (tee.chest !== undefined || tee.shoulder !== undefined)) {
+    return {
+      ref: {
+        ...(tee.chest === undefined ? {} : { chest: tee.chest + chestRoom }),
+        ...(tee.shoulder === undefined ? {} : { shoulder: tee.shoulder }),
+      },
+      tolerance: (tee.tolerance ?? 2) + 1,
+      basis: "tee",
+    }
   }
   const body = profile.body
-  if (!body) return null
+  if (!body || (!EASE[kind] && !profile.ease?.[kind])) return null
   const ease = { ...EASE[kind], ...profile.ease?.[kind] }
   const ref: Measures = {}
   // SSENSE measures waist and chest flat, so a circumference halves.
@@ -78,12 +89,14 @@ const signed = (d: number) => `${d > 0 ? "+" : ""}${d}`
 const clean = (size: string) => size.replace(/ = .*/, "").trim()
 
 const labels = (profile: Profile, kind: Kind): RegExp[] => {
-  const value = profile.sizes[kind]
+  const value =
+    profile.sizes[kind] ?? (["dress", "jumpsuit", "bodysuit"].includes(kind) ? profile.sizes.tee : undefined)
   return (value === undefined ? [] : Array.isArray(value) ? value : [value]).map((re) => new RegExp(re))
 }
 
 // An elastic or drawstring waist is measured relaxed, so its waist number says little about fit.
-const ELASTIC = /elasticized|elasticated|drawstring|elastic waist/i
+const elasticWaist = (facts: { summary?: string | null; features?: string[] }) =>
+  /elasticized|elasticated|drawstring|elastic waist/i.test([facts.summary, ...(facts.features ?? [])].join(" "))
 
 function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elastic?: boolean } = {}): Fit {
   const t = target(profile, kind)
@@ -129,10 +142,14 @@ function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elas
       const notes = [
         verdict === "check" ? `check ${off.map(([m, d]) => `${m} ${signed(d)}`).join(", ")}` : null,
         cut.length ? `cut: ${cut.map(([m, d]) => `${m.replace("_", " ")} ${signed(d)}`).join(", ")}` : null,
-        overall && overall.s.size !== best.s.size && overall.s.stock === 0
+        overall && overall.score < best.score && overall.s.stock === 0
           ? `${overall.s.size} fits better but is sold out`
           : null,
-        t.basis === "tee" ? `compared with your tee plus ${OVER_TEE[kind] ?? 0} cm` : null,
+        t.basis === "tee"
+          ? best.deltas.chest === undefined
+            ? "compared with the shoulder width of your tee"
+            : `compared with your tee plus ${OVER_TEE[kind]} cm at the chest`
+          : null,
         t.basis === "body" ? "from body measurements plus ease" : null,
       ].filter(Boolean)
       const patterns = labels(profile, kind)
@@ -159,4 +176,4 @@ function bestFit(sizes: SizeRow[], kind: Kind, profile: Profile, options: { elas
   return { size: null, stock: 0, basis: "none", verdict: "no data", deltas: {} }
 }
 
-export { ELASTIC, bestFit }
+export { bestFit, elasticWaist, labels }

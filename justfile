@@ -23,6 +23,15 @@ serve:
 kit:
     cd apps/kit && bun run dev
 
+# Run Shelf, the reading list, at http://localhost:5180
+shelf:
+    cd apps/shelf && bun run dev
+
+# Look up each book of the vault reading list on Open Library, then write Shelf's data
+[positional-arguments]
+shelf-lookup *args:
+    node apps/shelf/scripts/lookup.ts "$@"
+
 typecheck:
     bun run typecheck
 
@@ -40,7 +49,7 @@ lint:
 
 # Fail on effects: derive values during render, and put side effects in event handlers or component callbacks
 no-effects:
-    ! rg -n 'use(Layout|Insertion)?Effect\b' apps packages --glob '!**/node_modules/**'
+    ! rg --no-require-git -n 'use(Layout|Insertion)?Effect\b' apps packages --glob '!**/node_modules/**'
 
 # Style packages: no class selectors, and only slots UI SDK renders
 contract:
@@ -48,8 +57,23 @@ contract:
 
 # Rack carries no styling: no classes, inline styles, invented data attributes or CSS files
 rack-clean:
-    ! rg -n '\s(className|style|data-[a-z-]+)=["{]' apps/rack/src
+    ! rg --no-require-git -n '\s(className|style|data-[a-z-]+)=["{]' apps/rack/src
     ! fd -e css . apps/rack/src | rg .
 
+# Shelf carries no styling either
+shelf-clean:
+    ! rg --no-require-git -n '\s(className|style|data-[a-z-]+)=["{]' apps/shelf/src
+    ! fd -e css . apps/shelf/src | rg .
+
+kit-clean:
+    ! rg --no-require-git -n '\s(className|style|data-[a-z-]+)=["{]' apps/kit/src
+    ! fd -e css . apps/kit/src | rg .
+
+test:
+    bun test tests
+
+build:
+    bun run build
+
 # Everything an agent or a person runs before a commit
-check: typecheck lint fmt-check no-effects contract rack-clean
+check: typecheck lint fmt-check no-effects contract rack-clean shelf-clean kit-clean test build

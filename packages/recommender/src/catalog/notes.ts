@@ -1,8 +1,9 @@
 // Reads and writes the catalog: one Obsidian note per piece, fields in YAML frontmatter, your notes in the body.
-// The YAML is a small subset: scalars, lists and one nested map (measurements). Obsidian reads it as properties.
+// Obsidian reads the YAML fields as properties.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { parse } from "yaml"
 import { KINDS, type Kind } from "../classify.ts"
 import { FIELDS, fileName, type Piece, type Status } from "./piece.ts"
 
@@ -16,7 +17,10 @@ function toNote(p: Piece, body: string): string {
     if (key === "measurements") {
       const entries = Object.entries(value as Record<string, number>)
       if (!entries.length) continue
-      lines.push("measurements:", ...entries.map(([m, cm]) => `  ${m}: ${cm}`))
+      lines.push(
+        "measurements:",
+        ...entries.map(([m, cm]) => `  ${/^[a-z_][\w-]*$/i.test(m) ? m : JSON.stringify(m)}: ${cm}`),
+      )
     } else if (Array.isArray(value)) {
       lines.push(`${key}:`, ...value.map((v) => `  - ${scalar(v)}`))
     } else {
@@ -27,52 +31,17 @@ function toNote(p: Piece, body: string): string {
   return `${lines.join("\n")}${body.trim() ? `${body.trim()}\n` : ""}`
 }
 
-const parseScalar = (raw: string): string | number => {
-  const v = raw.trim()
-  if (v.startsWith('"')) return JSON.parse(v) as string
-  if (v.startsWith("'")) return v.slice(1, -1).replace(/''/g, "'")
-  if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v)
-  return v
-}
-
-function fromNote(text: string): { fields: Record<string, unknown>; body: string } {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
-  if (!m) return { fields: {}, body: text }
-  const fields: Record<string, unknown> = {}
-  let current: string | null = null
-  for (const line of (m[1] ?? "").split("\n")) {
-    const top = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
-    if (top) {
-      const [, key = "", rest = ""] = top
-      current = key
-      if (rest === "") fields[key] = undefined
-      else if (rest.startsWith("[") && rest.endsWith("]"))
-        fields[key] = rest
-          .slice(1, -1)
-          .split(",")
-          .map((s) => parseScalar(s))
-          .filter((s) => s !== "")
-      else fields[key] = parseScalar(rest)
-      continue
-    }
-    if (!current) continue
-    const item = line.match(/^\s+-\s+(.*)$/)
-    if (item) {
-      const list = Array.isArray(fields[current]) ? (fields[current] as unknown[]) : []
-      list.push(parseScalar(item[1] ?? ""))
-      fields[current] = list
-      continue
-    }
-    const nested = line.match(/^\s+([\w-]+):\s*(.+)$/)
-    if (nested) {
-      const map = (
-        fields[current] && typeof fields[current] === "object" && !Array.isArray(fields[current]) ? fields[current] : {}
-      ) as Record<string, unknown>
-      map[nested[1] ?? ""] = parseScalar(nested[2] ?? "")
-      fields[current] = map
-    }
+function fromNote(text: string, file: string): { fields: Record<string, unknown>; body: string } {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/)
+  if (!match) return { fields: {}, body: text }
+  try {
+    const fields: unknown = parse(match[1] ?? "")
+    if (fields !== null && (typeof fields !== "object" || Array.isArray(fields)))
+      throw new Error("Expected a map of fields.")
+    return { fields: (fields ?? {}) as Record<string, unknown>, body: match[2] ?? "" }
+  } catch (error) {
+    throw new Error(`Cannot read the fields in ${file}. ${error instanceof Error ? error.message : String(error)}`)
   }
-  return { fields, body: m[2] ?? "" }
 }
 
 const STATUSES = new Set<string>(["owned", "returned", "sold", "check"])
@@ -80,7 +49,7 @@ const STATUSES = new Set<string>(["owned", "returned", "sold", "check"])
 function pieceOf(fields: Record<string, unknown>, body: string): Piece | null {
   const str = (k: string) =>
     typeof fields[k] === "string" || typeof fields[k] === "number" ? String(fields[k]) : undefined
-  const num = (k: string) => (typeof fields[k] === "number" ? (fields[k] as number) : undefined)
+  const num = (k: string) => (typeof fields[k] === "number" && Number.isFinite(fields[k]) ? fields[k] : undefined)
   const list = (k: string) => (Array.isArray(fields[k]) ? (fields[k] as unknown[]).map(String) : undefined)
   const brand = str("brand")
   const name = str("name")
@@ -104,8 +73,10 @@ function pieceOf(fields: Record<string, unknown>, body: string): Piece | null {
   }
   const tags = list("tags")
   if (tags?.length) p.tags = tags
-  if (fields.measurements && typeof fields.measurements === "object")
-    p.measurements = fields.measurements as NonNullable<Piece["measurements"]>
+  if (fields.measurements && typeof fields.measurements === "object" && !Array.isArray(fields.measurements))
+    p.measurements = Object.fromEntries(
+      Object.entries(fields.measurements).filter(([, n]) => typeof n === "number" && Number.isFinite(n)),
+    )
   if (body.trim()) p.notes = body.trim()
   return p
 }
@@ -117,7 +88,7 @@ function readCatalog(dir: string): Entry[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
     .flatMap((file) => {
-      const { fields, body } = fromNote(readFileSync(join(dir, file), "utf8"))
+      const { fields, body } = fromNote(readFileSync(join(dir, file), "utf8"), file)
       const piece = pieceOf(fields, body)
       return piece ? [{ file, piece, body }] : []
     })
@@ -141,7 +112,8 @@ function writeCatalog(
       const merged: Piece = { ...fields, ...dropEmpty(old.piece) }
       merged.sources = [...new Set([...(old.piece.sources ?? []), ...p.sources])]
       // "check" means the import could not tell; a later import that can (owned or returned) settles it.
-      if (old.piece.status === "check" && p.status !== "check") merged.status = p.status
+      if (old.piece.status === "check" || (old.piece.status === "owned" && p.status === "returned"))
+        merged.status = p.status
       writeFileSync(join(dir, file), toNote(merged, old.body))
       updated.push(file)
     } else {

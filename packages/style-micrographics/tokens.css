@@ -2,7 +2,7 @@
 @font-face {
   font-family: "Departure Mono";
   src: url("./fonts/departure-mono.woff2") format("woff2");
-  font-display: block;
+  font-display: swap;
 }
 
 :root {

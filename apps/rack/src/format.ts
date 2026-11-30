@@ -1,11 +1,18 @@
 import type { Data, Item, Measurements, Ref, SizeRow } from "./types"
 
-const usd = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+const usd = new Intl.NumberFormat(undefined, {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+})
 
 const money = (n: number) => usd.format(n)
 
 const discount = (item: Item) =>
-  item.price.regular > item.price.now ? Math.round((1 - item.price.now / item.price.regular) * 100) : 0
+  item.price.now != null && item.price.regular != null && item.price.regular > item.price.now
+    ? Math.round((1 - item.price.now / item.price.regular) * 100)
+    : 0
 
 const sizeLabel = (size: string) => size.replace(/^WAIST /, "")
 
@@ -21,7 +28,7 @@ const cm = (value: number | undefined) => (value === undefined ? "--" : String(M
 
 const delta = (a: number | undefined, b: number | undefined) => {
   if (a === undefined || b === undefined) return "--"
-  const d = Math.round(a) - Math.round(b)
+  const d = Math.round(a - b)
   return d > 0 ? `+${d}` : String(d)
 }
 
@@ -73,7 +80,7 @@ const headline = (m: Measurements, ref: Ref | undefined, verdict: boolean) => {
   if (!keys.length) return null
   const signed = (key: string) => `${(METRIC_LABEL[key] ?? key).toUpperCase()} ${delta(m[key], ref.m[key])}`
   if (!verdict) return `${keys.map(signed).join(" · ")} VS YOURS`
-  const off = keys.filter((key) => Math.abs(Math.round(m[key] ?? 0) - Math.round(ref.m[key] ?? 0)) > FIT_ROOM_CM)
+  const off = keys.filter((key) => Math.abs(Math.round((m[key] ?? 0) - (ref.m[key] ?? 0))) > FIT_ROOM_CM)
   return off.length ? `${off.map(signed).join(" · ")} VS YOURS` : "FITS YOURS"
 }
 

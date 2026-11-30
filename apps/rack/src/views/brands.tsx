@@ -12,7 +12,7 @@ const pct = (n: number) => `${Math.round(n * 100)}`
 const ranked = (brands?.brands ?? []).map((b, i) => ({ ...b, rank: i + 1 }))
 
 // Files written before designer profiles, or with no story weight, have no story score to show.
-const storyless = ranked.every((b) => !b.story)
+const storyless = brands?.weights ? !brands.weights.story : ranked.every((b) => !b.story)
 
 const SHOWS: { value: Show; label: string; count: number }[] = [
   { value: "new", label: "New to you", count: ranked.filter((b) => !b.owned).length },
@@ -20,19 +20,29 @@ const SHOWS: { value: Show; label: string; count: number }[] = [
   { value: "everything", label: "All", count: ranked.length },
 ]
 
+function scoreLegend() {
+  if (!brands) return "No scores yet. Run: just rack brands"
+  const mix = brands.weights
+  const term = (name: string, weight: number | undefined) =>
+    weight === undefined ? name : weight > 0 ? `${pct(weight)} % ${name}` : null
+  const terms = [
+    term("wardrobe similarity", mix?.attribute),
+    brands.attributeOnly ? null : term("SSENSE recommendations", mix?.corec),
+    storyless ? null : term("designer story", mix?.story),
+  ]
+  return `Score = ${terms.filter(Boolean).join(" + ")}.`
+}
+
 function Brands() {
-  const [show, setShow] = useState<Show>(() =>
-    readParam(
-      "show",
-      SHOWS.map((s) => s.value),
-    ),
+  const show = readParam(
+    "show",
+    SHOWS.map((s) => s.value),
   )
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const attributeOnly = brands?.attributeOnly ?? true
   const rows = ranked.filter((b) => show === "everything" || (show === "owned") === b.owned)
   const chooseShow = (next: Show) => {
-    setShow(next)
     writeParams({ show: next === "new" ? null : next })
   }
   // The row leaves Brands and For you. Unblock it in the Block view; it comes back at once.
@@ -50,15 +60,7 @@ function Brands() {
     <>
       <search>
         <Filter label="Show" options={SHOWS} value={show} onValueChange={chooseShow} />
-        <p>
-          {!brands
-            ? "No scores yet. Run: just rack brands"
-            : brands.attributeOnly
-              ? "Score = how close each brand's pieces are to your wardrobe (kinds, colors, fabrics, cut, price). SSENSE recommendations are not blended in yet."
-              : storyless
-                ? "Score = 70 % Look (close to your wardrobe) + 30 % SSENSE (recommended next to your pieces)."
-                : "Score = Look (close to your wardrobe) + SSENSE (recommended next to your pieces) + Story (what SSENSE writes about the designer, close to designers you like)."}
-        </p>
+        <p>{scoreLegend()}</p>
         {error ? <p role="alert">{error}</p> : null}
       </search>
       <main id="content" tabIndex={-1}>

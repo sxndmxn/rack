@@ -1,7 +1,8 @@
+import { webUrl, type CatalogPiece } from "@micro/recommender/catalog"
 import { bestTheme, PLACEMENTS, type Placement, SIGNS, type Theme } from "@micro/recommender/chart"
 import { useState } from "react"
 import { badgeText } from "../badge"
-import { catalog, changeChart, type ChartFile, chartFile, editable, foryou, markStale } from "../data"
+import { changeChart, type ChartFile, editable, type ForYouFile, markStale, readForYou } from "../data"
 import { Filter } from "../filter"
 import { readParam, writeParams } from "../url"
 import { Card } from "./foryou"
@@ -23,37 +24,44 @@ const themeLine = (t: Theme) =>
     t.themes.join(", "),
   ].join(" · ")}. ${cap(t.mood)}.`
 
-const owned = (catalog?.pieces ?? []).filter((p) => p.status !== "returned" && p.status !== "sold")
-
-function ChartView() {
-  const [file, setFile] = useState<ChartFile>(chartFile ?? { chart: {}, themes: [] })
-  const [editing, setEditing] = useState(() => editable && !(chartFile?.themes.length ?? 0))
-  const [changed, setChanged] = useState(false)
+function ChartView({
+  file: saved,
+  ranked,
+  owned,
+  onSave,
+}: {
+  file: ChartFile | null
+  ranked: ForYouFile | null
+  owned: CatalogPiece[]
+  onSave: (chart: ChartFile, rank: ForYouFile | null) => void
+}) {
+  const file = saved ?? { chart: {}, themes: [] }
+  const [editing, setEditing] = useState(() => editable && !file.themes.length)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const placed = ORDER.filter((p) => file.chart[p])
-  const [theme, setTheme] = useState<"all" | Placement>(() => readParam("theme", ["all", ...placed] as const))
-  const [from, setFrom] = useState<From>(() => readParam("from", ["foryou", "wardrobe"] as const))
+  const theme = readParam("theme", ["all", ...placed] as const)
+  const from = readParam("from", ["foryou", "wardrobe"] as const)
 
   const setSign = async (placement: Placement, sign: string) => {
     setBusy(true)
     const reply = await changeChart(placement, sign)
-    setBusy(false)
     if (reply.error || !reply.list) {
+      setBusy(false)
       setError(reply.error ?? "Rack's server sent no chart.")
       return
     }
     setError(null)
-    setFile(reply.list)
-    setChanged(true)
+    onSave(reply.list, await readForYou())
+    setBusy(false)
+    if (theme !== "all" && !reply.list.chart[theme]) writeParams({ theme: null }, true)
     // For you was ranked again on disk: other views load fresh from now on.
     markStale()
   }
-  // For you was ranked again on disk, so the page loads it fresh.
-  const done = () => (changed ? location.reload() : setEditing(false))
+  const done = () => setEditing(false)
 
   const themes = file.themes.filter((t) => theme === "all" || t.placement === theme)
-  const forYou = (foryou?.items ?? []).filter((i) => i.chart && (theme === "all" || i.chart.placement === theme))
+  const forYou = (ranked?.items ?? []).filter((i) => i.chart && (theme === "all" || i.chart.placement === theme))
   const wardrobe = owned.flatMap((p) => {
     const best = bestTheme(file.themes, { name: p.name, color: p.color ?? null, composition: p.fabric ?? null })
     return best && (theme === "all" || best.placement === theme) ? [{ piece: p, best }] : []
@@ -75,11 +83,12 @@ function ChartView() {
           ORDER.map((p) => (
             <Filter
               key={p}
+              disabled={busy}
               label={cap(p)}
               options={signOptions}
               value={file.chart[p] ?? "none"}
               onValueChange={(next) => {
-                if (!busy) void setSign(p, next)
+                void setSign(p, next)
               }}
             />
           ))
@@ -90,7 +99,6 @@ function ChartView() {
               options={themeOptions}
               value={theme}
               onValueChange={(next) => {
-                setTheme(next)
                 writeParams({ theme: next })
               }}
             />
@@ -99,7 +107,6 @@ function ChartView() {
               options={fromOptions}
               value={from}
               onValueChange={(next) => {
-                setFrom(next)
                 writeParams({ from: next === "foryou" ? null : next })
               }}
             />
@@ -127,6 +134,7 @@ function ChartView() {
               : themes.map(themeLine).join(" ")}
           </p>
         )}
+        {busy ? <p role="status">Saving your chart and updating For you…</p> : null}
         {error ? <p role="alert">{error}</p> : null}
       </search>
       <main id="content" tabIndex={-1}>
@@ -150,10 +158,12 @@ function ChartView() {
           )
         ) : wardrobe.length ? (
           <ul>
-            {wardrobe.map(({ piece, best }) => (
+            {wardrobe.map(({ piece, best }, i) => (
               <li key={piece.id}>
                 <article>
-                  {piece.photo ? <img src={piece.photo} alt="" loading="lazy" draggable={false} /> : null}
+                  {webUrl(piece.photo, true) ? (
+                    <img src={webUrl(piece.photo, true)} alt="" loading={i < 10 ? "eager" : "lazy"} draggable={false} />
+                  ) : null}
                   <b translate="no">{piece.brand}</b>
                   <span translate="no">{piece.name}</span>
                   <span>{badgeText(best.placement, best.words)}</span>

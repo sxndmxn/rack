@@ -2,7 +2,7 @@
 // "block". A change takes effect at once: Brands and For you change without a new SSENSE read.
 // `rack block --json` prints the list and the choices the Rack page offers.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { COLORS, colorsOf } from "./classify.ts"
 import { blockLine, DATA, load, PUBLIC, ranked, save, saveForYou } from "./commands.ts"
@@ -18,8 +18,10 @@ const FAMILIES = COLORS.map(([family]) => family)
 
 // Every SSENSE designer: from the brands cache when `rack brands` has run, else from SSENSE.
 async function designerIndex(gender: Gender): Promise<Designer[]> {
-  const cache = load<{ designers: Record<string, { name: string }> }>(resolve(DATA, "brands-cache.json"))
-  if (cache) return Object.entries(cache.designers).map(([slug, d]) => ({ slug, name: d.name }))
+  const cache = load<{ gender?: Gender; designers: Record<string, { name: string }> }>(
+    resolve(DATA, "brands-cache.json"),
+  )
+  if (cache?.gender === gender) return Object.entries(cache.designers).map(([slug, d]) => ({ slug, name: d.name }))
   return (await inPage<{ designers: Designer[] }>(readDesigners, gender)).designers
 }
 
@@ -44,11 +46,16 @@ const show = (list: Block) =>
   ].join("\n")
 
 // The list with designer names, and every country and color in the last scan with its piece count.
-function listJson(list: Block): string {
-  const cache = load<{ designers: Record<string, { name: string }> }>(resolve(DATA, "brands-cache.json"))
+function listJson(list: Block, gender: Gender): string {
+  const cache = load<{ gender?: Gender; designers: Record<string, { name: string }> }>(
+    resolve(DATA, "brands-cache.json"),
+  )
   const pieces = scanned()
   return JSON.stringify({
-    designers: list.designers.map((slug) => ({ slug, name: cache?.designers[slug]?.name ?? slug })),
+    designers: list.designers.map((slug) => ({
+      slug,
+      name: (cache?.gender === gender ? cache.designers[slug]?.name : undefined) ?? slug,
+    })),
     origins: list.origins,
     colors: list.colors,
     countries: counts(pieces.flatMap((p) => (p.origin ? [p.origin] : []))),
@@ -93,7 +100,7 @@ async function block(args: string[]) {
   const [action, field, ...names] = args.filter((a) => a !== "--json")
   const profile = loadProfile()
   if (action === undefined) {
-    print(json ? listJson(profile.block) : show(profile.block))
+    print(json ? listJson(profile.block, profile.gender) : show(profile.block))
     return
   }
   const key = FIELDS[field as keyof typeof FIELDS]
@@ -101,14 +108,14 @@ async function block(args: string[]) {
   const values = await resolveValues(field as keyof typeof FIELDS, action, names, profile.gender)
 
   const raw = JSON.parse(readFileSync(PROFILE, "utf8")) as { brands?: { include?: string[] }; block?: Partial<Block> }
-  const lower = new Set(values.map((v) => v.toLowerCase()))
-  const rest = profile.block[key].filter((v) => !lower.has(v.toLowerCase()))
-  raw.block = { ...profile.block, [key]: action === "add" ? [...rest, ...values] : rest }
+  const unique = new Map(values.map((v) => [v.toLowerCase(), v]))
+  const rest = profile.block[key].filter((v) => !unique.has(v.toLowerCase()))
+  raw.block = { ...profile.block, [key]: action === "add" ? [...rest, ...unique.values()] : rest }
   // A blocked designer is never scanned, so it leaves the designers you always scan.
   const include = raw.brands?.include ?? []
-  const unloved = key === "designers" && action === "add" ? include.filter((slug) => lower.has(slug)) : []
-  if (raw.brands && unloved.length) raw.brands.include = include.filter((slug) => !lower.has(slug))
-  writeFileSync(PROFILE, `${JSON.stringify(raw, null, 2)}\n`)
+  const unloved = key === "designers" && action === "add" ? include.filter((slug) => unique.has(slug)) : []
+  if (raw.brands && unloved.length) raw.brands.include = include.filter((slug) => !unique.has(slug))
+  save(PROFILE, raw)
 
   const next = loadProfile()
   if (!json) print(show(next.block))
@@ -130,10 +137,10 @@ async function block(args: string[]) {
     })
   }
   if (existsSync(resolve(DATA, "candidates.json"))) {
-    const { checkedAt, rows, removed, noOrigin } = ranked(false)
-    print(`${blockLine(next.block, removed, noOrigin)} For you shows ${saveForYou(checkedAt, rows)} pieces.`)
+    const result = ranked(false)
+    print(`${blockLine(next.block, result.removed, result.noOrigin)} For you shows ${saveForYou(result)} pieces.`)
   }
-  if (json) print(listJson(next.block))
+  if (json) print(listJson(next.block, next.gender))
 }
 
 export { block }

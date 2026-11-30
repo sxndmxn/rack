@@ -1,12 +1,13 @@
 // What Rack shows. The picks are bundled; the wardrobe, brand scores and For you are files the recommender CLI writes
 // to public/data (not committed), so they load at startup and may be missing.
 
-import type { CatalogFile, CatalogPiece } from "@micro/recommender/catalog"
+import { piecesFromText, type CatalogFile, type CatalogPiece } from "@micro/recommender/catalog"
 import type { Chart, Placement, Theme } from "@micro/recommender/chart"
-import raw from "./data/items.json"
+import type { rankWeights } from "@micro/recommender/score"
 import type { Data } from "./types"
 
-const picks = raw as Data
+const files = import.meta.glob<Data>("./data/items.json", { eager: true, import: "default" })
+const picks = files["./data/items.json"] ?? { checkedAt: "", refs: {}, items: [] }
 
 type BrandScore = {
   name: string
@@ -24,6 +25,7 @@ type BrandsFile = {
   builtAt: string
   gender?: "men" | "women"
   attributeOnly: boolean
+  weights?: { attribute: number; corec: number; story: number }
   brands: BrandScore[]
   blocked?: BrandScore[]
 }
@@ -42,7 +44,7 @@ async function getJson<T>(url: string): Promise<T | null> {
 type ForYouItem = {
   brand: string
   name: string
-  kind: "bottom" | "outer" | "knit" | "shirt" | "tee" | "shoe"
+  kind: "bottom" | "outer" | "knit" | "shirt" | "tee" | "shoe" | "dress" | "jumpsuit" | "bodysuit"
   season?: string | null
   now: number
   regular: number
@@ -58,7 +60,7 @@ type ForYouItem = {
   url: string
   image: string
 }
-type ForYouFile = { checkedAt: string; items: ForYouItem[] }
+type ForYouFile = { checkedAt: string; weights?: ReturnType<typeof rankWeights>; items: ForYouItem[] }
 
 // The block list and the choices for it, from the dev server's API (`just dev`). A static copy has no API: null.
 type Counted = { name: string; pieces: number }
@@ -74,10 +76,12 @@ type Reply<T> = { list?: T; messages?: string[]; error?: string }
 // The birth chart and its style themes, written by: just rack chart (or rack rank).
 type ChartFile = { chart: Chart; themes: Theme[] }
 
+const readForYou = () => getJson<ForYouFile>("/data/foryou.json")
+
 const [catalog, brands, foryou, chartFile, blockReply] = await Promise.all([
   getJson<CatalogFile>("/data/wardrobe.json"),
   getJson<BrandsFile>("/data/brands.json"),
-  getJson<ForYouFile>("/data/foryou.json"),
+  readForYou(),
   getJson<ChartFile>("/data/chart.json"),
   getJson<Reply<BlockList>>("/api/block"),
 ])
@@ -117,10 +121,17 @@ const IMPORT_KEY = "rack.import"
 
 type Imported = { name: string; pieces: CatalogPiece[] }
 
+function importedFile(name: string, text: string, format: "json" | "csv"): Imported {
+  return { name, pieces: piecesFromText(text, format).map((p, i) => ({ ...p, id: `${i}-${p.brand}-${p.name}` })) }
+}
+
 function readImport(): Imported | null {
   try {
     const value = localStorage.getItem(IMPORT_KEY)
-    return value ? (JSON.parse(value) as Imported) : null
+    if (!value) return null
+    const saved = JSON.parse(value) as { name?: unknown }
+    if (typeof saved?.name !== "string") return null
+    return importedFile(saved.name, value, "json")
   } catch {
     return null
   }
@@ -137,6 +148,8 @@ export {
   catalog,
   brands,
   foryou,
+  readForYou,
+  type ForYouFile,
   chartFile,
   blockList,
   editable,
@@ -146,6 +159,7 @@ export {
   isStale,
   type Imported,
   readImport,
+  importedFile,
   saveImport,
   clearImport,
 }

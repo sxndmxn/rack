@@ -10,14 +10,16 @@ type FilterProps<T extends string> = {
   label: string
   options: FilterOption<T>[]
   value: T
+  disabled?: boolean
   onValueChange: (value: T) => void
 }
 
-function Filter<T extends string>({ label, options, value, onValueChange }: FilterProps<T>) {
+function Filter<T extends string>({ label, options, value, onValueChange, disabled = false }: FilterProps<T>) {
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
       <SegmentedControl<T>
+        disabled={disabled}
         value={value}
         onValueChange={(next) => {
           if (next !== null) onValueChange(next)

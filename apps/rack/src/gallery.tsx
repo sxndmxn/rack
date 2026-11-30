@@ -15,6 +15,9 @@ type GalleryProps = { label: string; images: { src: string; alt: string }[] }
 
 function Gallery({ label, images }: GalleryProps) {
   const [page, setPage] = useState(1)
+  const first = images[0]
+  if (!first) return null
+  if (images.length === 1) return <img src={first.src} alt={first.alt} draggable={false} />
   return (
     <Carousel aria-label={label} page={page} onPageChange={setPage}>
       <CarouselViewport>

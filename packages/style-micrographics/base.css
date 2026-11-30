@@ -43,6 +43,13 @@ hgroup {
   text-wrap: balance;
 }
 
+h1,
+h2,
+h3,
+#content {
+  scroll-margin-top: max(var(--cell), env(safe-area-inset-top));
+}
+
 p,
 li {
   text-wrap: pretty;
@@ -84,11 +91,13 @@ button {
   cursor: pointer;
 }
 
-button:hover:not([data-disabled], [aria-disabled="true"]) {
+button[aria-pressed="true"],
+button:hover:not(:disabled, [data-disabled], [aria-disabled="true"]) {
   background: var(--ink);
   color: var(--paper);
 }
 
+button:disabled,
 button[data-disabled],
 button[aria-disabled="true"] {
   border-color: var(--mute);
