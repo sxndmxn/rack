@@ -1,7 +1,7 @@
 // Turns names and fabric text into features: kind, color family, fabric family, silhouette words.
 // Order matters: "denim jacket" is outerwear, "leather pants" is a bottom.
 
-const KINDS = ["bottom", "shoe", "outer", "knit", "shirt", "tee", "accessory"] as const
+const KINDS = ["bottom", "shoe", "outer", "knit", "shirt", "tee", "dress", "jumpsuit", "bodysuit", "accessory"] as const
 type Kind = (typeof KINDS)[number]
 
 const SHOE =
@@ -9,16 +9,19 @@ const SHOE =
 const ACCESSORY =
   /\bbags?\b|tote|wallet|card holder|\bbelts?\b|\brings?\b|bracelets?|necklace|sunglasses|\bwatch\b|\bcap\b|beanie|\bhat\b|scarf|gloves?|\bsocks?\b|earrings?|clutch|pouch/i
 const BOTTOM =
-  /jeans|pants|trousers|shorts|cargo|joggers?|sweatpants|chinos?|belas|skirt|boxers?|double knees?|carpenters?/i
+  /jeans|pants|trousers|shorts|leggings?|cargo|joggers?|sweatpants|chinos?|belas|skirt|boxers?|double knees?|carpenters?/i
 const OUTER =
-  /jacket|coat|bomber|blouson|parka|vest|gilet|overshirt|liner|anorak|windbreaker|cape|peacoat|trench|blazer/i
+  /\b(jackets?|(?:pea|over|rain|top|great|waist|trench|duffel|duffle)?coats?|bombers?|blousons?|parkas?|(?:waist)?vests?|gilets?|overshirts?|liners?|anoraks?|windbreakers?|capes?|trenches|trench|blazers?)\b/i
 const KNIT = /sweater|cardigan|knit|crewneck|turtleneck|pullover|hoodie|sweatshirt|zip-up/i
 
 function kind(name: string): Kind {
   if (SHOE.test(name)) return "shoe"
   if (ACCESSORY.test(name)) return "accessory"
-  if (BOTTOM.test(name) && !/jacket|shirt\b|vest/i.test(name)) return "bottom"
+  if (/\bjumpsuits?\b/i.test(name)) return "jumpsuit"
+  if (/\bbodysuits?\b/i.test(name)) return "bodysuit"
+  if (/\bdress(?:es)?\b/i.test(name) && !/\bdress (?:shirts?|pants|trousers)\b/i.test(name)) return "dress"
   if (OUTER.test(name) && !/t-shirt|tank/i.test(name)) return "outer"
+  if (BOTTOM.test(name) && !/\b(?:hoodies?|sweaters?|pullovers?|cardigans?)\b|shirts?\b/i.test(name)) return "bottom"
   if (KNIT.test(name)) return "knit"
   if (/\bshirt\b|henley|button|blouse/i.test(name) && !/t-shirt/i.test(name)) return "shirt"
   return "tee"
@@ -67,12 +70,12 @@ function colorsOf(text: string): string[] {
 }
 
 const FABRICS: [RegExp, string][] = [
-  [/lambskin|calfskin|cowskin|horse leather|leather|suede/i, "leather"],
+  [/lambskin|calfskin|cowskin|sheepskin|shearling|goatskin|nubuck|horse leather|leather|suede/i, "leather"],
   [/denim|jeans/i, "denim"],
   [/wool|cashmere|mohair|alpaca/i, "wool"],
   [/ramie|linen|hemp/i, "bast"],
-  [/silk|cupro|viscose|lyocell|modal/i, "cellulose"],
-  [/polyester|nylon|polyamide|elastane|polyurethane/i, "synthetic"],
+  [/silk|cupro|viscose|lyocell|modal|acetate|rayon|tencel/i, "cellulose"],
+  [/polyester|nylon|polyamide|elastane|polyurethane|acrylic|spandex|rubber/i, "synthetic"],
   [/cotton|canvas|moleskin|jersey|twill/i, "cotton"],
 ]
 
@@ -113,6 +116,10 @@ function tier(price: number | null | undefined): string | null {
 
 // The garment within a kind: jeans and shorts are both bottoms but never the same piece.
 const GARMENTS: [RegExp, string][] = [
+  [/\bjumpsuits?\b/i, "jumpsuit"],
+  [/\bbodysuits?\b/i, "bodysuit"],
+  [/\bdress(?:es)?\b(?! (?:shirt|pants|trousers|shoe))/i, "dress"],
+  [/\bleggings?\b/i, "leggings"],
   [/shorts|boxers/i, "shorts"],
   [/jeans/i, "jeans"],
   [/sweatpants|joggers|track pants/i, "sweatpants"],
@@ -142,7 +149,7 @@ const norm = (s: string): string =>
   s
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
 

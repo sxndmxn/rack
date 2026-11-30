@@ -2,7 +2,7 @@
 // writes apps/rack/public/data/chart.json for Rack's Chart view and card badges.
 // `rack chart --json` prints the chart and its themes.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { type Chart, PLACEMENTS, type Placement, SIGNS, type Sign, themesOf } from "./chart.ts"
 import { DATA, PUBLIC, ranked, save, saveForYou } from "./commands.ts"
@@ -45,13 +45,12 @@ function horoscope(args: string[]) {
   if (action !== undefined) {
     const raw = JSON.parse(readFileSync(PROFILE, "utf8")) as { chart?: Chart }
     raw.chart = chart
-    writeFileSync(PROFILE, `${JSON.stringify(raw, null, 2)}\n`)
+    save(PROFILE, raw)
     save(resolve(PUBLIC, "chart.json"), { chart, themes: themesOf(chart) })
     // Before the first scan there is nothing to rank: the chart counts from the next `rack rank`.
     let line = "For you uses it after: just rack refresh"
     if (existsSync(resolve(DATA, "candidates.json"))) {
-      const { checkedAt, rows } = ranked(false)
-      line = `For you ranked again: ${saveForYou(checkedAt, rows)} pieces.`
+      line = `For you ranked again: ${saveForYou(ranked(false))} pieces.`
     }
     if (!json) print(`${show(chart)}\n${line}`)
   } else if (!json) print(show(chart))

@@ -11,7 +11,7 @@ import { defineConfig, type Plugin } from "vite"
 // A static build has no API, and Rack then hides the controls that change things.
 const CLI = resolve(import.meta.dirname, "../../packages/recommender/src/bin/rack.ts")
 // Slugs, country names, color names, placements and signs. No value can start with "-", so none reads as an option.
-const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&'’-]{0,59}$/u
+const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .,&()'’-]{0,59}$/u
 const WORD = /^[a-z]{2,12}$/
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"])
 // Vite also refuses other Host names; this keeps the API safe if that setting ever changes.
@@ -62,14 +62,18 @@ const send = (res: ServerResponse, status: number, body: unknown) => {
   res.end(JSON.stringify(body))
 }
 
+class BodyTooLarge extends Error {}
+
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((done, fail) => {
-    let body = ""
+    const chunks: Buffer[] = []
+    let size = 0
     req.on("data", (chunk: Buffer) => {
-      body += chunk.toString("utf8")
-      if (body.length > 2048) req.destroy(new Error("Body too large"))
+      size += chunk.length
+      if (size > 2048) fail(new BodyTooLarge())
+      else chunks.push(chunk)
     })
-    req.on("end", () => done(body))
+    req.on("end", () => done(Buffer.concat(chunks).toString("utf8")))
     req.on("error", fail)
   })
 }
@@ -87,12 +91,27 @@ function reply(res: ServerResponse, command: string, run: Run) {
     return
   }
   const lines = run.out.trim().split("\n")
-  send(res, 200, { list: JSON.parse(lines.at(-1) ?? "{}"), messages: lines.slice(0, -1) })
+  const last = lines.at(-1)
+  if (!last) {
+    send(res, 502, { error: `The ${command} command returned no data.` })
+    return
+  }
+  try {
+    const list: unknown = JSON.parse(last)
+    send(res, 200, { list, messages: lines.slice(0, -1) })
+  } catch {
+    send(res, 502, { error: `The ${command} command returned invalid JSON.` })
+  }
 }
 
 function rackApi(): Plugin {
   // One change at a time: each one reads and rewrites profile.json.
   let queue: Promise<unknown> = Promise.resolve()
+  const queued = (command: string, args: string[]) => {
+    const run = queue.then(() => rack(command, args))
+    queue = run.catch(() => undefined)
+    return run
+  }
   const handle = async (route: Route, req: IncomingMessage, res: ServerResponse) => {
     const origin = req.headers.origin
     const host = req.headers.host ?? ""
@@ -105,7 +124,7 @@ function rackApi(): Plugin {
       return
     }
     if (req.method === "GET") {
-      reply(res, route.command, await rack(route.command, []))
+      reply(res, route.command, await queued(route.command, []))
       return
     }
     if (req.method !== "POST") {
@@ -119,8 +138,9 @@ function rackApi(): Plugin {
     let body: Body
     try {
       body = JSON.parse(await readBody(req)) as Body
-    } catch {
-      send(res, 400, { error: "The request is not JSON." })
+    } catch (error) {
+      if (error instanceof BodyTooLarge) send(res, 413, { error: "The request exceeds 2048 bytes." })
+      else send(res, 400, { error: "The request is not JSON." })
       return
     }
     const args = body && typeof body === "object" ? route.args(body) : null
@@ -128,9 +148,7 @@ function rackApi(): Plugin {
       send(res, 400, { error: route.usage })
       return
     }
-    const run = queue.then(() => rack(route.command, args))
-    queue = run.catch(() => undefined)
-    reply(res, route.command, await run)
+    reply(res, route.command, await queued(route.command, args))
   }
   return {
     name: "rack-api",

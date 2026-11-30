@@ -131,18 +131,35 @@ function storyReason(taste: Vector, told: Vector): string | null {
 // The story part: how close what SSENSE writes about a designer (themes, keywords) is to the designers you like.
 type Story = { vectors: Map<string, Vector>; taste: Vector }
 
+const rankWeights = (chart: boolean) =>
+  chart
+    ? { brand: 0.45, wardrobe: 0.25, discount: 0.15, chart: 0.15 }
+    : { brand: 0.5, wardrobe: 0.3, discount: 0.2, chart: 0 }
+
+type Weights = { attribute: number; corec: number; story?: number }
+
+function brandWeights(weights: Weights, corec: boolean, story: boolean) {
+  const co = corec ? weights.corec : 0
+  const st = story ? (weights.story ?? 0) : 0
+  const total = weights.attribute + co + st
+  return total
+    ? { attribute: weights.attribute / total, corec: co / total, story: st / total }
+    : { attribute: 1, corec: 0, story: 0 }
+}
+
 function scoreBrands(options: {
   wardrobe: Vector
   brands: BrandInput[]
   owned: Set<string>
   corec: Map<string, number> | null
-  weights: { attribute: number; corec: number; story?: number }
+  weights: Weights
   newSince: string
   minListings?: number
   story?: Story | null
 }): BrandScore[] {
   const { wardrobe, brands, owned, corec, weights, newSince, minListings = 5, story = null } = options
-  const ws = story ? (weights.story ?? 0) : 0
+  const mix = brandWeights(weights, corec !== null, story !== null)
+  const ws = mix.story
   const storyIdf = story ? idf([...story.vectors.values()]) : new Map<string, number>()
   const taste = story ? weigh(story.taste, storyIdf) : new Map<string, number>()
   // Brands you own get recommended next to your pieces most of all. Scale against the top brand you do not own yet,
@@ -162,13 +179,7 @@ function scoreBrands(options: {
       const co = corec ? Math.min(1, Math.sqrt(corec.get(b.slug) ?? 0) / top) : 0
       const told = weigh(story?.vectors.get(b.slug) ?? new Map<string, number>(), storyIdf)
       const st = ws ? cosine(taste, told) : 0
-      const base = corec ? weights.attribute * attribute + weights.corec * co : attribute
-      // Without SSENSE recommendations the look and the story share the score in their own proportion.
-      const score = !ws
-        ? base
-        : corec
-          ? base + ws * st
-          : (weights.attribute * attribute + ws * st) / (weights.attribute + ws)
+      const score = mix.attribute * attribute + mix.corec * co + ws * st
       const shared = ws ? storyReason(taste, told) : null
       return {
         name: b.name,
@@ -186,4 +197,16 @@ function scoreBrands(options: {
     .toSorted((a, b) => b.score - a.score)
 }
 
-export { type FeatureSource, type Vector, vector, add, cosine, type BrandInput, type Story, storyVector, scoreBrands }
+export {
+  type FeatureSource,
+  type Vector,
+  vector,
+  add,
+  cosine,
+  type BrandInput,
+  type Story,
+  storyVector,
+  brandWeights,
+  rankWeights,
+  scoreBrands,
+}

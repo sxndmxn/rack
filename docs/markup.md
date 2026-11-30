@@ -80,7 +80,72 @@ A link card opens another site in a new tab:
 </li>
 ```
 
+A read-only card is an `article`. It can hold several links, such as store links, in one `span`:
+
+```html
+<li>
+  <article>
+    <img src="…" alt="" />
+    <b>Title</b>
+    <span>Author</span>
+    <span
+      ><a href="…" target="_blank">Amazon&nbsp;<span aria-hidden="true">↗</span></a>
+      <a href="…" target="_blank">Bookshop&nbsp;<span aria-hidden="true">↗</span></a></span
+    >
+    <span><mark>Free online</mark></span>
+  </article>
+</li>
+```
+
 `mark` is a status flag. `strong` is a warning flag.
+
+## Data table
+
+A table in `main` sits in a scrolling region. The first cell of a row is its name: a `th`. It may hold a link and a `small` second line. A cell of several links is a `ul`. It reads from the left and wraps between links, never inside one. A cell with one link also reads from the left. Other cells hold numbers and read from the right. The last cell is prose that wraps. On a phone, names and link cells wrap, and each link in a row is a 44 px tap target.
+
+```html
+<main id="content" tabindex="-1">
+  <div role="region" aria-label="Books" tabindex="0">
+    <table>
+      <caption>
+        Where to get each book
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Book</th>
+          <th scope="col">Where</th>
+          <th scope="col">Lists</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">
+            <a href="…" target="_blank"><cite>Title</cite></a
+            ><br /><small>Author</small>
+          </th>
+          <td>
+            <ul>
+              <li>
+                <a href="…" target="_blank">Amazon <span aria-hidden="true">↗</span></a>
+              </li>
+              <li>
+                <a href="…" target="_blank">Bookshop <span aria-hidden="true">↗</span></a>
+              </li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li><a href="…" target="_blank">07 List name</a></li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+```
+
+A `mark` in a row header identifies the selected size and inverts the row. A `mark` in a data cell identifies a status. An `s` dims the row.
 
 ## Detail sheet
 

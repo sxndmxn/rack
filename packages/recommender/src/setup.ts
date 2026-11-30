@@ -2,33 +2,28 @@
 // `rack pick add|remove|clear`: edits apps/rack/picks.json the same way.
 // Both read SSENSE through the signed-in browser (see cdp.ts), and only read.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { createInterface } from "node:readline"
 import { kind } from "./classify.ts"
-import { bestFit } from "./fit.ts"
-import { type Block, type Gender, loadProfile, METRICS, type Measures, PROFILE, root } from "./profile.ts"
-import { pull } from "./pull.ts"
+import { bestFit, elasticWaist, labels } from "./fit.ts"
+import { type Profile, type Gender, loadProfile, METRICS, type Measures, PROFILE, root } from "./profile.ts"
+import { pull, readPicks, writePicks, type Ref } from "./pull.ts"
 import { type Facts, findDesigner, inPage, pathOf, readDesigners, readFacts, type SizeRow } from "./ssense.ts"
+import { save as saveJson } from "./json.ts"
 import { print } from "./out.ts"
-
-const PICKS = resolve(root, "apps/rack/picks.json")
-
-type Ref = { label: string; path: string; size: string; source: string; sections: string[]; compare: string[] }
-type Pick = { path: string; section: string; size: string; note?: string }
-type Picks = { refs: Record<string, Ref>; items: Pick[] }
 
 const departmentOf = (url: string): Gender | null =>
   (url.match(/\/en-[a-z]+\/(men|women)\//)?.[1] as Gender | undefined) ?? null
 
-async function product(url: string, fallback: Gender): Promise<Facts & { path: string }> {
+async function product(url: string, fallback: Gender): Promise<Facts & { path: string; gender: Gender }> {
   const path = pathOf(url.split(/[?#]/)[0] ?? url)
   if (!/\/\d+$/.test(path)) throw new Error(`"${url}" is not an SSENSE product link.`)
   const gender = departmentOf(url) ?? fallback
   const facts = (await inPage<Record<string, Facts>>(readFacts, [path], gender))[path]
   if (!facts || facts.error)
     throw new Error(`Could not read ${url}: ${facts?.error ?? "no answer"}. Is the product still on SSENSE?`)
-  return { ...facts, path }
+  return { ...facts, path, gender }
 }
 
 // The seasons to scan, as SSENSE product-code prefixes: the current season and the next one.
@@ -103,7 +98,7 @@ const cmOf = (text: string, metrics: readonly string[]): Measures => {
   for (const part of list(text)) {
     const [k, v] = part.split("=").map((x) => x.trim())
     const key = (k ?? "").replace(/\s+/g, "_")
-    if (!metrics.includes(key) || !(Number(v) > 0))
+    if (!metrics.includes(key) || !Number.isFinite(Number(v)) || !(Number(v) > 0))
       throw new Error(`"${part}" is not a measurement. Use ${metrics.map((m) => `${m}=<cm>`).join(", ")}`)
     out[key as keyof Measures] = Number(v)
   }
@@ -200,6 +195,7 @@ async function setup(args: string[] = []) {
           refs[refKey] = {
             label: `${facts.name ?? "Best fit"} ${chosen.size}`,
             path: facts.path,
+            gender: facts.gender,
             size: chosen.size,
             source: estimated
               ? "Your best fit, estimated from the sizes around yours on SSENSE."
@@ -222,7 +218,7 @@ async function setup(args: string[] = []) {
       const typed: Measures = {}
       for (const m of metrics) {
         const cm = Number(await ask(`  ${m.replace("_", " ")} (cm):`))
-        if (cm > 0) typed[m] = cm
+        if (Number.isFinite(cm) && cm > 0) typed[m] = cm
       }
       if (Object.keys(typed).length) garment[key] = { ...typed, tolerance: 2 }
     }
@@ -256,22 +252,50 @@ async function setup(args: string[] = []) {
       }
     }
 
-    // A new profile keeps the block list of the one it replaces: what you never want does not change with your sizes.
-    const kept = existsSync(PROFILE)
-      ? (JSON.parse(readFileSync(PROFILE, "utf8")) as { block?: Block }).block
-      : undefined
+    // Keep settings that setup does not ask about.
+    const replacing = existsSync(PROFILE)
+    const kept = replacing ? (JSON.parse(readFileSync(PROFILE, "utf8")) as Partial<Profile>) : {}
+    const picks = readPicks()
     const profile = {
       gender: department,
       vault,
       seasons: seasonsFor(new Date()),
-      skip: example.skip,
+      skip: kept.skip ?? example.skip,
       sizes,
       garment,
       brands: { include },
-      block: { designers: kept?.designers ?? [], origins: kept?.origins ?? [], colors: kept?.colors ?? [] },
-      weights: example.weights,
+      block: kept.block ?? { designers: [], origins: [], colors: [] },
+      chart: kept.chart,
+      body: kept.body,
+      ease: kept.ease,
+      weights: kept.weights ?? example.weights,
     }
-    writeFileSync(PROFILE, `${JSON.stringify(profile, null, 2)}\n`)
+    // Manual references have no SSENSE listing.
+    for (const [key, refKey, label] of [
+      ["bottom", "bottoms", "best-fitting pants"],
+      ["tee", "tops", "best-fitting top"],
+    ] as const) {
+      if (refs[refKey]) picks.refs[refKey] = refs[refKey]
+      else if (garment[key])
+        picks.refs[refKey] = {
+          label,
+          source: "Your measurements.",
+          sections: key === "bottom" ? ["bottoms"] : ["tops", "outerwear"],
+          compare: key === "bottom" ? ["waist", "rise", "inseam", "leg_opening"] : ["chest", "shoulder", "length"],
+        }
+      else delete picks.refs[refKey]
+    }
+    if (
+      picks.items.length &&
+      !flags["keep-picks"] &&
+      /^y/i.test(await ask("Clear your existing picks? (y/n)", replacing ? "n" : "y"))
+    )
+      picks.items = []
+    const previousGender = kept.gender ?? "men"
+    if (replacing && department !== previousGender) {
+      for (const item of picks.items) item.gender ??= previousGender
+    }
+    saveJson(PROFILE, profile)
     const sizeLine = Object.entries(sizes)
       .map(([k, v]) => `${k} ${v.map((re) => re.slice(1, -1).replace(/\\/g, "")).join("/")}`)
       .join(", ")
@@ -279,23 +303,7 @@ async function setup(args: string[] = []) {
       `Saved profile.json: ${department}'s, notes in ${vault}, sizes ${sizeLine || "none"}, designers ${include.join(", ") || "none"}.`,
     )
 
-    // Rack compares picks with your best fit. A reference with no measurements of yours would show the author's.
-    const picks = JSON.parse(readFileSync(PICKS, "utf8")) as Picks
-    for (const [key, refKey, label] of [
-      ["bottom", "bottoms", "your best-fitting pants"],
-      ["tee", "tops", "your best-fitting top"],
-    ] as const) {
-      const old = picks.refs[refKey]
-      if (refs[refKey]) picks.refs[refKey] = refs[refKey]
-      else if (garment[key] && old) picks.refs[refKey] = { ...old, label, source: "Your measurements." }
-      else delete picks.refs[refKey]
-    }
-    if (
-      !flags["keep-picks"] &&
-      /^y/i.test(await ask("Rack comes with its author's picks. Start your own empty pick list? (y/n)", "y"))
-    )
-      picks.items = []
-    writeFileSync(PICKS, `${JSON.stringify(picks, null, 2)}\n`)
+    writePicks(picks)
     // Rebuild Rack's picks data, so Picks shows your list and your fit references.
     await pull()
     print(
@@ -314,13 +322,16 @@ const SECTION: Record<string, string> = {
   knit: "tops",
   outer: "outerwear",
   shoe: "shoes",
+  dress: "one-pieces",
+  jumpsuit: "one-pieces",
+  bodysuit: "one-pieces",
 }
 
 // rack pick add <link> [size] | remove <link> | clear
 async function pick(args: string[]) {
   const [action, url, size] = args
-  const picks = JSON.parse(readFileSync(PICKS, "utf8")) as Picks
-  const save = () => writeFileSync(PICKS, `${JSON.stringify(picks, null, 2)}\n`)
+  const picks = readPicks()
+  const save = () => writePicks(picks)
   if (action === "clear") {
     picks.items = []
     save()
@@ -347,11 +358,10 @@ async function pick(args: string[]) {
   const section = SECTION[k]
   if (!section) throw new Error(`"${facts.name}" is an accessory. Picks hold clothes and shoes.`)
   const rows: SizeRow[] = facts.sizes ?? []
-  const fit = bestFit(rows, k, profile)
+  const fit = bestFit(rows, k, profile, { elastic: elasticWaist(facts) })
   // When no measured size fits (SSENSE often measures only a few sizes), your usual size label is the better guess.
-  const wants = profile.sizes[k]
-  const usual = (wants === undefined ? [] : Array.isArray(wants) ? wants : [wants]).map((re) => new RegExp(re))
-  const byLabel = rows.find((r) => usual.some((re) => re.test(r.size)))?.size
+  const usual = labels(profile, k)
+  const byLabel = rows.find((r) => r.stock > 0 && usual.some((re) => re.test(r.size)))?.size
   const fits = fit.verdict === "fits" || fit.verdict === "no data"
   const chosen = size
     ? rows.find((r) => r.size.toLowerCase() === size.toLowerCase())?.size
@@ -368,7 +378,7 @@ async function pick(args: string[]) {
   const note = !size && chosen === fit.size ? fit.note : undefined
   picks.items = [
     ...picks.items.filter((p) => p.path !== path),
-    { path, section, size: chosen, ...(note ? { note } : {}) },
+    { path, gender: facts.gender, section, size: chosen, ...(note ? { note } : {}) },
   ]
   save()
   const n = picks.items.length

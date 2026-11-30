@@ -6,34 +6,49 @@ import type { Order } from "../ssense.ts"
 import { piecesFromText } from "./exchange.ts"
 import { piece, type Piece } from "./piece.ts"
 
+function orderDate(value: string | null): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return undefined
+  // Keep the calendar day printed on the order in every local time zone.
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10)
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-")
+}
+
 // SSENSE orders, as written by `rack orders` (data/orders.json). Returned SKUs become status "returned".
 function fromOrders(file: string): Piece[] {
   const { orders, returned } = JSON.parse(readFileSync(file, "utf8")) as { orders: Order[]; returned: string[] }
   const back = new Set(returned)
-  return orders.flatMap((order) =>
-    order.items
+  return orders.flatMap((order) => {
+    const acquired = orderDate(order.date)
+    return order.items
       .filter((item) => !HOME.test(item.name))
       .map((item) => {
         const COLOR =
           "Black|White|Off-White|Brown|Gray|Grey|Navy|Blue|Indigo|Green|Khaki|Taupe|Beige|Tan|Burgundy|Red|Cream|Gold|Silver"
         const color = item.name.match(new RegExp(`^((?:${COLOR})(?: & (?:${COLOR}))?)\\b`))?.[1]
+        const url = item.url ? URL.parse(item.url, "https://www.ssense.com") : null
         return piece({
           brand: item.brand,
           name: color ? item.name.slice(color.length).trim() : item.name,
           ...(color ? { color } : {}),
           size: item.size,
           sku: item.sku,
-          ...(item.url ? { url: `https://www.ssense.com${item.url}` } : {}),
+          ...(url && ["https:", "http:"].includes(url.protocol) ? { url: url.href } : {}),
           // SSENSE's image server keys photos by product code (the SKU without its two size digits); the file name is ignored.
           photo: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${item.sku.slice(0, -2)}_1/photo.jpg`,
           ...(item.price !== null ? { price: item.price } : {}),
           ...(item.regular !== null ? { regular: item.regular } : {}),
-          ...(order.date ? { acquired: new Date(`${order.date} 12:00`).toISOString().slice(0, 10) } : {}),
+          ...(acquired ? { acquired } : {}),
           sources: ["ssense-order"],
           status: back.has(item.sku) ? "returned" : "owned",
         })
-      }),
-  )
+      })
+  })
 }
 
 // Older order files kept each order's items as one text block. Converts them to the current shape.

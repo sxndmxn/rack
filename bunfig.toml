@@ -2,5 +2,5 @@
 [fmt]
 printWidth = 120
 semi = false
-# Files the CLI writes: rack pull, rack setup and rack pick rewrite them.
-ignorePatterns = ["apps/rack/picks.json", "apps/rack/src/data/items.json"]
+# Files that code writes: rack pull, rack setup, rack pick and the Shelf lookup rewrite them.
+ignorePatterns = ["apps/rack/picks.json", "apps/rack/src/data/items.json", "apps/shelf/src/data/books.json"]

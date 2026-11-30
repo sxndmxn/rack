@@ -12,7 +12,11 @@
   },
   "exports": {
     "./catalog": "./src/catalog/exchange.ts",
+    "./score": "./src/score.ts",
     "./classify": "./src/classify.ts",
     "./chart": "./src/chart.ts"
+  },
+  "dependencies": {
+    "yaml": "^2"
   }
 }

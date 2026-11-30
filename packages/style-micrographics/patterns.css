@@ -18,7 +18,11 @@ a[href="#content"]:focus-visible {
 }
 
 body {
-  padding: calc(var(--cell) * 3) calc(var(--cell) * 4) calc(var(--cell) * 8);
+  --page-top: calc(var(--cell) * 3);
+  --page-side: calc(var(--cell) * 4);
+  --page-bottom: calc(var(--cell) * 8);
+  padding: max(var(--page-top), env(safe-area-inset-top)) max(var(--page-side), env(safe-area-inset-right))
+    max(var(--page-bottom), env(safe-area-inset-bottom)) max(var(--page-side), env(safe-area-inset-left));
 }
 
 header:has(> h1) {
@@ -127,7 +131,7 @@ main > p {
   background: none;
 }
 
-[data-slot="segmented-control-item"]:hover:not([data-checked]) {
+[data-slot="segmented-control-item"]:hover:not(:disabled, [data-disabled], [data-checked]) {
   background: none;
   color: var(--ink);
   text-decoration: underline;
@@ -152,9 +156,7 @@ main > p {
   height: var(--segmented-control-indicator-height);
   background: var(--ink);
   transform: translate(var(--segmented-control-indicator-left), var(--segmented-control-indicator-top));
-  transition:
-    transform var(--step),
-    width var(--step);
+  transition: transform var(--step);
 }
 
 [data-slot="segmented-control-indicator"]:not([data-visible]) {
@@ -211,7 +213,7 @@ main > ul > li > :is([data-slot="dialog-trigger"], a):hover {
   color: var(--ink);
 }
 
-main > ul > li > :is([data-slot="dialog-trigger"], a):focus-visible {
+main > ul > li > :is([data-slot="dialog-trigger"], a):has(> img):focus-visible {
   outline: none;
 }
 
@@ -276,17 +278,31 @@ main > [role="region"]:has(> table) {
   overflow-x: auto;
 }
 
-main td:last-child {
+main td:last-child:not(:has(> button, > ul, > a)) {
   min-width: 32ch;
+}
+
+main td:last-child {
   white-space: normal;
   text-align: left;
 }
 
-/* Names (cells holding a link) and the prose column read from the left; numbers stay right. */
-main td:has(> a),
-main thead th:nth-child(2),
+/* Names (cells holding a link), cells of links and the prose column read from the left; numbers stay right. */
+main td:has(> a, > ul),
+main table:has(tbody td:nth-child(2) > :is(a, ul)) thead th:nth-child(2),
 main thead th:last-child {
   text-align: left;
+}
+
+/* A cell of links is a list: it wraps between links, never inside one. */
+main td > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--cell) * 2);
+}
+
+main td > ul > li {
+  white-space: nowrap;
 }
 
 main td mark {
@@ -294,7 +310,7 @@ main td mark {
 }
 
 /* A row action, such as Block: a button after the name, apart from it like a flag, or alone in its own cell. */
-main td > button {
+main td > button:not(:only-child) {
   margin-left: var(--cell);
 }
 
@@ -350,7 +366,9 @@ search > [role="alert"] {
 
 [data-slot="dialog-content"] {
   position: fixed;
-  inset: calc(var(--cell) * 3);
+  --sheet-gap: calc(var(--cell) * 3);
+  inset: max(var(--sheet-gap), env(safe-area-inset-top)) max(var(--sheet-gap), env(safe-area-inset-right))
+    max(var(--sheet-gap), env(safe-area-inset-bottom)) max(var(--sheet-gap), env(safe-area-inset-left));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   max-width: 1440px;
@@ -427,7 +445,7 @@ nav:has(> output) {
 
 @media (max-width: 900px) {
   [data-slot="dialog-content"] {
-    inset: 0;
+    --sheet-gap: 0px;
   }
 
   [data-slot="dialog-content"] > article {
@@ -498,7 +516,7 @@ section > p > a[target="_blank"]:hover {
   overflow-x: auto;
 }
 
-tbody tr:has(mark) {
+tbody tr:has(> th mark) {
   background: var(--ink);
   color: var(--paper);
 }
@@ -580,7 +598,9 @@ section > ul > li::before {
 
 @media (max-width: 640px) {
   body {
-    padding: calc(var(--cell) * 2);
+    --page-top: calc(var(--cell) * 2);
+    --page-side: calc(var(--cell) * 2);
+    --page-bottom: calc(var(--cell) * 2);
   }
 
   header:has(> h1) {
@@ -629,6 +649,24 @@ section > ul > li::before {
 
   search > menu {
     margin-left: 0;
+  }
+
+  /* Data tables: a row's name and a cell holding a link wrap, so links stay in sight without a sideways scroll. */
+  main tbody th,
+  main td:has(> a) {
+    white-space: normal;
+  }
+
+  /* A name with a second line (title and author) keeps room for a few words per line. A bare number stays narrow. */
+  main tbody th:has(> small) {
+    min-width: 16ch;
+  }
+
+  /* Links in a row or a read-only card are 44 px tap targets on a phone: 24 px of text and 10 px above and below. */
+  main tbody a,
+  main > ul > li > article a {
+    display: inline-block;
+    padding-block: calc((44px - var(--line)) / 2);
   }
 }
 

@@ -25,6 +25,10 @@ const run = (args: string[]) =>
     const child = spawn(process.execPath, [RACK, ...args], { stdio: ["ignore", "pipe", "pipe"] })
     child.stdout.on("data", (d: Buffer) => appendFileSync(LOG, d))
     child.stderr.on("data", (d: Buffer) => appendFileSync(LOG, d))
+    child.once("error", (error) => {
+      appendFileSync(LOG, `${error.message}\n`)
+      done(1)
+    })
     child.on("close", (code) => done(code ?? 1))
   })
 

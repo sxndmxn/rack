@@ -18,7 +18,7 @@ type Facts = {
   features?: string[]
   color?: string | null
   model?: string | null
-  regular?: number
+  regular?: number | null
   images?: string[]
   sizes?: SizeRow[]
 }
@@ -42,7 +42,7 @@ function designerMatches(designers: Designer[], name: string): { exact: Designer
   const norm = (s: string) =>
     s
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "")
   return {
@@ -70,15 +70,18 @@ const season = (sku: string): string | null => {
   return half === "1" ? `SS${sku.slice(0, 2)}` : half === "2" ? `FW${sku.slice(0, 2)}` : null
 }
 
-const pathOf = (url: string): string => url.split("/product/")[1] ?? url
+const pathOf = (url: string): string =>
+  ((url.split(/[?#]/)[0] ?? "").split("/product/").at(-1) ?? "").replace(/\/+$/, "")
 
 // Facts from the server HTML of each product page: names, fabric, origin, images, per-size stock and measurements.
 async function readFacts(paths: string[], gender: string): Promise<string> {
   const grab = (text: string, key: string): unknown => {
     const start = text.indexOf(key)
     if (start < 0) return null
-    const from = start + key.length
+    let from = start + key.length
+    while (from < text.length && /\s/.test(text[from] ?? "")) from++
     const open = text[from]
+    if (open !== "[" && open !== "{") return null
     const close = open === "[" ? "]" : "}"
     let depth = 0
     let inString = false
@@ -98,11 +101,13 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
   const str = (text: string, re: RegExp): string | null => {
     const m = text.match(re)
     if (!m?.[1]) return null
-    return m[1]
-      .replace(/\\+r\\+n|\\+n/g, "\n")
-      .replace(/\\+u([0-9a-fA-F]{4})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, "&")
+    let value = m[1]
+    try {
+      value = JSON.parse(`"${value}"`) as string
+    } catch {
+      // Some text comes from HTML rather than a JSON string.
+    }
+    return value.replace(/&quot;/g, '"').replace(/&amp;/g, "&")
   }
   type Variant = {
     stock?: number
@@ -111,9 +116,16 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
   }
 
   async function facts(path: string) {
-    const res = await fetch(`/en-us/${gender}/product/${path}`, { credentials: "include" })
+    const res = await fetch(`/en-us/${gender}/product/${path}`, {
+      credentials: "include",
+      signal: AbortSignal.timeout(20_000),
+    })
     if (!res.ok) return { path, error: `HTTP ${res.status}` }
-    const h = (await res.text()).replace(/\\"/g, '"')
+    const html = await res.text()
+    // Some pages put product JSON inside a JavaScript string. Decode exactly one string layer.
+    const h = html.includes('\\"productCode\\":')
+      ? html + "\n" + html.replace(/\\(?:["\\/bfnrt]|u[\da-fA-F]{4})/g, (escape) => JSON.parse(`"${escape}"`) as string)
+      : html
     const sku = str(h, /"productCode":"([^"]+)"/)
     if (!sku) return { path, error: "no product data" }
     const slug = str(h, new RegExp(`${sku}_\\d+/([^"/]+)\\.jpg`))
@@ -124,6 +136,9 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
       .map((l) => l.trim())
       .filter(Boolean)
     const variants = (grab(h, '"variants":') as Variant[] | null) ?? []
+    const price =
+      str(h, /"regularPrice":\{"full_price":\{"amount":\s*"?(\d+(?:\.\d+)?)/) ??
+      str(h, /"fields":\{[^}]*?"price":\s*"?(\d+(?:\.\d+)?)/)
     return {
       path,
       sku,
@@ -137,9 +152,7 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
       color: lines.find((l) => l.startsWith("Supplier color"))?.replace(/^Supplier color:\s*/, "") ?? null,
       model: str(h, /(Model is [^<"]+? and wears size [^<".]+)/),
       // The full price. The server's "fields.price" is sometimes already the sale price.
-      regular: Number(
-        str(h, /"regularPrice":\{"full_price":\{"amount":(\d+)/) ?? str(h, /"fields":\{[^}]*?"price":(\d+)/),
-      ),
+      regular: price === null ? null : Number(price),
       images: slug
         ? shots
             .toSorted((a, b) => a - b)
@@ -161,7 +174,13 @@ async function readFacts(paths: string[], gender: string): Promise<string> {
   const byPath: Record<string, unknown> = {}
   await Promise.all(
     [0, 1, 2, 3].map(async () => {
-      for (let path = queue.shift(); path !== undefined; path = queue.shift()) byPath[path] = await facts(path)
+      for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+        try {
+          byPath[path] = await facts(path)
+        } catch (error) {
+          byPath[path] = { path, error: String(error) }
+        }
+      }
     }),
   )
   return JSON.stringify(byPath)
@@ -177,19 +196,32 @@ async function readShownPrices(paths: string[], gender: string): Promise<string>
   for (const path of paths) {
     const frame = document.createElement("iframe")
     frame.style.cssText = "width:1200px;height:900px;position:fixed;left:-5000px;top:0"
-    frame.src = `/en-us/${gender}/product/${path}`
-    document.body.appendChild(frame)
-    await new Promise((resolve) => {
-      frame.addEventListener("load", resolve, { once: true })
-    })
-    await sleep(4500)
-    const doc = frame.contentDocument
-    const amount = (el: Element | null | undefined) =>
-      el?.textContent ? Number(el.textContent.replace(/[^\d]/g, "")) : null
-    const now = amount(doc?.querySelector(".product-price__price:not(.product-price__sale)"))
-    const regular = amount(doc?.querySelector(".product-price__sale-line"))
-    frame.remove()
-    byPath[path] = now === null ? null : { now, regular: regular ?? now }
+    try {
+      const loaded = await new Promise<boolean>((done) => {
+        const finish = (ok: boolean) => {
+          clearTimeout(timer)
+          done(ok)
+        }
+        const timer = setTimeout(() => finish(false), 15_000)
+        frame.addEventListener("load", () => finish(true), { once: true })
+        frame.addEventListener("error", () => finish(false), { once: true })
+        frame.src = `/en-us/${gender}/product/${path}`
+        document.body.appendChild(frame)
+      })
+      if (loaded) await sleep(4500)
+      const doc = loaded ? frame.contentDocument : null
+      const amount = (el: Element | null | undefined) => {
+        const value = el?.textContent?.match(/\d[\d,]*(?:\.\d+)?/)?.[0]
+        return value ? Number(value.replace(/,/g, "")) : null
+      }
+      const now = amount(doc?.querySelector(".product-price__price:not(.product-price__sale)"))
+      const regular = amount(doc?.querySelector(".product-price__sale-line"))
+      byPath[path] = now === null ? null : { now, regular: regular ?? now }
+    } catch {
+      byPath[path] = null
+    } finally {
+      frame.remove()
+    }
     await sleep(300)
   }
   return JSON.stringify(byPath)
@@ -209,7 +241,7 @@ async function readListings(options: {
     new Promise((resolve) => {
       setTimeout(resolve, ms)
     })
-  const skipRe = new RegExp(skip, "i")
+  const skipRe = skip.trim() ? new RegExp(skip, "i") : null
   type Card = {
     name: string
     sku?: string
@@ -242,34 +274,44 @@ async function readListings(options: {
   for (const slug of slugs) {
     perSlug[slug] = 0
     for (let page = 1; page <= pages; page++) {
-      const res = await fetch(`/en-us/${gender}/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, {
-        credentials: "include",
-      })
-      if (!res.ok || !res.url.includes(`/designers/${slug}`)) {
-        perSlug[slug] = res.ok ? "no designer page" : `HTTP ${res.status}`
-        break
-      }
-      const html = await res.text()
-      if (page === 1) {
-        const m = html.match(/<h1[^>]*>([^<]*)<\/h1><span[^>]*>([^<]*)<\/span>/)
-        about[slug] = m?.[2] ? { heading: decode(m[1] ?? ""), text: decode(m[2]) } : null
-      }
-      const all = cards(html)
-      const hits = seasons.length ? all.filter((p) => seasons.some((s) => (p.sku ?? "").startsWith(s))) : all
-      for (const p of hits) {
-        if (skipRe.test(p.name) || !p.sku || !p.offers?.url) continue
-        items.push({
-          brand: p.brand?.name ?? null,
-          name: p.name,
-          sku: p.sku,
-          url: p.offers.url,
-          now: Number(p.offers.price),
-          slug,
+      try {
+        const res = await fetch(`/en-us/${gender}/designers/${slug}${page > 1 ? `?page=${page}` : ""}`, {
+          credentials: "include",
+          signal: AbortSignal.timeout(20_000),
         })
-        perSlug[slug] = (perSlug[slug] as number) + 1
+        if (!res.ok || !res.url.includes(`/designers/${slug}`)) {
+          perSlug[slug] = res.ok ? "no designer page" : `HTTP ${res.status}`
+          break
+        }
+        const html = await res.text()
+        if (page === 1) {
+          const m = html.match(/<h1[^>]*>([^<]*)<\/h1><span[^>]*>([^<]*)<\/span>/)
+          about[slug] = m?.[2] ? { heading: decode(m[1] ?? ""), text: decode(m[2]) } : null
+        }
+        const all = cards(html)
+        const hits = seasons.length ? all.filter((p) => seasons.some((s) => (p.sku ?? "").startsWith(s))) : all
+        for (const p of hits) {
+          if (skipRe?.test(p.name) || !p.sku || !p.offers?.url) continue
+          if (p.offers.price == null || p.offers.price === "") continue
+          const now = Number(p.offers.price)
+          if (!Number.isFinite(now)) continue
+          items.push({
+            brand: p.brand?.name ?? null,
+            name: p.name,
+            sku: p.sku,
+            url: p.offers.url,
+            now,
+            slug,
+          })
+          perSlug[slug] = (perSlug[slug] as number) + 1
+        }
+        if (all.length < 120) break
+      } catch (error) {
+        perSlug[slug] = String(error)
+        break
+      } finally {
+        await sleep(300)
       }
-      await sleep(300)
-      if (all.length < 120 || hits.length === 0) break
     }
   }
   const seen = new Set<string>()
@@ -278,7 +320,7 @@ async function readListings(options: {
 
 // Every designer SSENSE lists in this department, from the designers index.
 async function readDesigners(gender: string): Promise<string> {
-  const res = await fetch(`/en-us/${gender}/designers`, { credentials: "include" })
+  const res = await fetch(`/en-us/${gender}/designers`, { credentials: "include", signal: AbortSignal.timeout(20_000) })
   const html = await res.text()
   const doc = new DOMParser().parseFromString(html, "text/html")
   const seen = new Set<string>()
@@ -296,7 +338,7 @@ async function readDesigners(gender: string): Promise<string> {
 
 // The wishlist page as text, one line per visible text block.
 async function readWishlist(): Promise<string> {
-  const res = await fetch("/en-us/account/wishlist", { credentials: "include" })
+  const res = await fetch("/en-us/account/wishlist", { credentials: "include", signal: AbortSignal.timeout(20_000) })
   const doc = new DOMParser().parseFromString(await res.text(), "text/html")
   doc.querySelectorAll("script,style,noscript,header,footer,nav").forEach((e) => e.remove())
   const root = doc.querySelector("main") ?? doc.body
@@ -312,8 +354,9 @@ async function readOrders(): Promise<string> {
       setTimeout(resolve, ms)
     })
   const page = async (url: string) => {
-    const res = await fetch(url, { credentials: "include" })
+    const res = await fetch(url, { credentials: "include", signal: AbortSignal.timeout(20_000) })
     const html = await res.text()
+    if (!res.ok) throw new Error(`Could not read the order page (HTTP ${res.status}).`)
     return { url: res.url, html, doc: new DOMParser().parseFromString(html, "text/html") }
   }
   const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim()
@@ -338,8 +381,18 @@ async function readOrders(): Promise<string> {
     const { doc } = await page(`/en-us/account/order-history/${id}`)
     const date = text(doc.querySelector('[data-test="orderDetailsOrderPlacedDate"]')) || null
     const items = [...doc.querySelectorAll('[data-test="orderDetailsProductSkuLink"]')].map((skuLink) => {
-      let box: Element | null = skuLink.parentElement
-      while (box && !box.querySelector('[data-test="orderDetailsProductBrandnameLink"]')) box = box.parentElement
+      let box: Element | null = null
+      for (
+        let parent = skuLink.parentElement;
+        parent && !parent.matches("main,body,html");
+        parent = parent.parentElement
+      ) {
+        if (parent.querySelectorAll('[data-test="orderDetailsProductSkuLink"]').length !== 1) break
+        if (parent.querySelector('[data-test="orderDetailsProductDescription"]')) {
+          box = parent
+          if (parent.querySelector('[data-test="orderDetailsProductBrandnameLink"]')) break
+        }
+      }
       const sku = text(skuLink).replace(/^sku:\s*/i, "")
       return {
         brand: text(box?.querySelector('[data-test="orderDetailsProductBrandnameLink"]')),
@@ -363,6 +416,7 @@ async function readOrders(): Promise<string> {
     )
     if (!fresh.length) break
     ras.push(...fresh)
+    await sleep(250)
   }
   const returned: string[] = []
   for (const ra of ras) {
@@ -386,7 +440,7 @@ async function readRecommendations(ids: string[], gender: string): Promise<strin
     try {
       const res = await fetch(
         `/api/product-widgets?type=you-may-also-like&productId=${id}&locale=en-us&gender=${gender}`,
-        { credentials: "include" },
+        { credentials: "include", signal: AbortSignal.timeout(20_000) },
       )
       const data = (await res.json()) as { products?: Product[] }
       byId[id] = (data.products ?? [])

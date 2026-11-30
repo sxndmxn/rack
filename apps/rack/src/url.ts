@@ -1,4 +1,5 @@
 // View state lives in the URL, so a link or a reload brings back the same view.
+import { navigate } from "../../navigation"
 
 const DEFAULTS = new Set(["all", "pick"])
 
@@ -10,7 +11,7 @@ function readParam<T extends string>(key: string, allowed: readonly T[]): T {
 }
 
 // Sets or clears parameters. A default value (all, pick) or null removes the parameter.
-function writeParams(values: Record<string, string | null | undefined>) {
+function writeParams(values: Record<string, string | null | undefined>, replace = false) {
   const params = new URLSearchParams(location.search)
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue
@@ -18,7 +19,7 @@ function writeParams(values: Record<string, string | null | undefined>) {
     else params.set(key, value)
   }
   const query = params.toString()
-  history.replaceState(null, "", query ? `?${query}` : location.pathname)
+  navigate(query ? `?${query}` : location.pathname, replace)
 }
 
 export { readParam, writeParams }

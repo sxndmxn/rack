@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { type BlockList, blockList, changeBlock, markStale } from "../data"
+import { type BlockList, changeBlock, markStale } from "../data"
 import { Filter } from "../filter"
 import { readParam, writeParams } from "../url"
 
@@ -14,14 +14,20 @@ const EMPTY: BlockList = { designers: [], origins: [], colors: [], countries: []
 const label = (name: string) => name.charAt(0).toUpperCase() + name.slice(1)
 
 // Every country and color from the last scan, plus blocked ones the scan no longer has, most pieces first.
-const rowsOf = (counted: BlockList["countries"], blocked: string[]) => [
-  ...counted,
-  ...blocked.filter((b) => !counted.some((c) => c.name === b)).map((name) => ({ name, pieces: 0 })),
-]
+function rowsOf(counted: BlockList["countries"], blocked: string[]) {
+  const rows = new Map<string, { name: string; pieces: number }>()
+  for (const row of [...counted, ...blocked.map((name) => ({ name, pieces: 0 }))]) {
+    const key = row.name.toLowerCase()
+    const previous = rows.get(key)
+    if (previous) previous.pieces += row.pieces
+    else rows.set(key, { ...row })
+  }
+  return [...rows.values()].toSorted((a, b) => b.pieces - a.pieces || a.name.localeCompare(b.name))
+}
 
-function Block() {
-  const [list, setList] = useState<BlockList>(blockList ?? EMPTY)
-  const [show, setShow] = useState<Show>(() => readParam("show", ["designers", "countries", "colors"] as const))
+function Block({ list: current, onChange }: { list: BlockList | null; onChange: (list: BlockList) => void }) {
+  const list = current ?? EMPTY
+  const show = readParam("show", ["designers", "countries", "colors"] as const)
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -35,7 +41,7 @@ function Block() {
       return
     }
     setError(null)
-    setList(reply.list)
+    onChange(reply.list)
     setNote(reply.messages?.at(-1) ?? null)
     markStale()
   }
@@ -48,7 +54,6 @@ function Block() {
     { value: "colors", label: "Colors", count: list.colors.length },
   ]
   const chooseShow = (next: Show) => {
-    setShow(next)
     writeParams({ show: next === "designers" ? null : next })
   }
 

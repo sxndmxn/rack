@@ -5,8 +5,9 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
-const root = new URL("..", import.meta.url).pathname
+const root = fileURLToPath(new URL("..", import.meta.url))
 const require = createRequire(join(root, "apps/rack/package.json"))
 const webCss = readFileSync(require.resolve("@ui-sdk/core/web.css"), "utf8")
 const known = new Set([...webCss.matchAll(/data-slot="([a-z-]+)"/g)].map((m) => m[1]))

@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { foryou, type ForYouItem } from "../data"
+import { rankWeights } from "@micro/recommender/score"
+import type { ForYouFile, ForYouItem } from "../data"
 import { badgeText } from "../badge"
 import { colorLabel, colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
@@ -18,6 +18,9 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: "shirt", label: "Shirts" },
   { value: "tee", label: "Tees" },
   { value: "shoe", label: "Shoes" },
+  { value: "dress", label: "Dresses" },
+  { value: "jumpsuit", label: "Jumpsuits" },
+  { value: "bodysuit", label: "Bodysuits" },
 ]
 
 // "fits" = chosen by measurement; "no data" = SSENSE lists no measurements, so the size matches your usual label.
@@ -34,6 +37,9 @@ const KIND_LABEL: Record<ForYouItem["kind"], string> = {
   shirt: "Shirt",
   tee: "Tee",
   shoe: "Shoes",
+  dress: "Dress",
+  jumpsuit: "Jumpsuit",
+  bodysuit: "Bodysuit",
 }
 
 // Card contract, link card: the whole card opens the SSENSE page in a new tab.
@@ -78,16 +84,16 @@ function Card({ item, priority }: { item: ForYouItem; priority: boolean }) {
   )
 }
 
-function ForYou() {
-  const [kind, setKind] = useState<Kind>(() =>
-    readParam(
-      "kind",
-      KINDS.map((k) => k.value),
-    ),
+function ForYou({ file, chartMode }: { file: ForYouFile | null; chartMode: boolean }) {
+  const kind = readParam(
+    "kind",
+    KINDS.map((k) => k.value),
   )
-  const [fabric, setFabric] = useState<FabricChoice>(readFabric)
-  const [color, setColor] = useState<string>(readColor)
-  const items = foryou?.items ?? []
+  const fabric = readFabric()
+  const color = readColor()
+  const items = file?.items ?? []
+  const mix = file?.weights ?? rankWeights(chartMode)
+  const percent = (n: number) => `${Math.round(n * 100)} %`
   const clothOf = (i: ForYouItem) => fabricOf(i.composition, i.name)
   const hueOf = (i: ForYouItem) => colorOf(i.color, i.name)
   const shown = items.filter(
@@ -101,15 +107,12 @@ function ForYou() {
     count: k.value === "all" ? items.length : items.filter((i) => i.kind === k.value).length,
   })).filter((k) => k.value === "all" || k.count)
   const chooseKind = (next: Kind) => {
-    setKind(next)
     writeParams({ kind: next })
   }
   const chooseColor = (next: string) => {
-    setColor(next)
     writeParams({ color: next })
   }
   const chooseFabric = (next: FabricChoice) => {
-    setFabric(next)
     writeParams({ fabric: next })
   }
   return (
@@ -124,8 +127,9 @@ function ForYou() {
         />
         <Filter label="Color" options={colorOptions(items.map(hueOf))} value={color} onValueChange={chooseColor} />
         <p>
-          Ranked by brand score (50 %), closeness to your wardrobe (30 %) and discount (20 %). Each card opens SSENSE in
-          a new tab.
+          Ranked by brand ({percent(mix.brand)}), wardrobe similarity ({percent(mix.wardrobe)}), and discount (
+          {percent(mix.discount)}){mix.chart ? `, with chart fit (${percent(mix.chart)})` : ""}. Each card opens SSENSE
+          in a new tab.
         </p>
       </search>
       <main id="content" tabIndex={-1}>
@@ -138,7 +142,7 @@ function ForYou() {
             ))}
           </ul>
         ) : (
-          <p>{foryou ? "Nothing in this view." : "Nothing ranked yet. Run: just rack refresh"}</p>
+          <p>{file ? "Nothing in this view." : "Nothing ranked yet. Run: just rack refresh"}</p>
         )}
       </main>
     </>

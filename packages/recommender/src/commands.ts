@@ -1,16 +1,18 @@
 // The live commands: wishlist, brands, scan, rank. Each reads SSENSE through the signed-in Chromium (read only).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { existsSync } from "node:fs"
+import { resolve } from "node:path"
 import { colorFamily, colorsOf, KINDS, kind } from "./classify.ts"
 import { readCatalog } from "./catalog/notes.ts"
 import { brandKey } from "./catalog/piece.ts"
-import { bestFit, ELASTIC } from "./fit.ts"
-import { blocker, loadProfile, root } from "./profile.ts"
+import { bestFit, elasticWaist } from "./fit.ts"
+import { blocker, loadProfile, root, type Gender } from "./profile.ts"
 import { bestTheme, chartFit, themesOf } from "./chart.ts"
 import { buildProfiles, type DesignersFile } from "./designers.ts"
 import {
   type BrandInput,
+  brandWeights,
+  rankWeights,
   add,
   cosine,
   type FeatureSource,
@@ -33,16 +35,12 @@ import {
   readWishlist,
   season,
 } from "./ssense.ts"
+import { load, save } from "./json.ts"
 import { print, printError } from "./out.ts"
 
 const DATA = resolve(root, "packages/recommender/data")
 const PUBLIC = resolve(root, "apps/rack/public/data")
 
-const save = (file: string, value: unknown) => {
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
-}
-const load = <T>(file: string): T | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null)
 const today = () => new Date().toISOString().slice(0, 10)
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
 
@@ -109,6 +107,7 @@ async function wishlist() {
 type About = { heading: string; text: string } | null
 
 type Cache = {
+  gender: Gender
   designers: Record<
     string,
     { name: string; firstSeen: string; scannedAt?: string; listings: FeatureSource[]; about?: About }
@@ -142,14 +141,22 @@ async function brands() {
   const { profile, pieces, v } = wardrobeVector()
   if (!pieces.length) throw new Error("The catalog is empty. Run: just rack catalog import all --write")
   const cacheFile = resolve(DATA, "brands-cache.json")
-  const cache = load<Cache>(cacheFile) ?? { designers: {} }
+  const previous = load<Cache>(cacheFile)
+  const cache: Cache = previous?.gender === profile.gender ? previous : { gender: profile.gender, designers: {} }
   const firstRun = !Object.keys(cache.designers).length
 
   const index = await inPage<{ status: number; designers: Designer[] }>(readDesigners, profile.gender)
-  if (!index.designers.length) throw new Error(`The designers index had no designers (HTTP ${index.status}).`)
+  if (index.status !== 200 || !index.designers.length)
+    throw new Error(`Could not read the designers index (HTTP ${index.status}, ${index.designers.length} designers).`)
+  const current = new Set(index.designers.map((d) => d.slug))
+  for (const slug of Object.keys(cache.designers)) if (!current.has(slug)) delete cache.designers[slug]
   const added: string[] = []
   for (const d of index.designers) {
-    if (cache.designers[d.slug]) continue
+    const existing = cache.designers[d.slug]
+    if (existing) {
+      existing.name = d.name
+      continue
+    }
     // On the first run nothing counts as new: every designer is just being seen for the first time.
     cache.designers[d.slug] = { name: d.name, firstSeen: firstRun ? "2000-01-01" : today(), listings: [] }
     if (!firstRun) added.push(d.name)
@@ -162,18 +169,23 @@ async function brands() {
     // In batches, saved as it goes: a stopped run resumes where it left off.
     for (let i = 0; i < stale.length; i += 40) {
       const batch = stale.slice(i, i + 40)
-      const { items, about } = await inPage<{ items: (Listing & { slug: string })[]; about: Record<string, About> }>(
-        readListings,
-        {
-          slugs: batch,
-          seasons: [],
-          skip: profile.skip,
-          pages: 1,
-          gender: profile.gender,
-        },
-      )
+      const { items, about, perSlug } = await inPage<{
+        items: (Listing & { slug: string })[]
+        about: Record<string, About>
+        perSlug: Record<string, number | string>
+      }>(readListings, {
+        slugs: batch,
+        seasons: [],
+        skip: profile.skip,
+        pages: 1,
+        gender: profile.gender,
+      })
       for (const slug of batch) {
         const entry = cache.designers[slug]
+        if (typeof perSlug[slug] !== "number") {
+          printError(`  ${slug}: ${perSlug[slug] ?? "no response"}. Kept previous listings.`)
+          continue
+        }
         if (!entry) continue
         entry.listings = items.filter((it) => it.slug === slug).map((it) => ({ name: it.name, price: it.now }))
         if (slug in about) entry.about = about[slug] ?? null
@@ -184,6 +196,7 @@ async function brands() {
     }
   }
 
+  if (!stale.length) save(cacheFile, cache)
   const blocked = blocker(profile)
   // Every designer is scored, blocked ones too, so a block never moves other brands' scores. Blocked ones are kept
   // apart in brands.json, and unblocking puts them back at once.
@@ -245,6 +258,7 @@ async function brands() {
     builtAt: new Date().toISOString(),
     gender: profile.gender,
     attributeOnly: corec === null,
+    weights: brandWeights(profile.weights, corec !== null, Boolean(profile.weights.story)),
     brands: scores.filter((s) => !blocked.designer(s.slug)),
     blocked: scores.filter((s) => blocked.designer(s.slug)),
   }
@@ -318,7 +332,7 @@ async function scan() {
       ...item,
       path: pathOf(item.url),
       season: season(item.sku),
-      regular: f?.regular || item.now,
+      regular: f?.regular ?? item.now,
       category: f?.category ?? null,
       origin: f?.origin ?? null,
       composition: f?.composition ?? null,
@@ -347,6 +361,7 @@ function ranked(all: boolean) {
   const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
   // Birth-chart mode: with placements in profile.json, how well a piece fits them is 15 % of its rank.
   const themes = themesOf(profile.chart ?? {})
+  const weights = rankWeights(themes.length > 0)
   const designers = themes.length ? load<DesignersFile>(resolve(DATA, "designers.json"))?.designers : undefined
   const facts = (c: Candidate) => ({
     name: c.name,
@@ -362,17 +377,20 @@ function ranked(all: boolean) {
     .map((c) => {
       const k = kind(c.name)
       const fit = bestFit(c.sizes ?? [], k, profile, {
-        elastic: ELASTIC.test(`${c.summary ?? ""} ${(c.features ?? []).join(" ")}`),
+        elastic: elasticWaist(c),
       })
       const off = c.regular > c.now ? Math.round((1 - c.now / c.regular) * 100) : 0
-      const likeYours = cosine(v, vector([{ name: c.name, price: c.regular }]))
+      const likeYours = cosine(
+        v,
+        vector([{ name: `${c.color ?? ""} ${c.name}`, price: c.regular, fabric: c.composition, origin: c.origin }]),
+      )
       // A size matched only by its label is less certain than one matched by measurements.
       const sure = fit.basis === "label" ? 0.85 : 1
       const brand = brandScore.get(c.slug) ?? 0.3
       const fits = themes.length ? chartFit(themes, facts(c)) : 0
-      const want = themes.length
-        ? sure * (0.45 * brand + 0.25 * likeYours + 0.15 * (off / 100) + 0.15 * fits)
-        : sure * (0.5 * brand + 0.3 * likeYours + 0.2 * (off / 100))
+      const want =
+        sure *
+        (weights.brand * brand + weights.wardrobe * likeYours + weights.discount * (off / 100) + weights.chart * fits)
       const badge = themes.length ? bestTheme(themes, facts(c)) : null
       return { ...c, kind: k, fit, off, want, badge }
     })
@@ -384,6 +402,7 @@ function ranked(all: boolean) {
     save(resolve(PUBLIC, "chart.json"), { chart: profile.chart ?? {}, themes })
   return {
     checkedAt: data.checkedAt,
+    weights,
     profile,
     rows,
     removed: open.length - kept.length,
@@ -392,7 +411,7 @@ function ranked(all: boolean) {
 }
 
 // Rack's For you view: the top 12 per kind, whatever filters a rank run prints with.
-function saveForYou(checkedAt: string, rows: ReturnType<typeof ranked>["rows"]): number {
+function saveForYou({ checkedAt, weights, rows }: ReturnType<typeof ranked>): number {
   const sure = rows.filter((r) => r.fit.verdict !== "check")
   const forYou = KINDS.flatMap((k) =>
     sure
@@ -418,7 +437,7 @@ function saveForYou(checkedAt: string, rows: ReturnType<typeof ranked>["rows"]):
         image: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${r.sku}_1/photo.jpg`,
       })),
   )
-  save(resolve(PUBLIC, "foryou.json"), { checkedAt, items: forYou })
+  save(resolve(PUBLIC, "foryou.json"), { checkedAt, weights, items: forYou })
   return forYou.length
 }
 
@@ -428,8 +447,9 @@ function rank() {
   if (only && !KINDS.includes(only as (typeof KINDS)[number]))
     throw new Error(`Unknown kind "${only}". Use one of: ${KINDS.join(", ")}`)
   const brandRe = brand ? new RegExp(brand, "i") : null
-  const { checkedAt, profile, rows, removed, noOrigin } = ranked(all)
-  const written = saveForYou(checkedAt, rows)
+  const result = ranked(all)
+  const { checkedAt, profile, rows, removed, noOrigin } = result
+  const written = saveForYou(result)
 
   // The kind and brand arguments narrow what this run prints, never what For you shows.
   const shownRows = rows.filter((r) => (!only || r.kind === only) && (!brandRe || brandRe.test(r.brand ?? "")))

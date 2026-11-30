@@ -146,7 +146,7 @@ function Detail({
           {sample.photos === "none" ? null : sample.photos === "one" ? (
             <img src={photos[0]} alt="Sample photo 1" />
           ) : (
-            <Carousel key={sample.id} aria-label="Photos" page={page} onPageChange={setPage}>
+            <Carousel aria-label="Photos" page={page} onPageChange={setPage}>
               <CarouselViewport>
                 <CarouselContent>
                   {photos.map((src, i) => (
@@ -280,14 +280,18 @@ function Detail({
 }
 
 function Kit() {
-  const [view, setView] = useState<"all" | "saved" | "none">("all")
+  const [view, setView] = useState<"all" | "saved" | "table" | "none">("all")
   const [sheet] = useState(() => createDialogController<Sample>())
+  const [savedBooks, setSavedBooks] = useState<string[]>([])
+  const saveBook = (title: string) =>
+    setSavedBooks((books) => (books.includes(title) ? books.filter((book) => book !== title) : [...books, title]))
   const open = new URLSearchParams(location.search).has("open")
   const shown = SAMPLES.filter((s) => view === "all" || (view === "saved" && s.saved))
+  const sequence = shown.length ? shown : SAMPLES
   const step = (by: number) => {
-    const current = sheet.getPayload() ?? SAMPLES[0]
-    const index = SAMPLES.findIndex((s) => s.id === current?.id)
-    const next = SAMPLES[(index + by + SAMPLES.length) % SAMPLES.length]
+    const current = sheet.getPayload() ?? sequence[0]
+    const index = sequence.findIndex((s) => s.id === current?.id)
+    const next = sequence[(index + by + sequence.length) % sequence.length]
     if (next) void sheet.open({ payload: next })
   }
   return (
@@ -311,6 +315,7 @@ function Kit() {
           options={[
             ["all", "All", SAMPLES.length],
             ["saved", "Saved", SAMPLES.filter((s) => s.saved).length],
+            ["table", "Table", 2],
             ["none", "Empty", 0],
           ]}
           value={view}
@@ -329,7 +334,84 @@ function Kit() {
         <p>With a menu, the legend takes its own line.</p>
       </search>
       <main id="content" tabIndex={-1}>
-        {view !== "none" && shown.length ? (
+        {view === "table" ? (
+          <div role="region" aria-label="Books" tabIndex={0}>
+            <table>
+              <caption>Data table</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Book</th>
+                  <th scope="col">Where</th>
+                  <th scope="col">Lists</th>
+                  <th scope="col">Save</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <a href="https://openlibrary.org" target="_blank" rel="noreferrer">
+                      <cite>A Long Title That Wraps on a Phone</cite>
+                    </a>
+                    <br />
+                    <small>Author Name</small>
+                  </th>
+                  <td>
+                    <ul>
+                      <li>
+                        <a href="https://www.amazon.com" target="_blank" rel="noreferrer">
+                          Amazon<span aria-hidden="true"> ↗</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a href="https://bookshop.org" target="_blank" rel="noreferrer">
+                          Bookshop<span aria-hidden="true"> ↗</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </td>
+                  <td>
+                    <a href="https://x.com" target="_blank" rel="noreferrer">
+                      07 List name
+                    </a>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      aria-pressed={savedBooks.includes("Title")}
+                      aria-label="Save the sample title"
+                      onClick={() => saveBook("Title")}
+                    >
+                      Save
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <cite>No record</cite>
+                    <br />
+                    <small>Author not shown</small>
+                  </th>
+                  <td>
+                    <a href="https://www.abebooks.com" target="_blank" rel="noreferrer">
+                      AbeBooks<span aria-hidden="true"> ↗</span>
+                    </a>
+                  </td>
+                  <td>Reading list</td>
+                  <td>
+                    <button
+                      type="button"
+                      aria-pressed={savedBooks.includes("No record")}
+                      aria-label="Save No record"
+                      onClick={() => saveBook("No record")}
+                    >
+                      Save
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ) : view !== "none" && shown.length ? (
           <ul>
             {shown.map((s, i) => (
               <li key={s.id}>
@@ -353,17 +435,35 @@ function Kit() {
               </li>
             ))}
             {view === "all" ? (
-              <li>
-                <a href="https://www.ssense.com/en-us/men" target="_blank" rel="noreferrer">
-                  <img src={photo("LINK", "#eeeeee")} alt="" />
-                  <b translate="no">Link card</b>
-                  <span translate="no">Opens another site in a new tab</span>
-                  <span>
-                    <Price now={240} regular={480} />
-                  </span>
-                  <span>US 33 · FITS YOU</span>
-                </a>
-              </li>
+              <>
+                <li>
+                  <article>
+                    <b>Sample book</b>
+                    <span>Sample author</span>
+                    <span>
+                      <a
+                        href="https://openlibrary.org/"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Open Library (opens in a new tab)"
+                      >
+                        Open Library ↗
+                      </a>
+                    </span>
+                  </article>
+                </li>
+                <li>
+                  <a href="https://www.ssense.com/en-us/men" target="_blank" rel="noreferrer">
+                    <img src={photo("LINK", "#eeeeee")} alt="" />
+                    <b translate="no">Link card</b>
+                    <span translate="no">Opens another site in a new tab</span>
+                    <span>
+                      <Price now={240} regular={480} />
+                    </span>
+                    <span>US 33 · FITS YOU</span>
+                  </a>
+                </li>
+              </>
             ) : null}
           </ul>
         ) : (
@@ -372,15 +472,23 @@ function Kit() {
       </main>
       <Dialog controller={sheet} defaultOpen={open}>
         <DialogBackdrop />
-        <DialogContent<Sample> initialFocus="content">
+        <DialogContent<Sample>
+          initialFocus="content"
+          onKeyDown={(event) => {
+            if (event.target instanceof Element && event.target.closest('[data-slot="carousel-viewport"]')) return
+            if (event.key === "ArrowLeft") step(-1)
+            if (event.key === "ArrowRight") step(1)
+          }}
+        >
           {(state) => {
             const sample = state.payload ?? SAMPLES[0]
             if (!sample) return null
             return (
               <Detail
+                key={sample.id}
                 sample={sample}
-                index={SAMPLES.findIndex((s) => s.id === sample.id)}
-                total={SAMPLES.length}
+                index={sequence.findIndex((s) => s.id === sample.id)}
+                total={sequence.length}
                 onStep={step}
               />
             )

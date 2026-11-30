@@ -12,10 +12,6 @@ import { Sheet } from "../sheet"
 import type { Item, Section } from "../types"
 import { readParam, writeParams } from "../url"
 
-// Runs once when the module loads, before the first render: the piece a deep link opens.
-const linked = data.items.find((item) => item.sku === new URLSearchParams(location.search).get("piece"))
-if (linked) document.title = `${linked.brand} ${linked.name} · Rack`
-
 type Type = "all" | Section
 type Order = "pick" | "price" | "discount"
 
@@ -25,6 +21,7 @@ const TYPES: { value: Type; label: string }[] = [
   { value: "shoes", label: "Shoes" },
   { value: "outerwear", label: "Outerwear" },
   { value: "tops", label: "Tops" },
+  { value: "one-pieces", label: "One-pieces" },
 ]
 
 const ORDERS: { value: Order; label: string }[] = [
@@ -38,7 +35,7 @@ const hueOf = (item: Item) => colorOf(item.color, item.name)
 
 const sorters: Record<Order, (a: Item, b: Item) => number> = {
   pick: () => 0,
-  price: (a, b) => a.price.now - b.price.now,
+  price: (a, b) => (a.price.now ?? Infinity) - (b.price.now ?? Infinity),
   discount: (a, b) => discount(b) - discount(a),
 }
 
@@ -92,21 +89,17 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
   )
 }
 
-function Picks() {
-  const [type, setType] = useState<Type>(() =>
-    readParam(
-      "type",
-      TYPES.map((t) => t.value),
-    ),
+function Picks({ selected }: { selected: Item | undefined }) {
+  const type = readParam(
+    "type",
+    TYPES.map((t) => t.value),
   )
-  const [order, setOrder] = useState<Order>(() =>
-    readParam(
-      "sort",
-      ORDERS.map((o) => o.value),
-    ),
+  const order = readParam(
+    "sort",
+    ORDERS.map((o) => o.value),
   )
-  const [fabric, setFabric] = useState<FabricChoice>(readFabric)
-  const [color, setColor] = useState<string>(readColor)
+  const fabric = readFabric()
+  const color = readColor()
   const [sheet] = useState(() => createDialogController<Item>())
   const shown = useMemo(
     () =>
@@ -123,36 +116,31 @@ function Picks() {
   }))
 
   const chooseType = (next: Type) => {
-    setType(next)
-    writeParams({ type: next })
+    writeParams({ view: "picks", type: next })
   }
 
   const chooseColor = (next: string) => {
-    setColor(next)
-    writeParams({ color: next })
+    writeParams({ view: "picks", color: next })
   }
 
   const chooseFabric = (next: FabricChoice) => {
-    setFabric(next)
-    writeParams({ fabric: next })
+    writeParams({ view: "picks", fabric: next })
   }
 
   const chooseOrder = (next: Order) => {
-    setOrder(next)
-    writeParams({ sort: next })
+    writeParams({ view: "picks", sort: next })
   }
 
   const show = (item: Item | undefined) => {
-    document.title = item ? `${item.brand} ${item.name} · Rack` : "Rack"
-    writeParams({ piece: item?.sku ?? null })
+    writeParams({ view: "picks", piece: item?.sku ?? null })
   }
 
+  const sequence = selected && !shown.includes(selected) ? [selected] : shown
   const step = (by: number) => {
-    const current = sheet.getPayload() ?? linked
-    if (!current) return
-    const index = shown.findIndex((item) => item.path === current.path)
-    const next = shown[(index + by + shown.length) % shown.length]
-    if (next) void sheet.open({ payload: next })
+    if (!selected || sequence.length < 2) return
+    const index = sequence.indexOf(selected)
+    const next = sequence[(index + by + sequence.length) % sequence.length]
+    if (next) show(next)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -193,13 +181,13 @@ function Picks() {
           <p>Nothing in this view.</p>
         )}
       </main>
-      <Sheet<Item> controller={sheet} onKeyDown={onKeyDown} onShow={show} defaultPayload={linked}>
+      <Sheet<Item> controller={sheet} onKeyDown={onKeyDown} onShow={show} selected={selected}>
         {(item) =>
           item ? (
             <Detail
               item={item}
               data={data}
-              position={{ index: shown.findIndex((other) => other.path === item.path), total: shown.length }}
+              position={{ index: sequence.indexOf(item), total: sequence.length }}
               onStep={step}
             />
           ) : null

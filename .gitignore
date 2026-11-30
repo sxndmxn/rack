@@ -5,3 +5,8 @@ dist/
 profile.json
 packages/recommender/data/
 apps/rack/public/data/
+apps/shelf/public/covers/
+apps/rack/picks.json
+apps/rack/src/data/items.json
+apps/shelf/src/data/books.json
+*.json.*.tmp
