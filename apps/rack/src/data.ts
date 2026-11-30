@@ -2,6 +2,7 @@
 // to public/data (not committed), so they load at startup and may be missing.
 
 import type { CatalogFile, CatalogPiece } from "@micro/recommender/catalog"
+import type { Chart, Placement, Theme } from "@micro/recommender/chart"
 import raw from "./data/items.json"
 import type { Data } from "./types"
 
@@ -52,6 +53,8 @@ type ForYouItem = {
   origin?: string | null
   composition?: string | null
   color?: string | null
+  // With a birth chart: the theme the piece fits best, when it fits well (rack rank adds designer themes).
+  chart?: { placement: Placement; words: string[] }
   url: string
   image: string
 }
@@ -66,29 +69,41 @@ type BlockList = {
   countries: Counted[]
   palette: Counted[]
 }
-type BlockReply = { list?: BlockList; messages?: string[]; error?: string }
+type Reply<T> = { list?: T; messages?: string[]; error?: string }
 
-const [catalog, brands, foryou, blockReply] = await Promise.all([
+// The birth chart and its style themes, written by: just rack chart (or rack rank).
+type ChartFile = { chart: Chart; themes: Theme[] }
+
+const [catalog, brands, foryou, chartFile, blockReply] = await Promise.all([
   getJson<CatalogFile>("/data/wardrobe.json"),
   getJson<BrandsFile>("/data/brands.json"),
   getJson<ForYouFile>("/data/foryou.json"),
-  getJson<BlockReply>("/api/block"),
+  getJson<ChartFile>("/data/chart.json"),
+  getJson<Reply<BlockList>>("/api/block"),
 ])
 const blockList = blockReply?.list ?? null
+// The API answers only on the dev server. Controls that change things show only then.
+const editable = blockReply !== null
 
-// Changes the block list through the API. The CLI's own error line comes back as `error`.
-async function changeBlock(action: "add" | "remove", what: "designer" | "origin" | "color", name: string) {
+// Sends a change to the API. The CLI's own error line comes back as `error`.
+async function post<T>(path: string, body: Record<string, string>): Promise<Reply<T>> {
   try {
-    const res = await fetch("/api/block", {
+    const res = await fetch(path, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, what, name }),
+      body: JSON.stringify(body),
     })
-    return (await res.json()) as BlockReply
+    return (await res.json()) as Reply<T>
   } catch (error) {
     return { error: `Rack's server did not answer: ${error instanceof Error ? error.message : String(error)}` }
   }
 }
+
+const changeBlock = (action: "add" | "remove", what: "designer" | "origin" | "color", name: string) =>
+  post<BlockList>("/api/block", { action, what, name })
+
+// sign "none" clears the placement.
+const changeChart = (placement: Placement, sign: string) => post<ChartFile>("/api/chart", { placement, sign })
 
 // After a change, the files on disk are newer than the data this page loaded. Views then switch by a full load.
 let stale = false
@@ -118,11 +133,15 @@ export {
   picks,
   type ForYouItem,
   type BlockList,
+  type ChartFile,
   catalog,
   brands,
   foryou,
+  chartFile,
   blockList,
+  editable,
   changeBlock,
+  changeChart,
   markStale,
   isStale,
   type Imported,

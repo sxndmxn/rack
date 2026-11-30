@@ -1,24 +1,29 @@
 import { type MouseEvent, useState } from "react"
-import { blockList, brands, catalog, foryou, isStale, picks } from "./data"
+import { blockList, brands, catalog, chartFile, editable, foryou, isStale, picks } from "./data"
 import { checkedLabel, pad2 } from "./format"
 import { readParam, writeParams } from "./url"
 import { Block } from "./views/block"
 import { Brands } from "./views/brands"
+import { ChartView } from "./views/chart"
 import { ForYou } from "./views/foryou"
 import { Picks } from "./views/picks"
 import { Wardrobe } from "./views/wardrobe"
 
-type Page = "foryou" | "picks" | "wardrobe" | "brands" | "block"
+type Page = "foryou" | "picks" | "wardrobe" | "brands" | "chart" | "block"
 
 const owned = (catalog?.pieces ?? []).filter((p) => p.status !== "returned" && p.status !== "sold")
 
 const blocked = blockList ? blockList.designers.length + blockList.origins.length + blockList.colors.length : 0
+
+const placements = chartFile?.themes.length ?? 0
 
 const PAGES: { value: Page; label: string; count: number | null }[] = [
   { value: "foryou", label: "For you", count: foryou?.items.length ?? null },
   { value: "picks", label: "Picks", count: picks.items.length },
   { value: "wardrobe", label: "Wardrobe", count: catalog ? owned.length : null },
   { value: "brands", label: "Brands", count: brands?.brands.length ?? null },
+  // Chart shows a chart that exists; with the dev server's API it also sets one up.
+  ...(editable || placements ? [{ value: "chart" as const, label: "Chart", count: placements }] : []),
   // Block needs the dev server's API, so a static copy has no Block view.
   ...(blockList ? [{ value: "block" as const, label: "Block", count: blocked }] : []),
 ]
@@ -36,6 +41,7 @@ const META: Record<Page, string> = {
   brands: brands
     ? `${many(brands.brands.length, "designer")} · scored ${checkedLabel(brands.builtAt)}`
     : "not scored yet",
+  chart: placements ? `${many(placements, "placement")} · signs only, no birth data` : "no chart yet",
   block: `${blocked} blocked · saved in profile.json`,
 }
 
@@ -70,6 +76,8 @@ function App() {
       kind: null,
       fabric: null,
       color: null,
+      theme: null,
+      from: null,
       piece: null,
       show: null,
     })
@@ -103,6 +111,8 @@ function App() {
         <Wardrobe />
       ) : page === "block" ? (
         <Block />
+      ) : page === "chart" ? (
+        <ChartView />
       ) : (
         <Brands />
       )}

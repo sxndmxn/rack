@@ -4,21 +4,53 @@ import { resolve } from "node:path"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 
-// The block list API, on the dev server only (`just dev`): GET /api/block reads the list, POST changes it.
-// It runs the rack CLI, so the page and the terminal change the same profile.json through the same code.
-// A static build has no API, and Rack then hides every block control.
+// Rack's API, on the dev server only (`just dev`). GET reads, POST changes:
+//   /api/block   the block list: { action: add|remove, what: designer|origin|color, name }
+//   /api/chart   the birth chart: { placement, sign } (sign "none" clears the placement)
+// Each request runs the rack CLI, so the page and the terminal change the same profile.json through the same code.
+// A static build has no API, and Rack then hides the controls that change things.
 const CLI = resolve(import.meta.dirname, "../../packages/recommender/src/bin/rack.ts")
-const ACTIONS = new Set(["add", "remove"])
-const FIELDS = new Set(["designer", "origin", "color"])
-// Slugs, country names and color names: letters, digits, spaces and a few marks. No option can start with "-".
+// Slugs, country names, color names, placements and signs. No value can start with "-", so none reads as an option.
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&'’-]{0,59}$/u
+const WORD = /^[a-z]{2,12}$/
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"])
+// Vite also refuses other Host names; this keeps the API safe if that setting ever changes.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
+
+type Body = Record<string, unknown>
+type Route = { command: string; args: (body: Body) => string[] | null; usage: string }
+
+const ROUTES: Record<string, Route> = {
+  "/api/block": {
+    command: "block",
+    usage: "Send an action (add or remove), what (designer, origin or color) and a name.",
+    args: ({ action, what, name }) =>
+      typeof action === "string" &&
+      typeof what === "string" &&
+      typeof name === "string" &&
+      ["add", "remove"].includes(action) &&
+      ["designer", "origin", "color"].includes(what) &&
+      NAME.test(name)
+        ? [action, what, name]
+        : null,
+  },
+  "/api/chart": {
+    command: "chart",
+    usage: "Send a placement and a sign, or the sign none.",
+    args: ({ placement, sign }) =>
+      typeof placement === "string" && typeof sign === "string" && WORD.test(placement) && WORD.test(sign)
+        ? sign === "none"
+          ? ["clear", placement]
+          : ["set", placement, sign]
+        : null,
+  },
+}
 
 type Run = { ok: boolean; out: string; err: string }
 
-const rack = (args: string[]) =>
+const rack = (command: string, args: string[]) =>
   new Promise<Run>((done) => {
-    execFile("node", [CLI, "block", ...args, "--json"], { timeout: 120_000 }, (error, out, err) =>
+    execFile("node", [CLI, command, ...args, "--json"], { timeout: 120_000 }, (error, out, err) =>
       done({ ok: !error, out, err }),
     )
   })
@@ -42,32 +74,38 @@ function readBody(req: IncomingMessage): Promise<string> {
   })
 }
 
-// The last stdout line is the list as JSON. Lines before it are what the change did.
-function reply(res: ServerResponse, run: Run) {
+// The last stdout line is the state as JSON. Lines before it are what the change did.
+function reply(res: ServerResponse, command: string, run: Run) {
   if (!run.ok) {
+    const prefix = `rack ${command}: `
     const line =
       run.err
         .trim()
         .split("\n")
-        .find((l) => l.startsWith("rack block: ")) ?? "The block command failed."
-    send(res, 400, { error: line.replace(/^rack block: /, "") })
+        .find((l) => l.startsWith(prefix)) ?? `The ${command} command failed.`
+    send(res, 400, { error: line.replace(prefix, "").split("\n")[0] })
     return
   }
   const lines = run.out.trim().split("\n")
   send(res, 200, { list: JSON.parse(lines.at(-1) ?? "{}"), messages: lines.slice(0, -1) })
 }
 
-function blockApi(): Plugin {
+function rackApi(): Plugin {
   // One change at a time: each one reads and rewrites profile.json.
   let queue: Promise<unknown> = Promise.resolve()
-  const handle = async (req: IncomingMessage, res: ServerResponse) => {
+  const handle = async (route: Route, req: IncomingMessage, res: ServerResponse) => {
     const origin = req.headers.origin
-    if (!LOOPBACK.has(req.socket.remoteAddress ?? "") || (origin && origin !== `http://${req.headers.host}`)) {
-      send(res, 403, { error: "Only this computer can change the block list." })
+    const host = req.headers.host ?? ""
+    if (
+      !LOOPBACK.has(req.socket.remoteAddress ?? "") ||
+      !LOCAL_HOSTS.has(host.replace(/:\d+$/, "")) ||
+      (origin && origin !== `http://${host}`)
+    ) {
+      send(res, 403, { error: "Only this computer can change Rack." })
       return
     }
     if (req.method === "GET") {
-      reply(res, await rack([]))
+      reply(res, route.command, await rack(route.command, []))
       return
     }
     if (req.method !== "POST") {
@@ -78,37 +116,32 @@ function blockApi(): Plugin {
       send(res, 415, { error: "Send JSON." })
       return
     }
-    let body: { action?: unknown; what?: unknown; name?: unknown }
+    let body: Body
     try {
-      body = JSON.parse(await readBody(req)) as typeof body
+      body = JSON.parse(await readBody(req)) as Body
     } catch {
       send(res, 400, { error: "The request is not JSON." })
       return
     }
-    const { action, what, name } = body
-    if (
-      typeof action !== "string" ||
-      typeof what !== "string" ||
-      typeof name !== "string" ||
-      !ACTIONS.has(action) ||
-      !FIELDS.has(what) ||
-      !NAME.test(name)
-    ) {
-      send(res, 400, { error: "Send an action (add or remove), what (designer, origin or color) and a name." })
+    const args = body && typeof body === "object" ? route.args(body) : null
+    if (!args) {
+      send(res, 400, { error: route.usage })
       return
     }
-    const run = queue.then(() => rack([action, what, name]))
+    const run = queue.then(() => rack(route.command, args))
     queue = run.catch(() => undefined)
-    reply(res, await run)
+    reply(res, route.command, await run)
   }
   return {
-    name: "rack-block-api",
+    name: "rack-api",
     configureServer(server) {
-      server.middlewares.use("/api/block", (req, res) => {
-        handle(req, res).catch((error: unknown) => send(res, 500, { error: String(error) }))
-      })
+      for (const [path, route] of Object.entries(ROUTES)) {
+        server.middlewares.use(path, (req, res) => {
+          handle(route, req, res).catch((error: unknown) => send(res, 500, { error: String(error) }))
+        })
+      }
     },
   }
 }
 
-export default defineConfig({ plugins: [react(), blockApi()] })
+export default defineConfig({ plugins: [react(), rackApi()] })

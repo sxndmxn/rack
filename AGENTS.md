@@ -36,7 +36,7 @@ Steps:
    If they answered question 7, block those names before the refresh, so the scan skips them: `just rack block add designer "<name>" ...`, `just rack block add origin <country> ...` and `just rack block add color <color> ...`.
 
 6. Run `just rack refresh 2>&1 | tail -n 20`. The first run reads every SSENSE designer and took about 10 minutes in testing. Give the command a 30-minute timeout, or run it in the background and wait for it to finish. Do not check on it while it runs. When it finishes, its last line says how many pieces, brands and ranked pieces Rack has.
-7. Tell the person to run `just dev` and open http://localhost:5178. To add a piece to their picks later, they run `just rack pick add <SSENSE link>`, then `just pull`. To block a designer, a country or a color later, they use the Block view in Rack, or run `just rack block add designer|origin|color <name>`.
+7. Tell the person to run `just dev` and open http://localhost:5178. To add a piece to their picks later, they run `just rack pick add <SSENSE link>`, then `just pull`. To block a designer, a country or a color later, they use the Block view in Rack, or run `just rack block add designer|origin|color <name>`. For birth-chart mode, they choose signs in Rack's Chart view, or run `just rack chart set venus <sign> ...`.
 
 ## Change Rack
 

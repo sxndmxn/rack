@@ -7,7 +7,8 @@ import { readCatalog } from "./catalog/notes.ts"
 import { brandKey } from "./catalog/piece.ts"
 import { bestFit, ELASTIC } from "./fit.ts"
 import { blocker, loadProfile, root } from "./profile.ts"
-import { buildProfiles } from "./designers.ts"
+import { bestTheme, chartFit, themesOf } from "./chart.ts"
+import { buildProfiles, type DesignersFile } from "./designers.ts"
 import {
   type BrandInput,
   add,
@@ -344,6 +345,15 @@ function ranked(all: boolean) {
   const ownedCodes = new Set(pieces.flatMap((p) => (p.sku ? [p.sku.slice(0, 13)] : [])))
   const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
   const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
+  // Birth-chart mode: with placements in profile.json, how well a piece fits them is 15 % of its rank.
+  const themes = themesOf(profile.chart ?? {})
+  const designers = themes.length ? load<DesignersFile>(resolve(DATA, "designers.json"))?.designers : undefined
+  const facts = (c: Candidate) => ({
+    name: c.name,
+    color: c.color ?? null,
+    composition: c.composition ?? null,
+    ...(designers ? { designerThemes: designers[c.slug]?.themes ?? [] } : {}),
+  })
   const open = data.candidates.filter((c) => !c.error && !ownedCodes.has(c.sku))
   const kept = open.filter(
     (c) => !blocked.designer(c.slug) && !blocked.origin(c.origin) && !blocked.color(colorsOf(c.color ?? c.name)),
@@ -358,13 +368,20 @@ function ranked(all: boolean) {
       const likeYours = cosine(v, vector([{ name: c.name, price: c.regular }]))
       // A size matched only by its label is less certain than one matched by measurements.
       const sure = fit.basis === "label" ? 0.85 : 1
-      const want = sure * (0.5 * (brandScore.get(c.slug) ?? 0.3) + 0.3 * likeYours + 0.2 * (off / 100))
-      return { ...c, kind: k, fit, off, want }
+      const brand = brandScore.get(c.slug) ?? 0.3
+      const fits = themes.length ? chartFit(themes, facts(c)) : 0
+      const want = themes.length
+        ? sure * (0.45 * brand + 0.25 * likeYours + 0.15 * (off / 100) + 0.15 * fits)
+        : sure * (0.5 * brand + 0.3 * likeYours + 0.2 * (off / 100))
+      const badge = themes.length ? bestTheme(themes, facts(c)) : null
+      return { ...c, kind: k, fit, off, want, badge }
     })
     .filter(
       (r) =>
         r.fit.size && (r.fit.verdict === "fits" || r.fit.verdict === "no data" || (all && r.fit.verdict === "check")),
     )
+  if (themes.length || existsSync(resolve(PUBLIC, "chart.json")))
+    save(resolve(PUBLIC, "chart.json"), { chart: profile.chart ?? {}, themes })
   return {
     checkedAt: data.checkedAt,
     profile,
@@ -395,6 +412,7 @@ function saveForYou(checkedAt: string, rows: ReturnType<typeof ranked>["rows"]):
         origin: r.origin ?? null,
         composition: r.composition ?? null,
         color: r.color ?? null,
+        ...(r.badge ? { chart: { placement: r.badge.placement, words: r.badge.words } } : {}),
         url: r.url,
         // SSENSE's image server keys photos by product code, which is the listing SKU.
         image: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${r.sku}_1/photo.jpg`,
@@ -419,6 +437,9 @@ function rank() {
     `Checked ${checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`,
   )
   if (Object.values(profile.block).some((list) => list.length)) print(blockLine(profile.block, removed, noOrigin))
+  const placed = Object.entries(profile.chart ?? {})
+  if (placed.length)
+    print(`Chart: ${placed.map(([p, sign]) => `${p} ${sign}`).join(", ")}. Fit to it is 15 % of each rank.`)
   print(`Wrote the top ${written} to Rack's For you view.`)
   for (const k of KINDS) {
     const group = shownRows.filter((r) => r.kind === k).toSorted((a, b) => b.want - a.want)

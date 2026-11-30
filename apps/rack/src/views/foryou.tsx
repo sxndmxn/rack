@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { foryou, type ForYouItem } from "../data"
+import { badgeText } from "../badge"
 import { colorLabel, colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
@@ -72,6 +73,7 @@ function Card({ item, priority }: { item: ForYouItem; priority: boolean }) {
           .toUpperCase()}
       </span>
       {item.note ? <span>{typo(item.note)}</span> : null}
+      {item.chart ? <span>{badgeText(item.chart.placement, item.chart.words)}</span> : null}
     </a>
   )
 }
@@ -143,4 +145,4 @@ function ForYou() {
   )
 }
 
-export { ForYou }
+export { ForYou, Card }

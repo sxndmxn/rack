@@ -12,6 +12,7 @@
   },
   "exports": {
     "./catalog": "./src/catalog/exchange.ts",
-    "./classify": "./src/classify.ts"
+    "./classify": "./src/classify.ts",
+    "./chart": "./src/chart.ts"
   }
 }

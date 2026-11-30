@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { resolve } from "node:path"
+import { type Chart, PLACEMENTS, SIGNS } from "./chart.ts"
 import { KINDS, type Kind } from "./classify.ts"
 
 import type { Measures } from "./measures.ts"
@@ -34,6 +35,8 @@ type Profile = {
   // families (COLORS in classify.ts).
   // Optional in the file. Edit it with: rack block
   block: Block
+  // Birth-chart placements as sign names, for example { "venus": "scorpio" }. Optional. Edit it with: rack chart
+  chart?: Chart
   // How brand scores mix: your wardrobe's look, SSENSE recommendations, and the designers' story (0 when missing).
   weights: { attribute: number; corec: number; story?: number }
 }
@@ -74,6 +77,14 @@ function loadProfile(): Profile {
   for (const [k, names] of Object.entries(block)) {
     if (!Array.isArray(names) || names.some((n) => typeof n !== "string"))
       throw new Error(`profile.json block.${k} must be a list of names in quotes`)
+  }
+  for (const [placement, sign] of Object.entries(p.chart ?? {})) {
+    if (!(placement in PLACEMENTS))
+      throw new Error(
+        `profile.json chart: unknown placement "${placement}". Use: ${Object.keys(PLACEMENTS).join(", ")}`,
+      )
+    if (!(SIGNS as readonly string[]).includes(sign))
+      throw new Error(`profile.json chart.${placement}: unknown sign "${sign}". Use: ${SIGNS.join(", ")}`)
   }
   return { ...(p as Profile), gender, block, vault: expand(p.vault as string) }
 }

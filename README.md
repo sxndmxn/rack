@@ -4,13 +4,14 @@ Rack is your SSENSE wardrobe on one page. It reads your SSENSE orders into a cat
 
 Rack has four views:
 
-| View     | What it shows                                                                                       |
-| -------- | --------------------------------------------------------------------------------------------------- |
-| For you  | This season's best pieces in your size, ranked. Each card opens SSENSE in a new tab.                |
-| Picks    | Your shortlist from `apps/rack/picks.json`, with photos, price, fabric, origin and fit.             |
-| Wardrobe | Your catalog. Click a piece to see its details. Import and export are at the end of the filter row. |
-| Brands   | SSENSE designers scored against your wardrobe. New to you by default.                               |
-| Block    | The designers, countries of origin and colors Rack never recommends. Only under `just dev`.         |
+| View     | What it shows                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| For you  | This season's best pieces in your size, ranked. Each card opens SSENSE in a new tab.                            |
+| Picks    | Your shortlist from `apps/rack/picks.json`, with photos, price, fabric, origin and fit.                         |
+| Wardrobe | Your catalog. Click a piece to see its details. Import and export are at the end of the filter row.             |
+| Brands   | SSENSE designers scored against your wardrobe. New to you by default.                                           |
+| Chart    | Your birth chart's style themes and the pieces that fit them. Shown when you have a chart, or under `just dev`. |
+| Block    | The designers, countries of origin and colors Rack never recommends. Only under `just dev`.                     |
 
 For you, Picks and Wardrobe also filter by fabric: cotton, denim, leather, wool, linen, silk and viscose, or synthetic. Each piece counts as its main cloth, so a jean with 3 % elastane is denim and a cotton jacket with a polyester lining is cotton. They also filter by color, from SSENSE's supplier color or the name.
 
@@ -136,6 +137,7 @@ The agent asks you seven questions in one message and starts the SSENSE window. 
 | `body`    | Your body measurements in cm. Rack uses them only for a kind with no `garment` entry.                                                                                                                                                                                                                         |
 | `brands`  | SSENSE designer slugs to always scan (`include`). The slug is the last part of the designer URL, for example `the-row` in `ssense.com/en-us/women/designers/the-row`.                                                                                                                                         |
 | `block`   | What Rack never recommends: designer slugs (`designers`), countries of origin (`origins`, spelled as on SSENSE product pages) and color names (`colors`). Optional. Change it with `just rack block`.                                                                                                         |
+| `chart`   | Your birth-chart placements as sign names, for example `{ "venus": "<sign>" }`. Optional. Change it with `just rack chart` or the Chart view.                                                                                                                                                                 |
 | `skip`    | Words in product names to ignore, such as bags and jewelry.                                                                                                                                                                                                                                                   |
 | `weights` | How brand scores mix your wardrobe (`attribute`), SSENSE's own recommendations (`corec`) and the designers' story (`story`). Leave the default.                                                                                                                                                               |
 
@@ -179,6 +181,7 @@ The agent asks you seven questions in one message and starts the SSENSE window. 
 | `just rack refresh`                                            | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
 | `just rack pick add <link> [size]`                             | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
 | `just rack block add\|remove <designer\|origin\|color> <name>` | Blocks a designer, a country of origin or a color, or unblocks it. `just rack block` shows the list.                    |
+| `just rack chart set <placement> <sign> ...`                   | Sets your birth-chart placements. `chart clear` removes them, and `chart` shows the themes.                             |
 | `just rack orders`                                             | Reads your SSENSE orders and which ones you returned.                                                                   |
 | `just rack catalog import <orders\|md\|all\|file>`             | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
 | `just rack catalog build`                                      | Copies the catalog (and local photos) to Rack.                                                                          |
@@ -205,6 +208,17 @@ Waist and rise choose the size of a bottom. Chest and shoulder choose the size o
 ### How the brand score works
 
 Each piece becomes features: kind, garment, color, fabric, cut words, price tier and origin. Your wardrobe, plus your wishlist at half weight, becomes a share of each feature. So does each brand, from its SSENSE listings. Features that almost every brand has count less. The score is how close the two are (cosine similarity). The reasons are the features where a brand is above the average brand and you have them too. The score blends this with SSENSE's own "You may also like" for every piece you own that has an SSENSE product link: how often SSENSE recommends a brand next to your pieces, not counting each piece's own brand. `weights` in `profile.json` set the mix. The recommendations come from the same API the product page calls, and it answers for older pieces whose pages no longer load.
+
+### Birth chart
+
+Give Rack the signs of your placements, in the Chart view (under `just dev`) or in a terminal:
+
+```sh
+just rack chart set venus <sign> rising <sign> sun <sign>
+just rack chart clear
+```
+
+Rack stores the sign names in `profile.json` and never a birth date, time or place. Each sign gives a style theme in Rack's own words: colors, fabrics, cuts and designer themes. Venus counts most (35 %), then Rising (25 %), Sun (20 %), Mars and Moon (10 % each). With a chart, how well a piece fits it is 15 % of its rank in For you, and a card that fits a theme strongly names it, for example `VENUS · LEATHER, BLACK`. Without a chart, the rank is as before.
 
 Rack also keeps what SSENSE writes about each designer in `packages/recommender/data/designers.json`: the full text, and rules pull out the people named as founder or designer, the founding year, the base city and country, themes from a fixed list (workwear, tailoring, avant-garde and others) and keywords that set the designer apart. No view shows the text. It feeds the story part of the score: how close a designer's themes and keywords are to those of the designers you own, always scan and save. With `story` in `weights` (0.55 attributes, 0.25 SSENSE, 0.2 story by default), the reasons also name the shared themes.
 

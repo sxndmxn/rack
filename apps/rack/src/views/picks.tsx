@@ -2,6 +2,7 @@ import { createDialogController, DialogTrigger } from "@ui-sdk/react/dialog"
 import { type KeyboardEvent, useMemo, useState } from "react"
 import { picks as data } from "../data"
 import { Detail } from "../detail"
+import { badgeFor } from "../badge"
 import { colorLabel, colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
@@ -47,6 +48,7 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
   const ref = refFor(data, item)
   // A verdict only against a reference of the same section (bottoms vs your jeans, tops vs your tee) and no warning.
   const fit = row ? headline(row.m, ref, ref?.sections[0] === item.section && !item.warn) : null
+  const badge = badgeFor({ name: item.name, color: item.color, composition: item.composition })
   const image = item.images[0]
   return (
     <>
@@ -79,6 +81,7 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
           .join(" · ")}
       </span>
       {fit ? <span>{fit}</span> : null}
+      {badge ? <span>{badge}</span> : null}
       {item.saved || item.warn ? (
         <span>
           {item.saved ? <mark>Saved</mark> : null}

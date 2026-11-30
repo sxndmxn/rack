@@ -5,6 +5,7 @@ import { FileInput, FileInputTrigger } from "@ui-sdk/react/file-input"
 import { Fragment, type KeyboardEvent, useState } from "react"
 import { catalog, clearImport, type Imported, readImport, saveImport } from "../data"
 import { Pairs, SheetBar } from "../detail"
+import { badgeFor } from "../badge"
 import { colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
@@ -43,6 +44,7 @@ const hueOf = (piece: CatalogPiece) => colorOf(piece.color, piece.name)
 
 // Card contract: a dialog trigger holding an optional image and one span per line (a button allows phrasing content only).
 function Card({ piece }: { piece: CatalogPiece }) {
+  const badge = badgeFor({ name: piece.name, color: piece.color ?? null, composition: piece.fabric ?? null })
   return (
     <>
       {piece.photo ? <img src={piece.photo} alt="" loading="lazy" draggable={false} /> : null}
@@ -57,6 +59,7 @@ function Card({ piece }: { piece: CatalogPiece }) {
           <Price now={piece.price} regular={piece.regular ?? piece.price} />
         </span>
       ) : null}
+      {badge ? <span>{badge}</span> : null}
       {piece.status !== "owned" ? (
         <span>{piece.status === "check" ? <strong>Check</strong> : <mark>{piece.status}</mark>}</span>
       ) : null}

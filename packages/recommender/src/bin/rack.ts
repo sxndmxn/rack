@@ -15,6 +15,7 @@ import { pull } from "../pull.ts"
 import { refresh } from "../refresh.ts"
 import { pick, setup } from "../setup.ts"
 import { block } from "../block.ts"
+import { horoscope } from "../horoscope.ts"
 import { inPage, readOrders } from "../ssense.ts"
 import { print, printError } from "../out.ts"
 
@@ -29,6 +30,10 @@ const HELP = `rack <command>
   refresh                       Every step after setup: orders, wardrobe notes, Rack copy, wishlist, brands, scan, rank
   pick add <link> [size]        Add an SSENSE piece to Rack's picks (best size for you by default)
   pick remove <link> | clear    Remove one pick, or all of them
+  chart [--json]                Your birth-chart placements and the style themes they give
+  chart set <placement> <sign> ...
+                                placements: venus, rising, sun, mars, moon. Example: chart set venus scorpio
+  chart clear [<placement> ...] Remove placements, or the whole chart
   block [--json]                The designers, countries of origin and colors Rack never recommends
   block add|remove <what> <name> ...
                                 what: designer, origin (a country, spelled as on SSENSE), or color
@@ -193,6 +198,7 @@ const commands: Record<string, () => Promise<void> | void> = {
   refresh,
   pick: () => pick(args),
   block: () => block(args),
+  chart: () => horoscope(args),
   wishlist,
   brands,
   scan,
