@@ -268,7 +268,7 @@ async function setup(args: string[] = []) {
       sizes,
       garment,
       brands: { include },
-      block: { designers: kept?.designers ?? [], origins: kept?.origins ?? [] },
+      block: { designers: kept?.designers ?? [], origins: kept?.origins ?? [], colors: kept?.colors ?? [] },
       weights: example.weights,
     }
     writeFileSync(PROFILE, `${JSON.stringify(profile, null, 2)}\n`)

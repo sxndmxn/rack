@@ -44,10 +44,12 @@
   },
   "block": {
     "designers": [],
-    "origins": []
+    "origins": [],
+    "colors": []
   },
   "weights": {
-    "attribute": 0.7,
-    "corec": 0.3
+    "attribute": 0.55,
+    "corec": 0.25,
+    "story": 0.2
   }
 }

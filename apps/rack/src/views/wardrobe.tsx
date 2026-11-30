@@ -5,6 +5,7 @@ import { FileInput, FileInputTrigger } from "@ui-sdk/react/file-input"
 import { Fragment, type KeyboardEvent, useState } from "react"
 import { catalog, clearImport, type Imported, readImport, saveImport } from "../data"
 import { Pairs, SheetBar } from "../detail"
+import { colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
 import { cm, METRIC_LABEL, typo } from "../format"
@@ -38,6 +39,7 @@ const LABEL: Record<CatalogPiece["kind"], string> = {
 const download = (type: string, text: string) => `data:${type};charset=utf-8,${encodeURIComponent(text)}`
 
 const clothOf = (piece: CatalogPiece) => fabricOf(piece.fabric, piece.name)
+const hueOf = (piece: CatalogPiece) => colorOf(piece.color, piece.name)
 
 // Card contract: a dialog trigger holding an optional image and one span per line (a button allows phrasing content only).
 function Card({ piece }: { piece: CatalogPiece }) {
@@ -152,13 +154,19 @@ function Wardrobe() {
     ),
   )
   const [fabric, setFabric] = useState<FabricChoice>(readFabric)
+  const [color, setColor] = useState<string>(readColor)
   const [error, setError] = useState<string | null>(null)
   const [sheet] = useState(() => createDialogController<CatalogPiece>())
   // Returned and sold pieces stay in the catalog notes as history, but they are not in the wardrobe.
   const pieces = (imported?.pieces ?? catalog?.pieces ?? []).filter(
     (p) => p.status !== "returned" && p.status !== "sold",
   )
-  const shown = pieces.filter((p) => (kind === "all" || p.kind === kind) && (fabric === "all" || clothOf(p) === fabric))
+  const shown = pieces.filter(
+    (p) =>
+      (kind === "all" || p.kind === kind) &&
+      (fabric === "all" || clothOf(p) === fabric) &&
+      (color === "all" || hueOf(p) === color),
+  )
   const options = KINDS.map((k) => ({
     ...k,
     count: k.value === "all" ? pieces.length : pieces.filter((p) => p.kind === k.value).length,
@@ -167,6 +175,11 @@ function Wardrobe() {
   const chooseKind = (next: Kind) => {
     setKind(next)
     writeParams({ kind: next })
+  }
+
+  const chooseColor = (next: string) => {
+    setColor(next)
+    writeParams({ color: next })
   }
 
   const chooseFabric = (next: FabricChoice) => {
@@ -218,6 +231,7 @@ function Wardrobe() {
           value={fabric}
           onValueChange={chooseFabric}
         />
+        <Filter label="Color" options={colorOptions(pieces.map(hueOf))} value={color} onValueChange={chooseColor} />
         <menu aria-label="Catalog file">
           <li>
             <FileInput accept={[".json", ".csv"]} onValueChange={(files) => void importFile(files[0])}>

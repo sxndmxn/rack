@@ -35,4 +35,11 @@ function Filter<T extends string>({ label, options, value, onValueChange }: Filt
   )
 }
 
-export { Filter }
+// Options for a filter: All, then each choice that is present, with its count.
+function presentOptions<T extends string>(choices: FilterOption<T>[], values: T[], all: T): FilterOption<T>[] {
+  return choices
+    .map((c) => ({ ...c, count: c.value === all ? values.length : values.filter((v) => v === c.value).length }))
+    .filter((c) => c.value === all || c.count)
+}
+
+export { Filter, type FilterOption, presentOptions }

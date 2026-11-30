@@ -1,21 +1,26 @@
 import { type MouseEvent, useState } from "react"
-import { brands, catalog, foryou, picks } from "./data"
+import { blockList, brands, catalog, foryou, isStale, picks } from "./data"
 import { checkedLabel, pad2 } from "./format"
 import { readParam, writeParams } from "./url"
+import { Block } from "./views/block"
 import { Brands } from "./views/brands"
 import { ForYou } from "./views/foryou"
 import { Picks } from "./views/picks"
 import { Wardrobe } from "./views/wardrobe"
 
-type Page = "foryou" | "picks" | "wardrobe" | "brands"
+type Page = "foryou" | "picks" | "wardrobe" | "brands" | "block"
 
 const owned = (catalog?.pieces ?? []).filter((p) => p.status !== "returned" && p.status !== "sold")
+
+const blocked = blockList ? blockList.designers.length + blockList.origins.length + blockList.colors.length : 0
 
 const PAGES: { value: Page; label: string; count: number | null }[] = [
   { value: "foryou", label: "For you", count: foryou?.items.length ?? null },
   { value: "picks", label: "Picks", count: picks.items.length },
   { value: "wardrobe", label: "Wardrobe", count: catalog ? owned.length : null },
   { value: "brands", label: "Brands", count: brands?.brands.length ?? null },
+  // Block needs the dev server's API, so a static copy has no Block view.
+  ...(blockList ? [{ value: "block" as const, label: "Block", count: blocked }] : []),
 ]
 
 const many = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`
@@ -31,6 +36,7 @@ const META: Record<Page, string> = {
   brands: brands
     ? `${many(brands.brands.length, "designer")} · scored ${checkedLabel(brands.builtAt)}`
     : "not scored yet",
+  block: `${blocked} blocked · saved in profile.json`,
 }
 
 const HOME = location.pathname
@@ -52,8 +58,9 @@ function App() {
   const [page, setPage] = useState<Page>(firstPage)
 
   // Views are links: Cmd/Ctrl+click or a middle click opens one in a new tab, a plain click switches in place.
+  // After a block list change the loaded data is old, so the link loads the view fresh.
   const go = (next: Page) => (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || isStale()) return
     event.preventDefault()
     setPage(next)
     writeParams({
@@ -62,6 +69,7 @@ function App() {
       sort: null,
       kind: null,
       fabric: null,
+      color: null,
       piece: null,
       show: null,
     })
@@ -87,7 +95,17 @@ function App() {
         </nav>
         <p>{META[page]}</p>
       </header>
-      {page === "foryou" ? <ForYou /> : page === "picks" ? <Picks /> : page === "wardrobe" ? <Wardrobe /> : <Brands />}
+      {page === "foryou" ? (
+        <ForYou />
+      ) : page === "picks" ? (
+        <Picks />
+      ) : page === "wardrobe" ? (
+        <Wardrobe />
+      ) : page === "block" ? (
+        <Block />
+      ) : (
+        <Brands />
+      )}
     </>
   )
 }

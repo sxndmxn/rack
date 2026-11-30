@@ -13,11 +13,19 @@ type BrandScore = {
   score: number
   attribute: number
   corec: number
+  // Files written before designer profiles have no story score.
+  story?: number
   owned: boolean
   isNew: boolean
   reasons: string[]
 }
-type BrandsFile = { builtAt: string; gender?: "men" | "women"; attributeOnly: boolean; brands: BrandScore[] }
+type BrandsFile = {
+  builtAt: string
+  gender?: "men" | "women"
+  attributeOnly: boolean
+  brands: BrandScore[]
+  blocked?: BrandScore[]
+}
 
 async function getJson<T>(url: string): Promise<T | null> {
   try {
@@ -43,14 +51,51 @@ type ForYouItem = {
   // Files written before origins and fabrics were scanned have neither.
   origin?: string | null
   composition?: string | null
+  color?: string | null
   url: string
   image: string
 }
 type ForYouFile = { checkedAt: string; items: ForYouItem[] }
 
-const catalog = await getJson<CatalogFile>("/data/wardrobe.json")
-const brands = await getJson<BrandsFile>("/data/brands.json")
-const foryou = await getJson<ForYouFile>("/data/foryou.json")
+// The block list and the choices for it, from the dev server's API (`just dev`). A static copy has no API: null.
+type Counted = { name: string; pieces: number }
+type BlockList = {
+  designers: { slug: string; name: string }[]
+  origins: string[]
+  colors: string[]
+  countries: Counted[]
+  palette: Counted[]
+}
+type BlockReply = { list?: BlockList; messages?: string[]; error?: string }
+
+const [catalog, brands, foryou, blockReply] = await Promise.all([
+  getJson<CatalogFile>("/data/wardrobe.json"),
+  getJson<BrandsFile>("/data/brands.json"),
+  getJson<ForYouFile>("/data/foryou.json"),
+  getJson<BlockReply>("/api/block"),
+])
+const blockList = blockReply?.list ?? null
+
+// Changes the block list through the API. The CLI's own error line comes back as `error`.
+async function changeBlock(action: "add" | "remove", what: "designer" | "origin" | "color", name: string) {
+  try {
+    const res = await fetch("/api/block", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action, what, name }),
+    })
+    return (await res.json()) as BlockReply
+  } catch (error) {
+    return { error: `Rack's server did not answer: ${error instanceof Error ? error.message : String(error)}` }
+  }
+}
+
+// After a change, the files on disk are newer than the data this page loaded. Views then switch by a full load.
+let stale = false
+const markStale = () => {
+  stale = true
+}
+const isStale = () => stale
 
 // A file someone imported in Rack. It replaces the catalog in this browser until they clear it.
 const IMPORT_KEY = "rack.import"
@@ -69,4 +114,19 @@ function readImport(): Imported | null {
 const saveImport = (value: Imported) => localStorage.setItem(IMPORT_KEY, JSON.stringify(value))
 const clearImport = () => localStorage.removeItem(IMPORT_KEY)
 
-export { picks, type ForYouItem, catalog, brands, foryou, type Imported, readImport, saveImport, clearImport }
+export {
+  picks,
+  type ForYouItem,
+  type BlockList,
+  catalog,
+  brands,
+  foryou,
+  blockList,
+  changeBlock,
+  markStale,
+  isStale,
+  type Imported,
+  readImport,
+  saveImport,
+  clearImport,
+}

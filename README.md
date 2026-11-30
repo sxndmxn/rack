@@ -10,8 +10,9 @@ Rack has four views:
 | Picks    | Your shortlist from `apps/rack/picks.json`, with photos, price, fabric, origin and fit.             |
 | Wardrobe | Your catalog. Click a piece to see its details. Import and export are at the end of the filter row. |
 | Brands   | SSENSE designers scored against your wardrobe. New to you by default.                               |
+| Block    | The designers, countries of origin and colors Rack never recommends. Only under `just dev`.         |
 
-For you, Picks and Wardrobe also filter by fabric: cotton, denim, leather, wool, linen, silk and viscose, or synthetic. Each piece counts as its main cloth, so a jean with 3 % elastane is denim and a cotton jacket with a polyester lining is cotton.
+For you, Picks and Wardrobe also filter by fabric: cotton, denim, leather, wool, linen, silk and viscose, or synthetic. Each piece counts as its main cloth, so a jean with 3 % elastane is denim and a cotton jacket with a polyester lining is cotton. They also filter by color, from SSENSE's supplier color or the name.
 
 Every command only reads SSENSE pages. Nothing clicks, adds to the bag or buys.
 
@@ -103,14 +104,15 @@ On macOS, install Homebrew first from https://brew.sh. Check the Node version wi
 
 To refresh later, run `just rack refresh` again. It is faster after the first run. To change your answers, run `just rack setup --replace`.
 
-To never see a designer or a country of origin again, block it:
+To never see a designer, a country of origin or a color again, block it. In Rack, use the Block button on a row in Brands, or the Block view. In a terminal:
 
 ```sh
 just rack block add designer "<designer name>"
 just rack block add origin <country>
+just rack block add color <color>
 ```
 
-For you and Brands drop them at once, and the scan stops reading blocked designers. `just rack block` shows the list, and `just rack block remove designer <name>` or `remove origin <country>` takes a name off it. An unblocked designer comes back after the next `just rack refresh`. A piece with no origin listed stays in. `just rack setup --replace` keeps the list.
+For you and Brands drop them at once, and the scan stops reading blocked designers. A piece is blocked when any of its colors is blocked. `just rack block` shows the list, and `just rack block remove designer|origin|color <name>` takes a name off it. An unblocked designer is back in Brands at once, and in For you after the next `just rack refresh`. A piece with no origin listed stays in. `just rack setup --replace` keeps the list. The Block view and buttons need `just dev`: a static copy of Rack shows no block controls.
 
 ## Set up with an AI agent
 
@@ -133,9 +135,9 @@ The agent asks you seven questions in one message and starts the SSENSE window. 
 | `garment` | Measurements in cm of your best-fitting pants (`bottom`) and tee (`tee`), laid flat. See "Measure your best fit" below.                                                                                                                                                                                       |
 | `body`    | Your body measurements in cm. Rack uses them only for a kind with no `garment` entry.                                                                                                                                                                                                                         |
 | `brands`  | SSENSE designer slugs to always scan (`include`). The slug is the last part of the designer URL, for example `the-row` in `ssense.com/en-us/women/designers/the-row`.                                                                                                                                         |
-| `block`   | What Rack never recommends: designer slugs (`designers`) and countries of origin as SSENSE names them (`origins`, spelled as on SSENSE product pages). Optional. Change it with `just rack block`.                                                                                                            |
+| `block`   | What Rack never recommends: designer slugs (`designers`), countries of origin (`origins`, spelled as on SSENSE product pages) and color names (`colors`). Optional. Change it with `just rack block`.                                                                                                         |
 | `skip`    | Words in product names to ignore, such as bags and jewelry.                                                                                                                                                                                                                                                   |
-| `weights` | How brand scores mix your wardrobe (`attribute`) with SSENSE's own recommendations (`corec`). Leave the default.                                                                                                                                                                                              |
+| `weights` | How brand scores mix your wardrobe (`attribute`), SSENSE's own recommendations (`corec`) and the designers' story (`story`). Leave the default.                                                                                                                                                               |
 
 ### Measure your best fit
 
@@ -170,23 +172,23 @@ The agent asks you seven questions in one message and starts the SSENSE window. 
 
 ## Commands
 
-| Command                                                 | What it does                                                                                                            |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `just rack help`                                        | Lists every command.                                                                                                    |
-| `just rack setup`                                       | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
-| `just rack refresh`                                     | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
-| `just rack pick add <link> [size]`                      | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
-| `just rack block add\|remove <designer\|origin> <name>` | Blocks a designer or a country of origin, or unblocks it. `just rack block` shows the list.                             |
-| `just rack orders`                                      | Reads your SSENSE orders and which ones you returned.                                                                   |
-| `just rack catalog import <orders\|md\|all\|file>`      | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
-| `just rack catalog build`                               | Copies the catalog (and local photos) to Rack.                                                                          |
-| `just rack catalog export --json\|--csv`                | Prints the catalog. Rack can import the file.                                                                           |
-| `just rack wishlist`                                    | Reads your wishlist and prints the kinds, colors, brands and sizes you save.                                            |
-| `just rack brands`                                      | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers.                              |
-| `just rack scan [brand ...]`                            | Lists this season's pieces from your brands and the top scored brands, with per-size measurements.                      |
-| `just rack rank [kind] [brand]`                         | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view.       |
-| `just pull`                                             | Refreshes Rack's picks.                                                                                                 |
-| `just dev`                                              | Runs Rack at http://localhost:5178.                                                                                     |
+| Command                                                        | What it does                                                                                                            |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `just rack help`                                               | Lists every command.                                                                                                    |
+| `just rack setup`                                              | Asks a few questions and writes your profile and fit references. Every answer can also be a flag; see `just rack help`. |
+| `just rack refresh`                                            | Runs every step after setup, in order: orders, wardrobe notes, wishlist, brands, scan and rank.                         |
+| `just rack pick add <link> [size]`                             | Adds an SSENSE piece to your picks, in your best size. `pick remove <link>` and `pick clear` take them out.             |
+| `just rack block add\|remove <designer\|origin\|color> <name>` | Blocks a designer, a country of origin or a color, or unblocks it. `just rack block` shows the list.                    |
+| `just rack orders`                                             | Reads your SSENSE orders and which ones you returned.                                                                   |
+| `just rack catalog import <orders\|md\|all\|file>`             | Shows what it would add to the catalog; `--write` writes the notes.                                                     |
+| `just rack catalog build`                                      | Copies the catalog (and local photos) to Rack.                                                                          |
+| `just rack catalog export --json\|--csv`                       | Prints the catalog. Rack can import the file.                                                                           |
+| `just rack wishlist`                                           | Reads your wishlist and prints the kinds, colors, brands and sizes you save.                                            |
+| `just rack brands`                                             | Scores every SSENSE designer against your wardrobe, with reasons, and flags new designers.                              |
+| `just rack scan [brand ...]`                                   | Lists this season's pieces from your brands and the top scored brands, with per-size measurements.                      |
+| `just rack rank [kind] [brand]`                                | Prints the best size of each piece for you, and what to check. Writes the top 12 per kind to Rack's For you view.       |
+| `just pull`                                                    | Refreshes Rack's picks.                                                                                                 |
+| `just dev`                                                     | Runs Rack at http://localhost:5178.                                                                                     |
 
 In Rack, click a piece to open it. Use the left and right arrow keys to go to the previous or next piece. Press Esc to close.
 
@@ -202,7 +204,9 @@ Waist and rise choose the size of a bottom. Chest and shoulder choose the size o
 
 ### How the brand score works
 
-Each piece becomes features: kind, garment, color, fabric, cut words, price tier and origin. Your wardrobe, plus your wishlist at half weight, becomes a share of each feature. So does each brand, from its SSENSE listings. Features that almost every brand has count less. The score is how close the two are (cosine similarity). The reasons are the features where a brand is above the average brand and you have them too. The score blends this with SSENSE's own "You may also like" for every piece you own that has an SSENSE product link: how often SSENSE recommends a brand next to your pieces, not counting each piece's own brand. `weights` in `profile.json` set the mix (0.7 attributes, 0.3 SSENSE by default). The recommendations come from the same API the product page calls, and it answers for older pieces whose pages no longer load.
+Each piece becomes features: kind, garment, color, fabric, cut words, price tier and origin. Your wardrobe, plus your wishlist at half weight, becomes a share of each feature. So does each brand, from its SSENSE listings. Features that almost every brand has count less. The score is how close the two are (cosine similarity). The reasons are the features where a brand is above the average brand and you have them too. The score blends this with SSENSE's own "You may also like" for every piece you own that has an SSENSE product link: how often SSENSE recommends a brand next to your pieces, not counting each piece's own brand. `weights` in `profile.json` set the mix. The recommendations come from the same API the product page calls, and it answers for older pieces whose pages no longer load.
+
+Rack also keeps what SSENSE writes about each designer in `packages/recommender/data/designers.json`: the full text, and rules pull out the people named as founder or designer, the founding year, the base city and country, themes from a fixed list (workwear, tailoring, avant-garde and others) and keywords that set the designer apart. No view shows the text. It feeds the story part of the score: how close a designer's themes and keywords are to those of the designers you own, always scan and save. With `story` in `weights` (0.55 attributes, 0.25 SSENSE, 0.2 story by default), the reasons also name the shared themes.
 
 The season flag (FW26, SS27) comes from the first three SKU digits. That rule is an inference, not an SSENSE label.
 

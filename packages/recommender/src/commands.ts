@@ -2,12 +2,22 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
-import { colorFamily, KINDS, kind } from "./classify.ts"
+import { colorFamily, colorsOf, KINDS, kind } from "./classify.ts"
 import { readCatalog } from "./catalog/notes.ts"
 import { brandKey } from "./catalog/piece.ts"
 import { bestFit, ELASTIC } from "./fit.ts"
 import { blocker, loadProfile, root } from "./profile.ts"
-import { type BrandInput, add, cosine, type FeatureSource, scoreBrands, vector } from "./score.ts"
+import { buildProfiles } from "./designers.ts"
+import {
+  type BrandInput,
+  add,
+  cosine,
+  type FeatureSource,
+  scoreBrands,
+  storyVector,
+  type Vector,
+  vector,
+} from "./score.ts"
 import {
   type Designer,
   type Facts,
@@ -94,8 +104,14 @@ async function wishlist() {
   }
 }
 
+// What SSENSE writes about a designer, under the name on its page. null: the page has no text.
+type About = { heading: string; text: string } | null
+
 type Cache = {
-  designers: Record<string, { name: string; firstSeen: string; scannedAt?: string; listings: FeatureSource[] }>
+  designers: Record<
+    string,
+    { name: string; firstSeen: string; scannedAt?: string; listings: FeatureSource[]; about?: About }
+  >
 }
 
 // Your wardrobe (and, at half weight, your wishlist) as feature shares.
@@ -145,17 +161,21 @@ async function brands() {
     // In batches, saved as it goes: a stopped run resumes where it left off.
     for (let i = 0; i < stale.length; i += 40) {
       const batch = stale.slice(i, i + 40)
-      const { items } = await inPage<{ items: (Listing & { slug: string })[] }>(readListings, {
-        slugs: batch,
-        seasons: [],
-        skip: profile.skip,
-        pages: 1,
-        gender: profile.gender,
-      })
+      const { items, about } = await inPage<{ items: (Listing & { slug: string })[]; about: Record<string, About> }>(
+        readListings,
+        {
+          slugs: batch,
+          seasons: [],
+          skip: profile.skip,
+          pages: 1,
+          gender: profile.gender,
+        },
+      )
       for (const slug of batch) {
         const entry = cache.designers[slug]
         if (!entry) continue
         entry.listings = items.filter((it) => it.slug === slug).map((it) => ({ name: it.name, price: it.now }))
+        if (slug in about) entry.about = about[slug] ?? null
         entry.scannedAt = today()
       }
       save(cacheFile, cache)
@@ -164,11 +184,34 @@ async function brands() {
   }
 
   const blocked = blocker(profile)
-  const brandsIn: BrandInput[] = Object.entries(cache.designers)
-    .filter(([slug]) => !blocked.designer(slug))
-    .map(([slug, d]) => ({ name: d.name, slug, listings: d.listings, firstSeen: d.firstSeen }))
+  // Every designer is scored, blocked ones too, so a block never moves other brands' scores. Blocked ones are kept
+  // apart in brands.json, and unblocking puts them back at once.
+  const brandsIn: BrandInput[] = Object.entries(cache.designers).map(([slug, d]) => ({
+    name: d.name,
+    slug,
+    listings: d.listings,
+    firstSeen: d.firstSeen,
+  }))
   const ownedKeys = new Set(pieces.map((p) => brandKey(p.brand)))
   const owned = new Set(brandsIn.filter((b) => ownedKeys.has(brandKey(b.name))).map((b) => b.slug))
+
+  // Designer profiles from what SSENSE writes about each designer, and your taste in them: the designers you own and
+  // always scan, and at half weight the ones on your wishlist.
+  const designers = buildProfiles(
+    Object.entries(cache.designers).map(([slug, d]) => ({ slug, name: d.name, about: d.about, readAt: d.scannedAt })),
+    profile.gender,
+  )
+  save(resolve(DATA, "designers.json"), designers)
+  const vectors = new Map(
+    Object.values(designers.designers).map((d) => [d.slug, storyVector(d.themes, d.keywords)] as const),
+  )
+  const wished = new Set((load<WishRow[]>(resolve(DATA, "wishlist.json")) ?? []).map((w) => brandKey(w.brand)))
+  const liked = new Set([...owned, ...profile.brands.include])
+  const taste: Vector = new Map()
+  for (const b of brandsIn) {
+    const weight = liked.has(b.slug) ? 1 : wished.has(brandKey(b.name)) ? 0.5 : 0
+    if (weight) for (const [f, x] of vectors.get(b.slug) ?? []) taste.set(f, (taste.get(f) ?? 0) + weight * x)
+  }
   // Co-recommendation: how often SSENSE recommends a brand next to pieces you own, not counting the piece's own brand.
   const ids = pieces.flatMap((p) => {
     const id = p.url?.match(/ssense\.com\/.*\/product\/.*\/(\d+)\/?$/)?.[1]
@@ -195,17 +238,19 @@ async function brands() {
     corec,
     weights: profile.weights,
     newSince: daysAgo(30),
+    story: profile.weights.story ? { vectors, taste } : null,
   })
   const out = {
     builtAt: new Date().toISOString(),
     gender: profile.gender,
     attributeOnly: corec === null,
-    brands: scores.slice(0, 150),
+    brands: scores.filter((s) => !blocked.designer(s.slug)),
+    blocked: scores.filter((s) => blocked.designer(s.slug)),
   }
   save(resolve(DATA, "brands.json"), out)
   save(resolve(PUBLIC, "brands.json"), out)
   print(`Scored ${scores.length} designers → data/brands.json and Rack's Brands view.\n`)
-  for (const [i, s] of scores.slice(0, 30).entries()) {
+  for (const [i, s] of out.brands.slice(0, 30).entries()) {
     print(
       `${String(i + 1).padStart(2)}. ${Math.round(s.score * 100)} ${s.owned ? "owned" : s.isNew ? "NEW  " : "     "} ${s.name} — ${s.reasons.join(" · ")}`,
     )
@@ -221,6 +266,7 @@ type Candidate = Listing & {
   category: string | null
   origin?: string | null
   composition?: string | null
+  color?: string | null
   sizes: Facts["sizes"]
   summary?: string | null
   features?: string[]
@@ -275,6 +321,7 @@ async function scan() {
       category: f?.category ?? null,
       origin: f?.origin ?? null,
       composition: f?.composition ?? null,
+      color: f?.color ?? null,
       sizes: f?.sizes ?? [],
       summary: f?.summary ?? null,
       features: f?.features ?? [],
@@ -298,7 +345,9 @@ function ranked(all: boolean) {
   const scored = load<{ brands: { slug: string; score: number }[] }>(resolve(DATA, "brands.json"))
   const brandScore = new Map((scored?.brands ?? []).map((b) => [b.slug, b.score]))
   const open = data.candidates.filter((c) => !c.error && !ownedCodes.has(c.sku))
-  const kept = open.filter((c) => !blocked.designer(c.slug) && !blocked.origin(c.origin))
+  const kept = open.filter(
+    (c) => !blocked.designer(c.slug) && !blocked.origin(c.origin) && !blocked.color(colorsOf(c.color ?? c.name)),
+  )
   const rows = kept
     .map((c) => {
       const k = kind(c.name)
@@ -345,6 +394,7 @@ function saveForYou(checkedAt: string, rows: ReturnType<typeof ranked>["rows"]):
         note: r.fit.note ?? null,
         origin: r.origin ?? null,
         composition: r.composition ?? null,
+        color: r.color ?? null,
         url: r.url,
         // SSENSE's image server keys photos by product code, which is the listing SKU.
         image: `https://img.ssensemedia.com/images/f_auto,c_limit,w_480/${r.sku}_1/photo.jpg`,
@@ -368,7 +418,7 @@ function rank() {
   print(
     `Checked ${checkedAt}. ${shownRows.length} pieces in a size that fits you${all ? " (with pieces to check)" : ""}.`,
   )
-  if (profile.block.designers.length || profile.block.origins.length) print(blockLine(profile.block, removed, noOrigin))
+  if (Object.values(profile.block).some((list) => list.length)) print(blockLine(profile.block, removed, noOrigin))
   print(`Wrote the top ${written} to Rack's For you view.`)
   for (const k of KINDS) {
     const group = shownRows.filter((r) => r.kind === k).toSorted((a, b) => b.want - a.want)
@@ -387,7 +437,7 @@ function rank() {
 }
 
 // One line on what the block list did. A piece with no origin listed is kept, so it is counted when origins are blocked.
-function blockLine(block: { designers: string[]; origins: string[] }, removed: number, noOrigin: number): string {
+function blockLine(block: { origins: string[] }, removed: number, noOrigin: number): string {
   const unknown = block.origins.length && noOrigin ? ` ${noOrigin} pieces list no origin and stay in.` : ""
   return `The block list removed ${removed} pieces.${unknown}`
 }

@@ -93,6 +93,7 @@ type BrandScore = {
   score: number
   attribute: number
   corec: number
+  story: number
   owned: boolean
   isNew: boolean
   reasons: string[]
@@ -108,16 +109,42 @@ function idf(brands: Vector[]): Map<string, number> {
 
 const weigh = (v: Vector, w: Map<string, number>): Vector => new Map([...v].map(([f, x]) => [f, x * (w.get(f) ?? 1)]))
 
+// A designer's story as features: each theme counts 1, each keyword 0.5.
+function storyVector(themes: string[], keywords: string[]): Vector {
+  const v: Vector = new Map()
+  for (const t of themes) v.set(`theme:${t}`, 1)
+  for (const k of keywords) v.set(`kw:${k}`, 0.5)
+  return v
+}
+
+// The two themes this designer shares most with your taste, for the reason line: "story: workwear, denim".
+function storyReason(taste: Vector, told: Vector): string | null {
+  const shared = [...told]
+    .filter(([f]) => f.startsWith("theme:") && (taste.get(f) ?? 0) > 0)
+    .map(([f, w]) => [f.slice(6), w * (taste.get(f) ?? 0)] as const)
+    .toSorted((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([t]) => t)
+  return shared.length ? `story: ${shared.join(", ")}` : null
+}
+
+// The story part: how close what SSENSE writes about a designer (themes, keywords) is to the designers you like.
+type Story = { vectors: Map<string, Vector>; taste: Vector }
+
 function scoreBrands(options: {
   wardrobe: Vector
   brands: BrandInput[]
   owned: Set<string>
   corec: Map<string, number> | null
-  weights: { attribute: number; corec: number }
+  weights: { attribute: number; corec: number; story?: number }
   newSince: string
   minListings?: number
+  story?: Story | null
 }): BrandScore[] {
-  const { wardrobe, brands, owned, corec, weights, newSince, minListings = 5 } = options
+  const { wardrobe, brands, owned, corec, weights, newSince, minListings = 5, story = null } = options
+  const ws = story ? (weights.story ?? 0) : 0
+  const storyIdf = story ? idf([...story.vectors.values()]) : new Map<string, number>()
+  const taste = story ? weigh(story.taste, storyIdf) : new Map<string, number>()
   // Brands you own get recommended next to your pieces most of all. Scale against the top brand you do not own yet,
   // with a square root, so new brands spread over the range instead of sitting near zero.
   const fresh = corec ? [...corec].filter(([slug]) => !owned.has(slug)).map(([, n]) => n) : []
@@ -133,20 +160,30 @@ function scoreBrands(options: {
       const v = weigh(raw, weights_)
       const attribute = cosine(mine, v)
       const co = corec ? Math.min(1, Math.sqrt(corec.get(b.slug) ?? 0) / top) : 0
-      const score = corec ? weights.attribute * attribute + weights.corec * co : attribute
+      const told = weigh(story?.vectors.get(b.slug) ?? new Map<string, number>(), storyIdf)
+      const st = ws ? cosine(taste, told) : 0
+      const base = corec ? weights.attribute * attribute + weights.corec * co : attribute
+      // Without SSENSE recommendations the look and the story share the score in their own proportion.
+      const score = !ws
+        ? base
+        : corec
+          ? base + ws * st
+          : (weights.attribute * attribute + ws * st) / (weights.attribute + ws)
+      const shared = ws ? storyReason(taste, told) : null
       return {
         name: b.name,
         slug: b.slug,
         score,
         attribute,
         corec: co,
+        story: st,
         owned: owned.has(b.slug),
         isNew: b.firstSeen >= newSince,
-        reasons: reasons(mine, v, average),
+        reasons: shared ? [...reasons(mine, v, average), shared] : reasons(mine, v, average),
         listings: b.listings.length,
       }
     })
     .toSorted((a, b) => b.score - a.score)
 }
 
-export { type FeatureSource, vector, add, cosine, type BrandInput, scoreBrands }
+export { type FeatureSource, type Vector, vector, add, cosine, type BrandInput, type Story, storyVector, scoreBrands }

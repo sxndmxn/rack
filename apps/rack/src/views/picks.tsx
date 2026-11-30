@@ -2,6 +2,7 @@ import { createDialogController, DialogTrigger } from "@ui-sdk/react/dialog"
 import { type KeyboardEvent, useMemo, useState } from "react"
 import { picks as data } from "../data"
 import { Detail } from "../detail"
+import { colorLabel, colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
 import { discount, headline, imageAt, pickRow, refFor, sizeLabel, stockLabel, typeLabel } from "../format"
@@ -32,6 +33,7 @@ const ORDERS: { value: Order; label: string }[] = [
 ]
 
 const clothOf = (item: Item) => fabricOf(item.composition, item.name)
+const hueOf = (item: Item) => colorOf(item.color, item.name)
 
 const sorters: Record<Order, (a: Item, b: Item) => number> = {
   pick: () => 0,
@@ -68,6 +70,7 @@ function Card({ item, priority }: { item: Item; priority: boolean }) {
       <span>
         {[
           typeLabel(item.category),
+          colorLabel(hueOf(item))?.toUpperCase(),
           fabricLabel(fabricOf(item.composition, item.name))?.toUpperCase(),
           (item.origin ?? "--").toUpperCase(),
           item.season,
@@ -100,14 +103,16 @@ function Picks() {
     ),
   )
   const [fabric, setFabric] = useState<FabricChoice>(readFabric)
+  const [color, setColor] = useState<string>(readColor)
   const [sheet] = useState(() => createDialogController<Item>())
   const shown = useMemo(
     () =>
       data.items
         .filter((item) => type === "all" || item.section === type)
         .filter((item) => fabric === "all" || clothOf(item) === fabric)
+        .filter((item) => color === "all" || hueOf(item) === color)
         .toSorted(sorters[order]),
-    [type, fabric, order],
+    [type, fabric, color, order],
   )
   const options = TYPES.map((t) => ({
     ...t,
@@ -117,6 +122,11 @@ function Picks() {
   const chooseType = (next: Type) => {
     setType(next)
     writeParams({ type: next })
+  }
+
+  const chooseColor = (next: string) => {
+    setColor(next)
+    writeParams({ color: next })
   }
 
   const chooseFabric = (next: FabricChoice) => {
@@ -158,6 +168,7 @@ function Picks() {
           value={fabric}
           onValueChange={chooseFabric}
         />
+        <Filter label="Color" options={colorOptions(data.items.map(hueOf))} value={color} onValueChange={chooseColor} />
         <Filter label="Sort" options={ORDERS} value={order} onValueChange={chooseOrder} />
         <p>
           Fits yours = within 2 cm of your {data.refs.bottoms?.label ?? "--"} or {data.refs.tops?.label ?? "--"}. +3 =

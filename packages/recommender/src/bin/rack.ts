@@ -29,9 +29,11 @@ const HELP = `rack <command>
   refresh                       Every step after setup: orders, wardrobe notes, Rack copy, wishlist, brands, scan, rank
   pick add <link> [size]        Add an SSENSE piece to Rack's picks (best size for you by default)
   pick remove <link> | clear    Remove one pick, or all of them
-  block                         The designers and countries of origin Rack never recommends
+  block [--json]                The designers, countries of origin and colors Rack never recommends
   block add|remove <what> <name> ...
-                                what: designer, or origin (a country, spelled as on SSENSE)
+                                what: designer, origin (a country, spelled as on SSENSE), or color
+                                (black, white, gray, beige, brown, blue, green, red, pink, purple, yellow,
+                                orange, metallic)
   orders [--from <file>]        Read SSENSE orders and returns into data/orders.json
   catalog import <source> [--write] [--md <file>]
                                 source: orders | md | all | <export.json|.csv>

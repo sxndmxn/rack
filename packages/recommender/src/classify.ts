@@ -39,6 +39,33 @@ function colorFamily(text: string): string | null {
   return null
 }
 
+// Colors as a person names them, for filters and the block list. colorFamily stays as it is: brand scores use it.
+const COLORS: [string, RegExp][] = [
+  ["black", /\b(black|onyx|jet|noir)\b/i],
+  ["white", /\b(white|off-white|ivory|ecru|cream|chalk|bone|milk)\b/i],
+  ["gray", /\b(gr[ae]y|charcoal|ash|smoke|slate|graphite|heather|dust|pewter|anthracite)\b/i],
+  ["beige", /\b(beige|tan|sand|khaki|stone|camel|oat|oatmeal|taupe|nude|natural|desert)\b/i],
+  ["brown", /\b(brown|chocolate|coffee|mocha|espresso|cognac|tobacco|chestnut|walnut|mahogany)\b/i],
+  ["blue", /\b(blue|navy|indigo|cobalt|azure|teal|sky|cyan)\b/i],
+  ["green", /\b(green|olive|army|forest|moss|sage|mint|emerald|ivy)\b/i],
+  ["red", /\b(red|burgundy|maroon|wine|bordeaux|crimson|scarlet|oxblood|cherry)\b/i],
+  ["pink", /\b(pink|rose|fuchsia|magenta|blush|salmon|coral)\b/i],
+  ["purple", /\b(purple|violet|lilac|lavender|plum|mauve|aubergine)\b/i],
+  ["yellow", /\b(yellow|mustard|lemon|butter|ochre)\b/i],
+  ["orange", /\b(orange|rust|tangerine|amber)\b/i],
+  ["metallic", /\b(silver|gold|metallic|gunmetal|chrome|bronze|copper|brass)\b/i],
+]
+
+// Every color the text names, in the order it names them: "Black & Green" is black, then green.
+function colorsOf(text: string): string[] {
+  return COLORS.flatMap(([family, re]) => {
+    const at = text.search(re)
+    return at < 0 ? [] : [[family, at] as const]
+  })
+    .toSorted((a, b) => a[1] - b[1])
+    .map(([family]) => family)
+}
+
 const FABRICS: [RegExp, string][] = [
   [/lambskin|calfskin|cowskin|horse leather|leather|suede/i, "leather"],
   [/denim|jeans/i, "denim"],
@@ -119,4 +146,17 @@ const norm = (s: string): string =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
 
-export { KINDS, type Kind, kind, colorFamily, fabricFamily, mainFabric, silhouettes, tier, garment, norm }
+export {
+  KINDS,
+  type Kind,
+  kind,
+  colorFamily,
+  COLORS,
+  colorsOf,
+  fabricFamily,
+  mainFabric,
+  silhouettes,
+  tier,
+  garment,
+  norm,
+}

@@ -231,6 +231,13 @@ async function readListings(options: {
       })
       .filter((c): c is Card => c !== null)
   const perSlug: Record<string, number | string> = {}
+  // SSENSE's text about each designer: it follows the page's h1 ("Name for Men"). Entities are decoded here.
+  const about: Record<string, { heading: string; text: string } | null> = {}
+  const decode = (html: string) => {
+    const area = document.createElement("textarea")
+    area.innerHTML = html
+    return area.value.trim()
+  }
   const items: { brand: string | null; name: string; sku: string; url: string; now: number; slug: string }[] = []
   for (const slug of slugs) {
     perSlug[slug] = 0
@@ -242,7 +249,12 @@ async function readListings(options: {
         perSlug[slug] = res.ok ? "no designer page" : `HTTP ${res.status}`
         break
       }
-      const all = cards(await res.text())
+      const html = await res.text()
+      if (page === 1) {
+        const m = html.match(/<h1[^>]*>([^<]*)<\/h1><span[^>]*>([^<]*)<\/span>/)
+        about[slug] = m?.[2] ? { heading: decode(m[1] ?? ""), text: decode(m[2]) } : null
+      }
+      const all = cards(html)
       const hits = seasons.length ? all.filter((p) => seasons.some((s) => (p.sku ?? "").startsWith(s))) : all
       for (const p of hits) {
         if (skipRe.test(p.name) || !p.sku || !p.offers?.url) continue
@@ -261,7 +273,7 @@ async function readListings(options: {
     }
   }
   const seen = new Set<string>()
-  return JSON.stringify({ perSlug, items: items.filter((i) => !seen.has(i.sku) && seen.add(i.sku)) })
+  return JSON.stringify({ perSlug, about, items: items.filter((i) => !seen.has(i.sku) && seen.add(i.sku)) })
 }
 
 // Every designer SSENSE lists in this department, from the designers index.

@@ -24,7 +24,7 @@ Steps:
    4. Your best-fitting T-shirt or top: the SSENSE link and the size you own. If it is not on SSENSE, give its measurements laid flat in cm: chest, shoulder and length.
    5. The sizes you wear, written as SSENSE shows them: pants (for example WAIST US 27), tops (for example S, FR 36) and shoes (for example IT 38).
    6. Designers you love. This is optional.
-   7. Designers or countries of origin you never want to see. This is optional.
+   7. Designers, countries of origin or colors you never want to see. This is optional.
 5. Run setup once, with the answers as flags. Example:
 
    ```sh
@@ -33,10 +33,10 @@ Steps:
 
    For a piece that is not on SSENSE, use `--pants-cm "waist=38, rise=27, inseam=80, leg_opening=24"` or `--top-cm "chest=50, shoulder=42, length=64"` instead of the link and size. `just rack help` lists every flag. If `profile.json` already exists, add `--replace`.
 
-   If they answered question 7, block those names before the refresh, so the scan skips them: `just rack block add designer "<name>" ...` and `just rack block add origin <country> ...`.
+   If they answered question 7, block those names before the refresh, so the scan skips them: `just rack block add designer "<name>" ...`, `just rack block add origin <country> ...` and `just rack block add color <color> ...`.
 
 6. Run `just rack refresh 2>&1 | tail -n 20`. The first run reads every SSENSE designer and took about 10 minutes in testing. Give the command a 30-minute timeout, or run it in the background and wait for it to finish. Do not check on it while it runs. When it finishes, its last line says how many pieces, brands and ranked pieces Rack has.
-7. Tell the person to run `just dev` and open http://localhost:5178. To add a piece to their picks later, they run `just rack pick add <SSENSE link>`, then `just pull`. To block a designer or a country later, they run `just rack block add designer|origin <name>`.
+7. Tell the person to run `just dev` and open http://localhost:5178. To add a piece to their picks later, they run `just rack pick add <SSENSE link>`, then `just pull`. To block a designer, a country or a color later, they use the Block view in Rack, or run `just rack block add designer|origin|color <name>`.
 
 ## Change Rack
 

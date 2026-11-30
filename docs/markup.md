@@ -151,6 +151,16 @@ A link card opens another site in a new tab:
 
 `nav:has(> output)` is a pager: previous, status, next. The sheet and the carousel use it.
 
+## Row action
+
+A row in a table in `main` can carry one action, such as Block: a `button` after the name, in the name's cell, or alone in the row's last cell. Rack's Brands and Block views use it. It shows only when the action can run.
+
+```html
+<td>
+  <a href="…" target="_blank">Name</a><mark>New</mark><button type="button" aria-label="Block Name">Block</button>
+</td>
+```
+
 ## Write a new style
 
 1. Copy `packages/style-micrographics` to `packages/style-<name>` and rename it in `package.json`.

@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { foryou, type ForYouItem } from "../data"
+import { colorLabel, colorOf, colorOptions, readColor } from "../color"
 import { fabricLabel, fabricOf, fabricOptions, type FabricChoice, readFabric } from "../fabric"
 import { Filter } from "../filter"
 import { sizeLabel, typo } from "../format"
@@ -59,7 +60,13 @@ function Card({ item, priority }: { item: ForYouItem; priority: boolean }) {
         {sizeLabel(item.size)} · {VERDICT[item.verdict]}
       </span>
       <span>
-        {[KIND_LABEL[item.kind], fabricLabel(fabricOf(item.composition, item.name)), item.origin, item.season]
+        {[
+          KIND_LABEL[item.kind],
+          colorLabel(colorOf(item.color, item.name)),
+          fabricLabel(fabricOf(item.composition, item.name)),
+          item.origin,
+          item.season,
+        ]
           .filter(Boolean)
           .join(" · ")
           .toUpperCase()}
@@ -77,9 +84,16 @@ function ForYou() {
     ),
   )
   const [fabric, setFabric] = useState<FabricChoice>(readFabric)
+  const [color, setColor] = useState<string>(readColor)
   const items = foryou?.items ?? []
   const clothOf = (i: ForYouItem) => fabricOf(i.composition, i.name)
-  const shown = items.filter((i) => (kind === "all" || i.kind === kind) && (fabric === "all" || clothOf(i) === fabric))
+  const hueOf = (i: ForYouItem) => colorOf(i.color, i.name)
+  const shown = items.filter(
+    (i) =>
+      (kind === "all" || i.kind === kind) &&
+      (fabric === "all" || clothOf(i) === fabric) &&
+      (color === "all" || hueOf(i) === color),
+  )
   const options = KINDS.map((k) => ({
     ...k,
     count: k.value === "all" ? items.length : items.filter((i) => i.kind === k.value).length,
@@ -87,6 +101,10 @@ function ForYou() {
   const chooseKind = (next: Kind) => {
     setKind(next)
     writeParams({ kind: next })
+  }
+  const chooseColor = (next: string) => {
+    setColor(next)
+    writeParams({ color: next })
   }
   const chooseFabric = (next: FabricChoice) => {
     setFabric(next)
@@ -102,6 +120,7 @@ function ForYou() {
           value={fabric}
           onValueChange={chooseFabric}
         />
+        <Filter label="Color" options={colorOptions(items.map(hueOf))} value={color} onValueChange={chooseColor} />
         <p>
           Ranked by brand score (50 %), closeness to your wardrobe (30 %) and discount (20 %). Each card opens SSENSE in
           a new tab.

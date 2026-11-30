@@ -12,7 +12,7 @@ type BodyMetric = "waist" | "hip" | "chest" | "shoulder" | "inseam" | "arm"
 
 type Gender = "men" | "women"
 
-type Block = { designers: string[]; origins: string[] }
+type Block = { designers: string[]; origins: string[]; colors: string[] }
 
 type Profile = {
   // Which SSENSE department to read: listings, product pages, designers and recommendations. Default "men".
@@ -30,10 +30,12 @@ type Profile = {
   ease?: Partial<Record<Kind, Measures>>
   // Designer slugs Rack always scans.
   brands: { include: string[] }
-  // What Rack never recommends: designer slugs, and countries of origin spelled as on SSENSE product pages.
+  // What Rack never recommends: designer slugs, countries of origin spelled as on SSENSE product pages, and color
+  // families (COLORS in classify.ts).
   // Optional in the file. Edit it with: rack block
   block: Block
-  weights: { attribute: number; corec: number }
+  // How brand scores mix: your wardrobe's look, SSENSE recommendations, and the designers' story (0 when missing).
+  weights: { attribute: number; corec: number; story?: number }
 }
 
 const root = resolve(import.meta.dirname, "../../..")
@@ -64,7 +66,11 @@ function loadProfile(): Profile {
   }
   const gender = p.gender ?? "men"
   if (gender !== "men" && gender !== "women") throw new Error(`profile.json gender: "${gender}". Use "men" or "women".`)
-  const block: Block = { designers: p.block?.designers ?? [], origins: p.block?.origins ?? [] }
+  const block: Block = {
+    designers: p.block?.designers ?? [],
+    origins: p.block?.origins ?? [],
+    colors: p.block?.colors ?? [],
+  }
   for (const [k, names] of Object.entries(block)) {
     if (!Array.isArray(names) || names.some((n) => typeof n !== "string"))
       throw new Error(`profile.json block.${k} must be a list of names in quotes`)
@@ -72,13 +78,16 @@ function loadProfile(): Profile {
   return { ...(p as Profile), gender, block, vault: expand(p.vault as string) }
 }
 
-// The block list as tests: a designer by slug, a piece by its country of origin. A piece with no origin passes.
+// The block list as tests: a designer by slug, a piece by its country of origin or by any of its colors.
+// A piece with no origin passes the origin test.
 function blocker(profile: Profile) {
   const designers = new Set(profile.block.designers)
   const origins = new Set(profile.block.origins.map((o) => o.toLowerCase()))
+  const colors = new Set(profile.block.colors)
   return {
     designer: (slug: string) => designers.has(slug),
     origin: (origin: string | null | undefined) => Boolean(origin && origins.has(origin.toLowerCase())),
+    color: (families: string[]) => families.some((c) => colors.has(c)),
   }
 }
 

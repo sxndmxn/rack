@@ -1,6 +1,7 @@
 // The Fabric filter: each piece's main cloth, as mainFabric in the recommender names it, with counts.
 
 import { mainFabric } from "@micro/recommender/classify"
+import { presentOptions } from "./filter"
 import { readParam } from "./url"
 
 type Fabric = "cotton" | "denim" | "leather" | "wool" | "bast" | "cellulose" | "synthetic" | "other"
@@ -31,11 +32,7 @@ const fabricLabel = (fabric: Fabric): string | null =>
   fabric === "other" ? null : (FABRICS.find((f) => f.value === fabric)?.label ?? null)
 
 // All, then each fabric that is present, with its count.
-const fabricOptions = (fabrics: Fabric[]) =>
-  FABRICS.map((f) => ({
-    ...f,
-    count: f.value === "all" ? fabrics.length : fabrics.filter((x) => x === f.value).length,
-  })).filter((f) => f.value === "all" || f.count)
+const fabricOptions = (fabrics: Fabric[]) => presentOptions<FabricChoice>(FABRICS, fabrics, "all")
 
 const readFabric = (): FabricChoice =>
   readParam(
